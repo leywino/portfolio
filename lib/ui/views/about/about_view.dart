@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:personal_portfolio/ui/views/coming_soon.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:stacked/stacked.dart';
 
-import 'about_view.desktop.dart';
-import 'about_view.tablet.dart';
-import 'about_view.mobile.dart';
+// import 'about_view.desktop.dart';
+// import 'about_view.tablet.dart';
+// import 'about_view.mobile.dart';
 import 'about_viewmodel.dart';
 
 class AboutView extends StackedView<AboutViewModel> {
@@ -17,9 +18,12 @@ class AboutView extends StackedView<AboutViewModel> {
     Widget? child,
   ) {
     return ScreenTypeLayout.builder(
-      mobile: (_) => const AboutViewMobile(),
-      tablet: (_) => const AboutViewTablet(),
-      desktop: (_) => const AboutViewDesktop(),
+      // mobile: (_) => const AboutViewMobile(),
+      // tablet: (_) => const AboutViewTablet(),
+      // desktop: (_) => const AboutViewDesktop(),
+      mobile: (_) => const ComingSoon(),
+      tablet: (_) => const ComingSoon(),
+      desktop: (_) => const ComingSoon(),
     );
   }
 
