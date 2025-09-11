@@ -6,8 +6,8 @@ import 'package:responsive_builder/responsive_builder.dart';
 class IntroName extends StatelessWidget {
   const IntroName({
     super.key,
-    required this. animationController,
-  }) ;
+    required this.animationController,
+  });
 
   final AnimationController animationController;
 
@@ -23,14 +23,14 @@ class IntroName extends StatelessWidget {
             tablet: Theme.of(context)
                 .textTheme
                 .displaySmall!
-                .copyWith(fontSize: screenWidth(context)*0.044)),
+                .copyWith(fontSize: screenWidth(context) * 0.044)),
       ),
       horizontalSpaceMassive,
       AnimatedTextSlideBoxTransition(
-        boxColor: kWhite,
-        controller: animationController,
-        coverColor: Theme.of(context).scaffoldBackgroundColor,
         text: ksRealName,
+        controller: animationController,
+        boxColor: kWhite,
+        coverColor: Theme.of(context).scaffoldBackgroundColor,
         textStyle: getValueForScreenType<TextStyle>(
             context: context,
             desktop: Theme.of(context)
@@ -42,7 +42,10 @@ class IntroName extends StatelessWidget {
                 .displaySmall!
                 .copyWith(fontWeight: FontWeight.bold, color: kCoralPink),
             tablet: Theme.of(context).textTheme.displaySmall!.copyWith(
-                fontWeight: FontWeight.bold, color: kCoralPink, fontSize: screenWidth(context)*0.044)),
+                  fontWeight: FontWeight.bold,
+                  color: kCoralPink,
+                  fontSize: screenWidth(context) * 0.044,
+                )),
       ),
     ];
 

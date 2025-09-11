@@ -25,6 +25,7 @@ const double s26 = 26.0;
 const double s28 = 28.0;
 const double s30 = 30.0;
 const double s32 = 32.0;
+const double s36 = 36.0;
 const double s38 = 38.0;
 const double s40 = 40.0;
 const double s42 = 42.0;

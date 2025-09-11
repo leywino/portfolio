@@ -100,3 +100,6 @@ const String ksDavidLink = "https://davidcobbina.com/";
 
 const String ksWorkingTogether = "Interested in working together?";
 const String ksOpenToWork = "I'm open to freelance.";
+
+const ksProjects = "Projects";
+const ksView = "View";
