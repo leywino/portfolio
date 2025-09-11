@@ -8,6 +8,9 @@ import '../../model/route_model.dart';
 final List<RouteModel> ksMenu = [
   const RouteModel(label: 'Home', route: Routes.home),
   const RouteModel(label: 'Projects', route: Routes.projectsView),
+  const RouteModel(label: 'About', route: Routes.aboutView),
+  const RouteModel(label: 'Experience', route: Routes.experienceView),
+  const RouteModel(label: 'Contact', route: Routes.contactView),
 ];
 
 const String ksHomeBottomSheetTitle = 'Build Great Apps!';

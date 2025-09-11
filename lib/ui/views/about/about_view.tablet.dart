@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:personal_portfolio/ui/views/coming_soon.dart';
 import 'package:stacked/stacked.dart';
 
 import 'about_viewmodel.dart';
@@ -8,10 +9,6 @@ class AboutViewTablet extends ViewModelWidget<AboutViewModel> {
 
   @override
   Widget build(BuildContext context, AboutViewModel viewModel) {
-    return const Scaffold(
-      body: Center(
-        child: Text('AboutViewTablet'),
-      ),
-    );
+    return const ComingSoon();
   }
 }

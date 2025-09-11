@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:personal_portfolio/app/app.dart';
 import 'package:personal_portfolio/app/app.router.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
-import 'package:personal_portfolio/ui/views/menu/menu_page.dart';
+import 'package:personal_portfolio/ui/views/menu.dart';
 import 'package:personal_portfolio/ui/widgets/animated_app_bar.dart';
 import 'package:personal_portfolio/ui/widgets/custom_page_transition.dart';
 import 'package:personal_portfolio/ui/widgets/logo.dart';

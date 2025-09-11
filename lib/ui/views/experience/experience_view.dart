@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:personal_portfolio/ui/views/coming_soon.dart';
+import 'package:personal_portfolio/ui/views/wrapper.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:stacked/stacked.dart';
 
-// import 'experience_view.desktop.dart';
-// import 'experience_view.tablet.dart';
-// import 'experience_view.mobile.dart';
+import 'experience_view.desktop.dart';
+import 'experience_view.tablet.dart';
+import 'experience_view.mobile.dart';
 import 'experience_viewmodel.dart';
 
 class ExperienceView extends StackedView<ExperienceViewModel> {
@@ -17,13 +17,12 @@ class ExperienceView extends StackedView<ExperienceViewModel> {
     ExperienceViewModel viewModel,
     Widget? child,
   ) {
-    return ScreenTypeLayout.builder(
-      // mobile: (_) => const ExperienceViewMobile(),
-      // tablet: (_) => const ExperienceViewTablet(),
-      // desktop: (_) => const ExperienceViewDesktop(),
-      mobile: (_) => const ComingSoon(),
-      tablet: (_) => const ComingSoon(),
-      desktop: (_) => const ComingSoon(),
+    return Wrapper(
+      page: ScreenTypeLayout.builder(
+        mobile: (_) => const ExperienceViewMobile(),
+        tablet: (_) => const ExperienceViewTablet(),
+        desktop: (_) => const ExperienceViewDesktop(),
+      ),
     );
   }
 
