@@ -5,7 +5,7 @@
 // **************************************************************************
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:flutter/material.dart' as _i9;
+import 'package:material_ui/material_ui.dart' as _i9;
 import 'package:stacked/stacked.dart' as _i8;
 import 'package:stacked_services/stacked_services.dart' as _i7;
 
