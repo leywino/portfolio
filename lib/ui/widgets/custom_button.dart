@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/scale_on_hover.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/translate_on_hover.dart';
 import 'package:responsive_builder/responsive_builder.dart';

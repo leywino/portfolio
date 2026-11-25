@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/views/coming_soon.dart';
 import 'package:stacked/stacked.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/views/home/sections/about_me_section.dart';
 import 'package:personal_portfolio/ui/views/home/sections/footer_section.dart';

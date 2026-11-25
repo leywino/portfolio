@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension ContextResponsiveExtension on BuildContext {
   T adaptive<T>(T mobile, T desktop, [T? tablet]) {

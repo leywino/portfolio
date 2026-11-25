@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/theme_ex.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:personal_portfolio/app/app.locator.dart';

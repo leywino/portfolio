@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.dart';
 import 'package:personal_portfolio/app/app.router.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';

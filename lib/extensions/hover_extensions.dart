@@ -1,7 +1,7 @@
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/scale_on_hover.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/translate_on_hover.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension HoverExtensions on Widget {
   Widget get showCursorOnHover {
