@@ -120,6 +120,7 @@ const String ksStackOverflowLink =
 
 final List<SocialMedia> ksSocialMedia = [
   SocialMedia(
+    label: ksGithub,
     link: ksGithubLink,
     icon: FaIcon(
       FontAwesomeIcons.github,
@@ -128,6 +129,7 @@ final List<SocialMedia> ksSocialMedia = [
     ),
   ),
   SocialMedia(
+    label: ksLinkedIn,
     link: ksLinkedInLink,
     icon: FaIcon(
       FontAwesomeIcons.linkedin,
@@ -136,6 +138,7 @@ final List<SocialMedia> ksSocialMedia = [
     ),
   ),
   SocialMedia(
+    label: ksDiscord,
     link: ksDiscordLink,
     icon: FaIcon(
       FontAwesomeIcons.discord,
@@ -144,6 +147,7 @@ final List<SocialMedia> ksSocialMedia = [
     ),
   ),
   SocialMedia(
+    label: ksWhatsapp,
     link: ksWhatsappLink,
     icon: FaIcon(
       FontAwesomeIcons.whatsapp,
@@ -152,6 +156,7 @@ final List<SocialMedia> ksSocialMedia = [
     ),
   ),
   SocialMedia(
+    label: ksStackOverflow,
     link: ksStackOverflowLink,
     icon: FaIcon(
       FontAwesomeIcons.stackOverflow,
@@ -160,6 +165,19 @@ final List<SocialMedia> ksSocialMedia = [
     ),
   ),
 ];
+
+const String ksContactTitle = "Contact";
+const String ksContactSupporting =
+    "Have a project, a question, or just want to compare notes on Flutter? I'm easy to reach.";
+const String ksEmailMe = "Email Me";
+const String ksCopy = "Copy";
+const String ksCopied = "Copied!";
+const String ksEmailCopied = "Email copied to clipboard";
+const String ksPhoneCopied = "Phone number copied to clipboard";
+const String ksCopyFailed = "Couldn't copy — select the text manually.";
+const String ksFindMeOnline = "Find me online";
+const String ksWhatsapp = "WhatsApp";
+const String ksStackOverflow = "Stack Overflow";
 
 const String ksContactInfo = "Contact Info";
 const String ksPhone = "+91 9778490225";

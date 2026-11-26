@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_portfolio/ui/views/coming_soon.dart';
+import 'package:personal_portfolio/ui/common/constants.dart';
+import 'package:personal_portfolio/ui/views/contact/widgets/contact_content.dart';
 import 'package:stacked/stacked.dart';
 
 import 'contact_viewmodel.dart';
@@ -9,6 +10,10 @@ class ContactViewTablet extends ViewModelWidget<ContactViewModel> {
 
   @override
   Widget build(BuildContext context, ContactViewModel viewModel) {
-    return const ComingSoon();
+    return ContactContent(
+      viewModel: viewModel,
+      horizontalPadding: screenWidth(context) * 0.1,
+      topPadding: s120,
+    );
   }
 }

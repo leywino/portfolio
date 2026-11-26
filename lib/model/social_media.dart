@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 class SocialMedia {
+  final String label;
   final String link;
   final Widget icon;
+
   SocialMedia({
+    required this.label,
     required this.link,
     required this.icon,
   });
