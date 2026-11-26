@@ -30,6 +30,24 @@ While I can build for other platforms, my primary goal is to deliver high-qualit
 
 Outside of app development, I explore open-source projects, contribute translations, and keep improving my skills by experimenting with practical, user-first features.''';
 
+const String ksAboutIntro =
+    "I'm a Flutter and Android developer focused on building fast, reliable software. I care about clean architecture, thoughtful UX, and code that stays readable as a product grows.";
+const String ksAboutApproachTitle = "How I build";
+const String ksAboutApproachBody =
+    "I build apps around an offline-first, clean architecture mindset: clear boundaries between data, domain and presentation, predictable state, and tests where they matter most. Performance is a feature, so I profile before optimizing and keep widget rebuilds intentional.\n\nAlongside product work I contribute to open-source projects and localization efforts, which keeps me close to the Flutter ecosystem and to the people who use it.";
+const String ksAboutSkillsTitle = "Core stack";
+const List<String> ksAboutSkills = <String>[
+  "Flutter & Dart",
+  "Android / Kotlin",
+  "Python",
+  "Linux / Tooling",
+  "Git & CI",
+];
+const String ksAboutCtaTitle = "Let's build something";
+const String ksAboutCtaBody =
+    "Take a look at the work I've shipped, or reach out to talk about your next app.";
+const String ksGetInTouch = "Get in Touch";
+
 const String ksGithub = "Github";
 const String ksLinkedIn = "LinkedIn";
 const String ksDiscord = "Discord";
