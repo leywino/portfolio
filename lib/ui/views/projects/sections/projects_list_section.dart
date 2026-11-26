@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/views/projects/projects_viewmodel.dart';
+import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dialog.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
 import 'package:responsive_builder/responsive_builder.dart';
@@ -204,6 +205,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             subtitle: project.subtitle,
             imageUrl: project.image,
             containerColor: project.primaryColor,
+            onTap: () => _handleProjectTap(project),
           )
         : ProjectItemSm(
             projectNumber: projectNumber,
@@ -211,9 +213,14 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             subtitle: project.subtitle,
             imageUrl: project.image,
             containerColor: project.primaryColor,
+            onTap: () => _handleProjectTap(project),
           );
 
     return _buildAnimatedItem(index: index, child: item);
+  }
+
+  void _handleProjectTap(ProjectItemData project) {
+    ProjectDetailDialog.show(context, project);
   }
 
   Widget _buildAnimatedItem({required int index, required Widget child}) {

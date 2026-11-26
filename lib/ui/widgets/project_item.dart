@@ -477,100 +477,105 @@ class _ProjectItemLgState extends State<ProjectItemLg>
           // fontWeight: FontWeight.w500,
         );
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (e) => _mouseEnter(true),
       onExit: (e) => _mouseEnter(false),
-      child: SizedBox(
-        height: projectItemHeight,
-        width: projectItemWidth,
-        child: Stack(
-          children: [
-            Container(
-              width: projectItemWidth,
-              height: subheight,
-              padding: widget.padding ?? EdgeInsets.only(top: subheight / 4),
-              color: _isHovering
-                  ? widget.backgroundOnHoverColor
-                  : widget.backgroundColor,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  AnimatedOpacity(
-                    opacity: _isHovering ? 1.0 : 0.5,
-                    duration: widget.duration,
-                    child: ProjectData(
-                      duration: const Duration(milliseconds: 400),
-                      projectNumber: widget.projectNumber,
-                      indicatorWidth: _isHovering
-                          ? assignWidth(context, 0.18)
-                          : assignWidth(context, 0.12),
-                      leadingMargin: EdgeInsets.only(
-                        top: (defaultTitleStyle!.fontSize! -
-                                defaultNumberStyle!.fontSize!) /
-                            2.5, // computes margin dynamically based on the title and defaultNumber Size
-                        right: s8,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: SizedBox(
+          height: projectItemHeight,
+          width: projectItemWidth,
+          child: Stack(
+            children: [
+              Container(
+                width: projectItemWidth,
+                height: subheight,
+                padding: widget.padding ?? EdgeInsets.only(top: subheight / 4),
+                color: _isHovering
+                    ? widget.backgroundOnHoverColor
+                    : widget.backgroundColor,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    AnimatedOpacity(
+                      opacity: _isHovering ? 1.0 : 0.5,
+                      duration: widget.duration,
+                      child: ProjectData(
+                        duration: const Duration(milliseconds: 400),
+                        projectNumber: widget.projectNumber,
+                        indicatorWidth: _isHovering
+                            ? assignWidth(context, 0.18)
+                            : assignWidth(context, 0.12),
+                        leadingMargin: EdgeInsets.only(
+                          top: (defaultTitleStyle!.fontSize! -
+                                  defaultNumberStyle!.fontSize!) /
+                              2.5, // computes margin dynamically based on the title and defaultNumber Size
+                          right: s8,
+                        ),
+                        indicatorMargin: EdgeInsets.only(
+                          top: defaultNumberStyle.fontSize! / 2.5,
+                          right: s8,
+                        ),
+                        title: widget.title,
+                        subtitle: widget.subtitle,
+                        subtitleStyle: defaultSubtitleStyle,
+                        titleStyle: defaultTitleStyle,
+                        projectNumberStyle: defaultNumberStyle,
                       ),
-                      indicatorMargin: EdgeInsets.only(
-                        top: defaultNumberStyle.fontSize! / 2.5,
-                        right: s8,
-                      ),
-                      title: widget.title,
-                      subtitle: widget.subtitle,
-                      subtitleStyle: defaultSubtitleStyle,
-                      titleStyle: defaultTitleStyle,
-                      projectNumberStyle: defaultNumberStyle,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              top: positionOfColoredContainer,
-              right: assignWidth(context, 0.1),
-              child: AnimatedContainer(
-                width: _isHovering ? containerWidth : 0,
-                color: widget.containerColor,
-                duration: const Duration(milliseconds: 450),
-                height: containerHeight,
-                curve: Curves.fastOutSlowIn,
-              ),
-            ),
-            Positioned(
-              right: 0,
-              child: Transform(
-                origin: Offset(_imageSlideAnimation.value, 0),
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0095)
-                  ..rotateY(0.075),
-                child: Image.asset(
-                  widget.imageUrl,
-                  width: imageWidth,
-                  height: containerHeight,
-                  fit: BoxFit.cover,
+                  ],
                 ),
               ),
-            ),
-            Positioned(
-              top: positionOfButton, //places button
-              right: assignWidth(context, 0.1),
-              child: AnimatedBubbleButton(
-                startWidth: buttonWidth,
-                hovering: _isHovering,
-                controller: _controller,
-                duration: widget.duration,
-                controlsOwnAnimation: false,
-                height: buttonWidth,
-                targetWidth: buttonTargetWidth,
-                startBorderRadius:
-                    const BorderRadius.all(Radius.circular(100.0)),
-                title: ksViewProjects.toUpperCase(),
-                color: kGrey,
-                titleStyle: buttonStyle,
-                imageColor: kBlack,
-                onTap: widget.onTap,
+              Positioned(
+                top: positionOfColoredContainer,
+                right: assignWidth(context, 0.1),
+                child: AnimatedContainer(
+                  width: _isHovering ? containerWidth : 0,
+                  color: widget.containerColor,
+                  duration: const Duration(milliseconds: 450),
+                  height: containerHeight,
+                  curve: Curves.fastOutSlowIn,
+                ),
               ),
-            ),
-          ],
+              Positioned(
+                right: 0,
+                child: Transform(
+                  origin: Offset(_imageSlideAnimation.value, 0),
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.0095)
+                    ..rotateY(0.075),
+                  child: Image.asset(
+                    widget.imageUrl,
+                    width: imageWidth,
+                    height: containerHeight,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: positionOfButton, //places button
+                right: assignWidth(context, 0.1),
+                child: AnimatedBubbleButton(
+                  startWidth: buttonWidth,
+                  hovering: _isHovering,
+                  controller: _controller,
+                  duration: widget.duration,
+                  controlsOwnAnimation: false,
+                  height: buttonWidth,
+                  targetWidth: buttonTargetWidth,
+                  startBorderRadius:
+                      const BorderRadius.all(Radius.circular(100.0)),
+                  title: ksViewProjects.toUpperCase(),
+                  color: kGrey,
+                  titleStyle: buttonStyle,
+                  imageColor: kBlack,
+                  onTap: widget.onTap,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -701,93 +706,98 @@ class _ProjectItemSmState extends State<ProjectItemSm>
         );
 
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (e) => _mouseEnter(true),
       onExit: (e) => _mouseEnter(false),
-      child: SizedBox(
-        width: projectItemWidth,
-        child: Column(
-          children: [
-            SizedBox(
-              height: heightOfProjectImageCover +
-                  (heightOfColoredContainer - positionOfColoredContainer),
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: positionOfColoredContainer,
-                    child: Container(
-                      width: widthOfColoredContainer,
-                      color: widget.containerColor,
-                      height: heightOfColoredContainer,
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    child: Transform(
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, 0.0095)
-                        ..rotateY(0.085),
-                      child: Image.asset(
-                        widget.imageUrl,
-                        width: widthOfProjectImageCover,
-                        height: heightOfProjectImageCover,
-                        fit: BoxFit.cover,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: SizedBox(
+          width: projectItemWidth,
+          child: Column(
+            children: [
+              SizedBox(
+                height: heightOfProjectImageCover +
+                    (heightOfColoredContainer - positionOfColoredContainer),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: positionOfColoredContainer,
+                      child: Container(
+                        width: widthOfColoredContainer,
+                        color: widget.containerColor,
+                        height: heightOfColoredContainer,
                       ),
                     ),
+                    Positioned(
+                      right: 0,
+                      child: Transform(
+                        transform: Matrix4.identity()
+                          ..setEntry(3, 2, 0.0095)
+                          ..rotateY(0.085),
+                        child: Image.asset(
+                          widget.imageUrl,
+                          width: widthOfProjectImageCover,
+                          height: heightOfProjectImageCover,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              verticalSpaceMedium,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  ProjectData(
+                    duration: widget.duration,
+                    projectNumber: widget.projectNumber,
+                    indicatorWidth: assignWidth(context, 0.12),
+                    leadingMargin: EdgeInsets.only(
+                      top: (defaultTitleStyle!.fontSize! -
+                              defaultNumberStyle!.fontSize!) /
+                          2.5,
+                      right: s8,
+                    ),
+                    indicatorMargin: EdgeInsets.only(
+                      top: defaultNumberStyle.fontSize! / 2.5,
+                      right: s8,
+                    ),
+                    title: widget.title,
+                    subtitle: widget.subtitle,
+                    subtitleStyle: defaultSubtitleStyle,
+                    titleStyle: defaultTitleStyle,
+                    projectNumberStyle: defaultNumberStyle,
                   ),
                 ],
               ),
-            ),
-            horizontalSpaceMedium,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                ProjectData(
-                  duration: widget.duration,
-                  projectNumber: widget.projectNumber,
-                  indicatorWidth: assignWidth(context, 0.12),
-                  leadingMargin: EdgeInsets.only(
-                    top: (defaultTitleStyle!.fontSize! -
-                            defaultNumberStyle!.fontSize!) /
-                        2.5,
-                    right: s8,
+              verticalSpaceMedium,
+              Container(
+                margin: const EdgeInsets.only(right: 30),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: AnimatedBubbleButton(
+                    startWidth: startWidthOfButtonSm,
+                    hovering: _isHovering,
+                    controller: _controller,
+                    duration: widget.duration,
+                    height: startWidthOfButtonSm,
+                    targetWidth: targetWidthSm,
+                    controlsOwnAnimation: false,
+                    startBorderRadius:
+                        const BorderRadius.all(Radius.circular(100.0)),
+                    title: ksViewProjects.toUpperCase(),
+                    color: kGrey100,
+                    titleStyle: buttonStyle,
+                    imageColor: kBlack,
+                    onTap: widget.onTap,
                   ),
-                  indicatorMargin: EdgeInsets.only(
-                    top: defaultNumberStyle.fontSize! / 2.5,
-                    right: s8,
-                  ),
-                  title: widget.title,
-                  subtitle: widget.subtitle,
-                  subtitleStyle: defaultSubtitleStyle,
-                  titleStyle: defaultTitleStyle,
-                  projectNumberStyle: defaultNumberStyle,
-                ),
-              ],
-            ),
-            verticalSpaceMedium,
-            Container(
-              margin: const EdgeInsets.only(right: 30),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: AnimatedBubbleButton(
-                  startWidth: startWidthOfButtonSm,
-                  hovering: _isHovering,
-                  controller: _controller,
-                  duration: widget.duration,
-                  height: startWidthOfButtonSm,
-                  targetWidth: targetWidthSm,
-                  controlsOwnAnimation: false,
-                  startBorderRadius:
-                      const BorderRadius.all(Radius.circular(100.0)),
-                  title: ksViewProjects.toUpperCase(),
-                  color: kGrey100,
-                  titleStyle: buttonStyle,
-                  imageColor: kBlack,
-                  onTap: widget.onTap,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

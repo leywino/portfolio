@@ -41,9 +41,9 @@ class AnimatedBubbleButton extends StatefulWidget {
   final Offset targetOffset;
   final GestureTapCallback? onTap;
   final BorderRadiusGeometry? endBorderRadius;
-  bool? hovering;
+  final bool? hovering;
   // prevents button from animating on mouse enter and exit
-  bool controlsOwnAnimation;
+  final bool controlsOwnAnimation;
   final AnimationController? controller;
 
   @override
@@ -120,12 +120,13 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
     //   ),
     // );
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: widget.controlsOwnAnimation ? (e) => _mouseEnter(true) : null,
       onExit: widget.controlsOwnAnimation ? (e) => _mouseEnter(false) : null,
       child: SlideTransition(
         position: _offsetAnimation,
-        child: InkWell(
-          hoverColor: Colors.transparent,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: SizedBox(
             width: widget.targetWidth,

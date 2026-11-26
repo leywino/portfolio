@@ -107,3 +107,4 @@ const String ksFeaturedProjects = "Featured Projects";
 const String ksNoProjects = "No projects to show yet.";
 const String ksLiveDemo = "Live Demo";
 const String ksViewOnGithub = "View on GitHub";
+const String ksPlayStore = "Play Store";
