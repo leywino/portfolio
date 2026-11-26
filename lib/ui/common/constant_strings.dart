@@ -48,6 +48,60 @@ const String ksAboutCtaBody =
     "Take a look at the work I've shipped, or reach out to talk about your next app.";
 const String ksGetInTouch = "Get in Touch";
 
+const String ksExperienceTitle = "Experience";
+const String ksExperienceIntro =
+    "A timeline of the work, study and community contributions that shape how I build software today.";
+
+const String ksExperienceRoleFlutter = "Flutter & Android Developer";
+const String ksExperienceOrgFlutter = "Freelance & product work";
+const String ksExperiencePeriodFlutter = "Present";
+const String ksExperienceSummaryFlutter =
+    "Building responsive Flutter apps for Android and web, from first prototype to release. I work closely with the product side to turn rough ideas into maintainable features.";
+const List<String> ksExperienceHighlightsFlutter = <String>[
+  "Ship Flutter apps for Android and web from a single, maintainable codebase.",
+  "Model offline-first data flows with clear data, domain and presentation boundaries.",
+  "Profile rendering and startup paths before optimizing the hot spots.",
+];
+const List<String> ksExperienceTagsFlutter = <String>[
+  "Flutter",
+  "Dart",
+  "Android",
+  "Kotlin",
+  "Clean Architecture",
+];
+
+const String ksExperienceRoleEducation = "Software Engineering Foundations";
+const String ksExperienceOrgEducation = "Coursework & self-directed study";
+const String ksExperiencePeriodEducation = "Ongoing";
+const String ksExperienceSummaryEducation =
+    "A continuous study of the fundamentals behind the frameworks: how languages, data structures and architecture decisions affect the software people actually use.";
+const List<String> ksExperienceHighlightsEducation = <String>[
+  "Dart, Kotlin and Python fundamentals, data structures and algorithms.",
+  "Practical study of app architecture, testing and release workflows.",
+];
+const List<String> ksExperienceTagsEducation = <String>[
+  "Computer Science",
+  "Algorithms",
+  "Testing",
+];
+
+const String ksExperienceRoleCommunity =
+    "Open-Source & Localization Contributor";
+const String ksExperienceOrgCommunity = "Flutter community";
+const String ksExperiencePeriodCommunity = "Ongoing";
+const String ksExperienceSummaryCommunity =
+    "Contributing beyond my own projects keeps me close to the ecosystem and to the people using it, from translations to small fixes and shared tooling notes.";
+const List<String> ksExperienceHighlightsCommunity = <String>[
+  "Contribute translations and localization updates for Flutter projects.",
+  "Report issues, review small fixes and share tooling notes with other developers.",
+];
+const List<String> ksExperienceTagsCommunity = <String>[
+  "Open Source",
+  "Localization",
+  "Git",
+  "Community",
+];
+
 const String ksGithub = "Github";
 const String ksLinkedIn = "LinkedIn";
 const String ksDiscord = "Discord";

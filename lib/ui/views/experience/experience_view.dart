@@ -27,5 +27,6 @@ class ExperienceView extends StackedView<ExperienceViewModel> {
   }
 
   @override
-  ExperienceViewModel viewModelBuilder(BuildContext context) => ExperienceViewModel();
+  ExperienceViewModel viewModelBuilder(BuildContext context) =>
+      ExperienceViewModel();
 }
