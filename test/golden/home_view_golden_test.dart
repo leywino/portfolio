@@ -2,10 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golden_toolkit/golden_toolkit.dart';
 import 'package:personal_portfolio/app/app.locator.dart';
+import 'package:personal_portfolio/app/app.router.dart';
 import 'package:personal_portfolio/ui/views/home/home_view.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 void main() {
-  setUpAll(() => setupLocator());
+  setUpAll(() {
+    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+    return setupLocator(stackedRouter: stackedRouter);
+  });
   tearDownAll(() => locator.reset());
 
   testGoldens('HomeView - default state', (tester) async {

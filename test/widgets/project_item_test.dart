@@ -1,0 +1,116 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/ui/common/constant_colors.dart';
+import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dialog.dart';
+import 'package:personal_portfolio/ui/widgets/project_item.dart';
+
+import '../helpers/project_fixtures.dart';
+
+const String _image = 'assets/images/led_zeppelin/led_zeppelin_1.webp';
+
+Future<TestGesture> _hover(
+  WidgetTester tester,
+  Finder finder,
+) async {
+  final TestGesture gesture =
+      await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await gesture.addPointer(location: Offset.zero);
+  addTearDown(gesture.removePointer);
+  await gesture.moveTo(tester.getCenter(finder));
+  return gesture;
+}
+
+void main() {
+  testWidgets('ProjectItemSm renders, hovers and taps',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    int taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProjectItemSm(
+              projectNumber: '01',
+              title: 'Leywino Portfolio',
+              subtitle: 'FLUTTER WEB',
+              imageUrl: _image,
+              containerColor: kPrimary,
+              onTap: () => taps++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Leywino Portfolio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _hover(tester, find.text('Leywino Portfolio'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Leywino Portfolio'));
+    await tester.pump();
+    expect(taps, 1);
+  });
+
+  testWidgets('ProjectItemLg renders, hovers and taps',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    int taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectItemLg(
+            projectNumber: '01',
+            title: 'Leywino Portfolio',
+            subtitle: 'FLUTTER WEB',
+            imageUrl: _image,
+            containerColor: kPrimary,
+            onTap: () => taps++,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Leywino Portfolio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _hover(tester, find.text('Leywino Portfolio'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Leywino Portfolio'));
+    await tester.pump();
+    expect(taps, 1);
+  });
+
+  testWidgets('ProjectDetailDialog renders at a mobile size',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectDetailDialog(project: buildProjectItem()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Test Project'), findsOneWidget);
+    expect(find.text('Subtitle'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

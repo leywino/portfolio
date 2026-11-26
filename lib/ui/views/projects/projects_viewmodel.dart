@@ -7,7 +7,10 @@ import 'package:personal_portfolio/ui/widgets/project_item.dart';
 import 'package:stacked/stacked.dart';
 
 class ProjectsViewModel extends BaseViewModel {
-  final ProjectRepository _repository = ProjectRepository();
+  ProjectsViewModel({ProjectRepository? repository})
+      : _repository = repository ?? ProjectRepository();
+
+  final ProjectRepository _repository;
 
   ScrollController? _scrollController;
   ScrollController? get scrollController => _scrollController;

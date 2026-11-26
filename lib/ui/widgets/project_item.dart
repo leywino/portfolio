@@ -498,30 +498,32 @@ class _ProjectItemLgState extends State<ProjectItemLg>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    AnimatedOpacity(
-                      opacity: _isHovering ? 1.0 : 0.5,
-                      duration: widget.duration,
-                      child: ProjectData(
-                        duration: const Duration(milliseconds: 400),
-                        projectNumber: widget.projectNumber,
-                        indicatorWidth: _isHovering
-                            ? assignWidth(context, 0.18)
-                            : assignWidth(context, 0.12),
-                        leadingMargin: EdgeInsets.only(
-                          top: (defaultTitleStyle!.fontSize! -
-                                  defaultNumberStyle!.fontSize!) /
-                              2.5, // computes margin dynamically based on the title and defaultNumber Size
-                          right: s8,
+                    Flexible(
+                      child: AnimatedOpacity(
+                        opacity: _isHovering ? 1.0 : 0.5,
+                        duration: widget.duration,
+                        child: ProjectData(
+                          duration: const Duration(milliseconds: 400),
+                          projectNumber: widget.projectNumber,
+                          indicatorWidth: _isHovering
+                              ? assignWidth(context, 0.18)
+                              : assignWidth(context, 0.12),
+                          leadingMargin: EdgeInsets.only(
+                            top: (defaultTitleStyle!.fontSize! -
+                                    defaultNumberStyle!.fontSize!) /
+                                2.5, // computes margin dynamically based on the title and defaultNumber Size
+                            right: s8,
+                          ),
+                          indicatorMargin: EdgeInsets.only(
+                            top: defaultNumberStyle.fontSize! / 2.5,
+                            right: s8,
+                          ),
+                          title: widget.title,
+                          subtitle: widget.subtitle,
+                          subtitleStyle: defaultSubtitleStyle,
+                          titleStyle: defaultTitleStyle,
+                          projectNumberStyle: defaultNumberStyle,
                         ),
-                        indicatorMargin: EdgeInsets.only(
-                          top: defaultNumberStyle.fontSize! / 2.5,
-                          right: s8,
-                        ),
-                        title: widget.title,
-                        subtitle: widget.subtitle,
-                        subtitleStyle: defaultSubtitleStyle,
-                        titleStyle: defaultTitleStyle,
-                        projectNumberStyle: defaultNumberStyle,
                       ),
                     ),
                   ],
@@ -763,25 +765,27 @@ class _ProjectItemSmState extends State<ProjectItemSm>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  ProjectData(
-                    duration: widget.duration,
-                    projectNumber: widget.projectNumber,
-                    indicatorWidth: assignWidth(context, 0.12),
-                    leadingMargin: EdgeInsets.only(
-                      top: (defaultTitleStyle!.fontSize! -
-                              defaultNumberStyle!.fontSize!) /
-                          2.5,
-                      right: s8,
+                  Flexible(
+                    child: ProjectData(
+                      duration: widget.duration,
+                      projectNumber: widget.projectNumber,
+                      indicatorWidth: assignWidth(context, 0.12),
+                      leadingMargin: EdgeInsets.only(
+                        top: (defaultTitleStyle!.fontSize! -
+                                defaultNumberStyle!.fontSize!) /
+                            2.5,
+                        right: s8,
+                      ),
+                      indicatorMargin: EdgeInsets.only(
+                        top: defaultNumberStyle.fontSize! / 2.5,
+                        right: s8,
+                      ),
+                      title: widget.title,
+                      subtitle: widget.subtitle,
+                      subtitleStyle: defaultSubtitleStyle,
+                      titleStyle: defaultTitleStyle,
+                      projectNumberStyle: defaultNumberStyle,
                     ),
-                    indicatorMargin: EdgeInsets.only(
-                      top: defaultNumberStyle.fontSize! / 2.5,
-                      right: s8,
-                    ),
-                    title: widget.title,
-                    subtitle: widget.subtitle,
-                    subtitleStyle: defaultSubtitleStyle,
-                    titleStyle: defaultTitleStyle,
-                    projectNumberStyle: defaultNumberStyle,
                   ),
                 ],
               ),

@@ -6,9 +6,17 @@ import 'package:http/http.dart' as http;
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
 
 class ProjectRepository {
+  ProjectRepository({
+    AssetBundle? bundle,
+    String assetPath = _defaultAssetPath,
+  })  : _bundle = bundle ?? rootBundle,
+        _assetPath = assetPath;
+
   /// Set to a raw JSON URL to enable live updates without redeploy.
   static const String? _remoteUrl = null;
-  static const String _assetPath = 'assets/data/projects.json';
+  static const String _defaultAssetPath = 'assets/data/projects.json';
+  final AssetBundle _bundle;
+  final String _assetPath;
 
   Future<List<ProjectItemData>> fetchProjects() async {
     final String? remoteUrl = _remoteUrl;
@@ -50,7 +58,7 @@ class ProjectRepository {
     }
 
     try {
-      final String s = await rootBundle.loadString(_assetPath);
+      final String s = await _bundle.loadString(_assetPath);
       final dynamic decoded = jsonDecode(s);
       final List<ProjectItemData> result = _mapProjects(decoded);
       log(
