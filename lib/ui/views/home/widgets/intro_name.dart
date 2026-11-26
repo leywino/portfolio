@@ -50,12 +50,16 @@ class IntroName extends StatelessWidget {
     ];
 
     return ScreenTypeLayout.builder(
-      desktop: (context) => Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+      // Wrap (instead of Row) so long names / large text scaling can never
+      // overflow horizontally on tablet and desktop widths.
+      desktop: (context) => Wrap(
+        alignment: WrapAlignment.start,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: children,
       ),
-      tablet: (context) => Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+      tablet: (context) => Wrap(
+        alignment: WrapAlignment.start,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: children,
       ),
       mobile: (context) => Column(

@@ -57,8 +57,8 @@ class AboutMeSection extends StatelessWidget {
           width: deviceType == DeviceScreenType.desktop
               ? kdDesktopMaxContentWidth
               : screenWidth(context),
-          height: screenHeight(context),
         )
+        .addConstrainedBox(minHeight: screenHeight(context))
         .addPadding(
           edgeInsets: EdgeInsetsGeometry.all(
             getValueForScreenType<double>(

@@ -3,7 +3,7 @@ import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 class CustomPageTransition extends AnimatedWidget {
-  const CustomPageTransition({
+  CustomPageTransition({
     super.key,
     required this.startController,
     this.index = 0,
@@ -16,7 +16,29 @@ class CustomPageTransition extends AnimatedWidget {
     required this.slideInterval,
     this.visibleBoxCurve = Curves.easeInOut,
     this.invisibleBoxCurve = Curves.easeInOut,
-  }) : super(listenable: startController);
+  })  : visibleAnimation = visibleBoxAnimation ??
+            Tween<double>(begin: 0, end: height).animate(
+              CurvedAnimation(
+                parent: startController,
+                curve: Interval(
+                  slideInterval.begin,
+                  slideInterval.end,
+                  curve: visibleBoxCurve,
+                ),
+              ),
+            ),
+        invisibleAnimation = invisibleBoxAnimation ??
+            Tween<double>(begin: 0, end: height).animate(
+              CurvedAnimation(
+                parent: startController,
+                curve: Interval(
+                  slideInterval.end,
+                  1,
+                  curve: invisibleBoxCurve,
+                ),
+              ),
+            ),
+        super(listenable: startController);
 
   final AnimationController startController;
   final double height;
@@ -30,30 +52,9 @@ class CustomPageTransition extends AnimatedWidget {
   final Animation<double>? visibleBoxAnimation;
   final Animation<double>? invisibleBoxAnimation;
 
-  Animation<double> get visibleAnimation =>
-      visibleBoxAnimation ??
-      Tween<double>(begin: 0, end: height).animate(
-        CurvedAnimation(
-          parent: startController,
-          curve: Interval(
-            slideInterval.begin,
-            slideInterval.end,
-            curve: visibleBoxCurve,
-          ),
-        ),
-      );
-
-  Animation<double> get invisibleAnimation =>
-      Tween<double>(begin: 0, end: height).animate(
-        CurvedAnimation(
-          parent: startController,
-          curve: Interval(
-            slideInterval.end,
-            1,
-            curve: invisibleBoxCurve,
-          ),
-        ),
-      );
+  /// Precomputed once so animation ticks don't allocate new tweens/curves.
+  final Animation<double> visibleAnimation;
+  final Animation<double> invisibleAnimation;
 
   @override
   Widget build(BuildContext context) {

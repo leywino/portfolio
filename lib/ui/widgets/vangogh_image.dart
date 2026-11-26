@@ -22,7 +22,7 @@ class VanGoghImage extends StatelessWidget {
   final Animation<double> animation;
   final Animation<double> coloredBoxAnimation;
   final Animation<Offset> _slideLeftAnimation;
-  final List<Image> images;
+  final List<ImageProvider> images;
   @override
   Widget build(BuildContext context) {
     return <Widget>[
@@ -59,7 +59,7 @@ class VanGoghImage extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         image: DecorationImage(
-                          image: images[hoveredIndex].image,
+                          image: images[hoveredIndex],
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -77,22 +77,25 @@ class VanGoghImage extends StatelessWidget {
 }
 
 class AnimatedBox extends AnimatedWidget {
-  const AnimatedBox({
+  AnimatedBox({
     super.key,
     required this.animation,
     required this.targetWidth,
     required this.color,
-  }) : super(listenable: animation);
+  })  : widthAnimation = Tween<double>(
+          begin: s0,
+          end: targetWidth,
+        ).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+        ),
+        super(listenable: animation);
   final Animation<double> animation;
   final double targetWidth;
   final Color color;
 
-  Animation<double> get widthAnimation => Tween<double>(
-        begin: s0,
-        end: targetWidth,
-      ).animate(curvedAnimation);
-  Animation<double> get curvedAnimation =>
-      CurvedAnimation(parent: animation, curve: Curves.easeInOut);
+  /// Precomputed once instead of recreating tweens on every animation tick.
+  final Animation<double> widthAnimation;
+
   @override
   Widget build(BuildContext context) {
     return Container(

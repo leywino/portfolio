@@ -21,10 +21,10 @@ class CustomButton extends StatefulWidget {
     this.text = 'Button',
     this.defaultBackgroundColor = const Color(0xFF56595B),
     this.defaultBorderColor = const Color(0xFFF4806D),
-    this.defaultTextColor = const Color(0xFFF4806D),
+    this.defaultTextColor = const Color(0xFFD8D8D8),
     this.defaultBoxShadowColor = const Color(0xFFF4806D),
     this.hoverBackgroundColor = const Color(0xFFF4806D),
-    this.hoverTextColor = const Color(0xFFD8D8D8),
+    this.hoverTextColor = Colors.black,
     this.scaleOnHover = 1.03,
     this.translateYOnHover = -5.0,
   });
@@ -58,6 +58,7 @@ class _CustomButtonState extends State<CustomButton> {
     );
 
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovering = true),
       onExit: (_) => setState(() => _isHovering = false),
       child: GestureDetector(

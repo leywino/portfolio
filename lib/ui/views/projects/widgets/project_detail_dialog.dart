@@ -21,11 +21,13 @@ class ProjectDetailDialog extends StatelessWidget {
     );
   }
 
-  ImageProvider<Object> _imageProvider(String source) {
+  ImageProvider<Object> _imageProvider(String source, {int? cacheWidth}) {
     final ImageProvider<Object> provider = source.startsWith('http')
         ? NetworkImage(source) as ImageProvider<Object>
         : AssetImage(source) as ImageProvider<Object>;
-    return provider;
+    if (cacheWidth == null || cacheWidth <= 0) return provider;
+    // Decode at roughly the size it is painted at to cut memory/upload cost.
+    return ResizeImage(provider, width: cacheWidth);
   }
 
   @override
@@ -125,7 +127,7 @@ class ProjectDetailDialog extends StatelessWidget {
                   ],
                 ),
                 verticalSpaceMedium,
-                _buildCover(isMobile: isMobile),
+                _buildCover(context, isMobile: isMobile),
                 if (project.projectAssets.isNotEmpty) ...<Widget>[
                   verticalSpaceMedium,
                   Text(
@@ -175,28 +177,37 @@ class ProjectDetailDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildCover({required bool isMobile}) {
+  Widget _buildCover(BuildContext context, {required bool isMobile}) {
     final String source =
         project.coverUrl.isNotEmpty ? project.coverUrl : project.image;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final int cacheWidth =
+        ((screenWidth > 820 ? 820 : screenWidth) *
+                MediaQuery.devicePixelRatioOf(context))
+            .round();
 
     return Container(
       height: isMobile ? 180 : 280,
       width: double.infinity,
       color: project.primaryColor,
       child: Image(
-        image: _imageProvider(source),
+        image: _imageProvider(source, cacheWidth: cacheWidth),
         fit: BoxFit.cover,
         errorBuilder:
             (BuildContext context, Object error, StackTrace? stackTrace) =>
-                _buildCoverFallback(context, source),
+                _buildCoverFallback(context, source, cacheWidth),
       ),
     );
   }
 
-  Widget _buildCoverFallback(BuildContext context, String failedSource) {
+  Widget _buildCoverFallback(
+    BuildContext context,
+    String failedSource,
+    int cacheWidth,
+  ) {
     if (failedSource != project.image && project.image.isNotEmpty) {
       return Image(
-        image: _imageProvider(project.image),
+        image: _imageProvider(project.image, cacheWidth: cacheWidth),
         fit: BoxFit.cover,
         errorBuilder:
             (BuildContext context, Object error, StackTrace? stackTrace) =>
@@ -231,11 +242,16 @@ class ProjectDetailDialog extends StatelessWidget {
         itemCount: project.projectAssets.length,
         separatorBuilder: (_, __) => horizontalSpaceSmall,
         itemBuilder: (BuildContext context, int index) {
+          final int cacheWidth =
+              (140 * MediaQuery.devicePixelRatioOf(context)).round();
           return Container(
             width: 140,
             color: project.primaryColor,
             child: Image(
-              image: _imageProvider(project.projectAssets[index]),
+              image: _imageProvider(
+                project.projectAssets[index],
+                cacheWidth: cacheWidth,
+              ),
               fit: BoxFit.cover,
               errorBuilder: (BuildContext context, Object error,
                       StackTrace? stackTrace) =>

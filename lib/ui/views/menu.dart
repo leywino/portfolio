@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
@@ -10,7 +12,7 @@ class MenuPage extends StatefulWidget {
     super.key,
     required this.onMenuItemTapped,
     required this.animation,
-  })  : _slideDownAnimation = Tween<Offset>(
+  }) : _slideDownAnimation = Tween<Offset>(
           begin: const Offset(0.0, -1),
           end: Offset.zero,
         ).animate(
@@ -36,10 +38,11 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
 
   late EdgeInsets _padding;
   late double _menuItemHeight;
-  final List<Image> _vanGoghImages = List.generate(
-    kaMenu.length,
-    (index) => Image.asset(kaMenu[index]),
-  );
+  // Providers only: no Image widgets are built just to precache assets.
+  final List<ImageProvider> _vanGoghImages = kaMenu
+      .map<ImageProvider>((String path) => AssetImage(path))
+      .toList(growable: false);
+  bool _imagesPrecached = false;
   int currentHoverIndex = -2;
 
   void _addSizeConfig() {
@@ -49,25 +52,26 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     );
     double top = _padding.top;
     double bottom = _padding.bottom;
-    double menuHeight = context.screenHeight - (top + bottom);
+    double menuHeight = max(context.screenHeight - (top + bottom), 0);
     _menuItemHeight = menuHeight / ksMenu.length;
     for (int i = 0; i < ksMenu.length; i++) {
       _menuItemListPositionY[i] = top + (_menuItemHeight * i);
     }
   }
 
-  void _precacheImages() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (Image vanGoghImage in _vanGoghImages) {
-        precacheImage(vanGoghImage.image, context);
-      }
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_imagesPrecached) return;
+    _imagesPrecached = true;
+    for (final ImageProvider image in _vanGoghImages) {
+      precacheImage(image, context);
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _precacheImages();
 
     _boxController = AnimationController(
       duration: duration100,
@@ -77,6 +81,19 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
       duration: duration500,
       vsync: this,
     );
+    widget.animation.addStatusListener(_handleMenuAnimationStatus);
+  }
+
+  /// Clears hover state when the menu closes so a previously hovered item is
+  /// not still highlighted the next time the menu opens.
+  void _handleMenuAnimationStatus(AnimationStatus status) {
+    if (status != AnimationStatus.dismissed || !mounted) return;
+    if (!_menuItemHover.contains(true) && currentHoverIndex == -2) return;
+    setState(() {
+      _menuItemHover = List.filled(ksMenu.length, false);
+      currentHoverIndex = -2;
+    });
+    dismissSlideContainerAnimation();
   }
 
   void boxControllerListener(AnimationStatus status) {
@@ -89,6 +106,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    widget.animation.removeStatusListener(_handleMenuAnimationStatus);
     _boxController.dispose();
     _colorBoxController.dispose();
     super.dispose();
@@ -97,13 +115,14 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   void onHover(PointerHoverEvent event) {
     double y = event.position.dy;
     int index = _menuItemListPositionY.lastIndexWhere((itemY) => y >= itemY);
-    if (index != -1) {
-      currentHoverIndex = index;
-      startSlideContainerAnimation();
-      _menuItemHover = List.filled(ksMenu.length, false);
-      _menuItemHover[index] = true;
-      setState(() {});
-    }
+    if (index == -1) return;
+    // Skip redundant rebuilds while the pointer stays on the same item.
+    if (index == currentHoverIndex && _menuItemHover[index]) return;
+    currentHoverIndex = index;
+    startSlideContainerAnimation();
+    _menuItemHover = List.filled(ksMenu.length, false);
+    _menuItemHover[index] = true;
+    setState(() {});
   }
 
   void onExit(PointerExitEvent event) {

@@ -47,8 +47,10 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   List<Interval> _computeIntervals(int count) {
     final Duration staggerDuration = duration50;
     final Duration itemSlideDuration = duration1000;
-    final Duration totalDuration =
-        staggerDuration + (staggerDuration * count) + itemSlideDuration + duration200;
+    final Duration totalDuration = staggerDuration +
+        (staggerDuration * count) +
+        itemSlideDuration +
+        duration200;
 
     return List<Interval>.generate(count, (int index) {
       final Duration start = staggerDuration + (staggerDuration * index);
@@ -76,7 +78,11 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       onVisibilityChanged: (VisibilityInfo info) {
         if (!context.mounted || _isDisposed) return;
         if (info.visibleFraction > 0.5) {
-          _controller.forward();
+          // Visibility callbacks fire repeatedly while visible; only start the
+          // entrance animation once per visibility window.
+          if (!_controller.isAnimating && !_controller.isCompleted) {
+            _controller.forward();
+          }
         } else if (_controller.isCompleted) {
           _controller.reset();
         }
@@ -131,7 +137,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
           child: Text(
             viewModel.errorMessage!,
             textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: kCoralPink),
+            style: textTheme.bodyMedium?.copyWith(color: kWhite),
           ),
         ),
       );

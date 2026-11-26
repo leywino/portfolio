@@ -224,15 +224,19 @@ class ProjectData extends StatelessWidget {
         ],
       ),
     ),
-    horizontalSpaceLarge,
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: titleStyle),
-        horizontalSpaceMedium,
-        Text(subtitle, style: subtitleStyle),
-      ],
-    ),
+            horizontalSpaceLarge,
+        // Flexible so long titles/subtitles wrap instead of overflowing on
+        // narrow mobile cards.
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: titleStyle),
+              verticalSpaceMedium,
+              Text(subtitle, style: subtitleStyle),
+            ],
+          ),
+        ),
           ],
         );
   }
@@ -327,7 +331,7 @@ class ProjectItemLg extends StatefulWidget {
   final GestureTapCallback? onTap;
 
   @override
-  _ProjectItemLgState createState() => _ProjectItemLgState();
+  State<ProjectItemLg> createState() => _ProjectItemLgState();
 }
 
 class _ProjectItemLgState extends State<ProjectItemLg>
@@ -358,6 +362,8 @@ class _ProjectItemLgState extends State<ProjectItemLg>
       projectItemWidth / 4,
       projectItemWidth / 3,
     );
+    // The animation is consumed by an [AnimatedBuilder] around the image only,
+    // so ticks no longer rebuild the whole card.
     _imageSlideAnimation = Tween<double>(
       begin: context.adaptive(
         -imageWidth * 2.2,
@@ -365,18 +371,11 @@ class _ProjectItemLgState extends State<ProjectItemLg>
         -imageWidth * 2.2,
       ),
       end: 0.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn))
-      ..addListener(_handleAnimationTick);
-  }
-
-  void _handleAnimationTick() {
-    if (!mounted) return;
-    setState(() {});
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn));
   }
 
   @override
   void dispose() {
-    _imageSlideAnimation.removeListener(_handleAnimationTick);
     _controller.dispose();
     super.dispose();
   }
@@ -469,7 +468,8 @@ class _ProjectItemLgState extends State<ProjectItemLg>
     // textStyle for the subtitle (describing project platform) of the project
     TextStyle? defaultSubtitleStyle = widget.subtitleStyle ??
         textTheme.bodyLarge?.copyWith(
-          color: kGrey,
+          // kWhite instead of kGrey: readable on the translucent card surface.
+          color: kWhite,
           fontSize: 13,
           fontWeight: FontWeight.w400,
           letterSpacing: 2.5,
@@ -540,17 +540,26 @@ class _ProjectItemLgState extends State<ProjectItemLg>
               ),
               Positioned(
                 right: 0,
-                child: Transform(
-                  origin: Offset(_imageSlideAnimation.value, 0),
-                  transform: Matrix4.identity()
-                    ..setEntry(3, 2, 0.0095)
-                    ..rotateY(0.075),
+                child: AnimatedBuilder(
+                  animation: _imageSlideAnimation,
                   child: Image.asset(
                     widget.imageUrl,
                     width: imageWidth,
                     height: containerHeight,
                     fit: BoxFit.cover,
+                    cacheWidth: (imageWidth *
+                            MediaQuery.devicePixelRatioOf(context))
+                        .round(),
                   ),
+                  builder: (BuildContext context, Widget? child) {
+                    return Transform(
+                      origin: Offset(_imageSlideAnimation.value, 0),
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0095)
+                        ..rotateY(0.075),
+                      child: child,
+                    );
+                  },
                 ),
               ),
               Positioned(
@@ -698,7 +707,8 @@ class _ProjectItemSmState extends State<ProjectItemSm>
     // textStyle for the subtitle (describing project platform) of the project
     TextStyle? defaultSubtitleStyle = widget.subtitleStyle ??
         textTheme.bodyLarge?.copyWith(
-          color: kGrey,
+          // kWhite instead of kGrey: readable on the translucent card surface.
+          color: kWhite,
           fontSize: 12,
           fontWeight: FontWeight.w400,
           letterSpacing: 2.5,
@@ -739,6 +749,9 @@ class _ProjectItemSmState extends State<ProjectItemSm>
                           width: widthOfProjectImageCover,
                           height: heightOfProjectImageCover,
                           fit: BoxFit.cover,
+                          cacheWidth: (widthOfProjectImageCover *
+                                  MediaQuery.devicePixelRatioOf(context))
+                              .round(),
                         ),
                       ),
                     ),

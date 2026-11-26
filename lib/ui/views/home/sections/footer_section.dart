@@ -27,6 +27,7 @@ class _FooterSectionState extends State<FooterSection>
   final List<Interval> _sliderIntervals = [];
   double _footerHeight = 250;
   bool _isDisposed = false;
+  bool _hasStartedAnimation = false;
 
   @override
   void initState() {
@@ -63,7 +64,8 @@ class _FooterSectionState extends State<FooterSection>
   }
 
   void _startAnimation() async {
-    if (_isDisposed) return;
+    if (_isDisposed || _hasStartedAnimation) return;
+    _hasStartedAnimation = true;
     _sliderController.forward();
     await Future.delayed(duration1000);
     if (_isDisposed) return;
@@ -79,6 +81,7 @@ class _FooterSectionState extends State<FooterSection>
   }
 
   void _resetControllers() {
+    _hasStartedAnimation = false;
     _sliderController.reset();
     _textController.reset();
   }
@@ -116,12 +119,16 @@ class _FooterSectionState extends State<FooterSection>
   }
 
   Widget _buildMainRow(DeviceScreenType deviceType) {
+    // Wrap instead of Row so the CTA and contact block stack on narrow
+    // tablet widths rather than overflowing horizontally.
     return <Widget>[
       _buildFooterCTA(deviceType),
       _buildFooterContact(),
-    ].addRow(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    ].addWrap(
+      spacing: s16,
+      vSpacing: s16,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.start,
     );
   }
 

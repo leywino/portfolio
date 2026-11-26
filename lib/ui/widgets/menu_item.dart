@@ -53,13 +53,20 @@ class MenuItem extends StatelessWidget {
             : Theme.of(context).textTheme.bodySmall!,
         duration: duration100,
         child: Text('${index + 1}'.prefixZero())
-            .addOpacity(opacity: isHovered ? s1 : s05),
+            .addOpacity(opacity: isHovered ? s1 : 0.6),
       ),
       horizontalSpaceMedium,
-      AnimatedDefaultTextStyle(
-        style: isHovered ? hoverMenuLabelStyle! : menuLabelStyle!,
-        duration: duration100,
-        child: Text(label).addOpacity(opacity: isHovered ? s1 : s05),
+      Flexible(
+        child: AnimatedDefaultTextStyle(
+          style: isHovered ? hoverMenuLabelStyle! : menuLabelStyle!,
+          duration: duration100,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          ).addOpacity(opacity: isHovered ? s1 : 0.75),
+        ),
       ),
     ]
         .addRow()
@@ -68,6 +75,7 @@ class MenuItem extends StatelessWidget {
             border: Border(),
           ),
         )
+        .addSizedBox(width: double.infinity, height: height)
         .addInkWell(onTap: onTap);
   }
 }

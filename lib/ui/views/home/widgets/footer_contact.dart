@@ -45,6 +45,7 @@ class FooterContact extends StatelessWidget {
                 icon: media.icon,
                 color: kLightGray,
                 splashRadius: 20,
+                tooltip: media.label,
               );
             }).toList(),
           ),
@@ -67,9 +68,13 @@ class FooterContact extends StatelessWidget {
     final row = <Widget>[
       Icon(icon, color: kLightGray, size: 18),
       horizontalSpaceSmall,
-      SelectableText(
-        text,
-        style: theme.bodyMedium!.copyWith(color: kLightGray),
+      // Flexible so long values (email/phone) wrap instead of overflowing on
+      // very narrow screens or with large text scaling.
+      Flexible(
+        child: SelectableText(
+          text,
+          style: theme.bodyMedium!.copyWith(color: kLightGray),
+        ),
       ),
     ].addRow(
       mainAxisSize: MainAxisSize.min,

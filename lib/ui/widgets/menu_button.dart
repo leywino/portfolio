@@ -22,23 +22,26 @@ class MenuButton extends StatelessWidget {
       s5,
       s20,
     );
-    return Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.rotationY(pi),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(s50),
-        child: Icon(
-          hasMenuTapped ? Icons.close_outlined : Icons.menu_outlined,
-          size: size - difference,
-          color: kWhite,
-        ).addCenter().addContainer(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
+    return Tooltip(
+      message: hasMenuTapped ? 'Close menu' : 'Open menu',
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.rotationY(pi),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(s50),
+          child: Icon(
+            hasMenuTapped ? Icons.close_outlined : Icons.menu_outlined,
+            size: size - difference,
+            color: kWhite,
+          ).addCenter().addContainer(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                ),
+                width: size,
+                height: size,
               ),
-              width: size,
-              height: size,
-            ),
+        ),
       ),
     );
   }

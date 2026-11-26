@@ -58,8 +58,37 @@ class _AnimatedTextSlideBoxTransitionState
 
   @override
   void initState() {
-    setTextWidthAndHeight();
+    super.initState();
     controller = widget.controller;
+    setTextWidthAndHeight();
+    _buildAnimations();
+  }
+
+  @override
+  void didUpdateWidget(covariant AnimatedTextSlideBoxTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final bool measurementChanged = oldWidget.text != widget.text ||
+        oldWidget.textStyle != widget.textStyle ||
+        oldWidget.width != widget.width ||
+        oldWidget.widthFactor != widget.widthFactor ||
+        oldWidget.heightFactor != widget.heightFactor ||
+        oldWidget.maxLines != widget.maxLines;
+    final bool animationChanged = oldWidget.controller != widget.controller ||
+        oldWidget.visibleBoxAnimation != widget.visibleBoxAnimation ||
+        oldWidget.invisibleBoxAnimation != widget.invisibleBoxAnimation ||
+        oldWidget.visibleAnimationCurve != widget.visibleAnimationCurve ||
+        oldWidget.invisibleAnimationCurve != widget.invisibleAnimationCurve;
+
+    if (!measurementChanged && !animationChanged) return;
+
+    controller = widget.controller;
+    // Only re-run the expensive TextPainter measurement when inputs that
+    // affect text layout actually changed.
+    if (measurementChanged) setTextWidthAndHeight();
+    _buildAnimations();
+  }
+
+  void _buildAnimations() {
     visibleAnimation = widget.visibleBoxAnimation ??
         Tween<double>(begin: 0, end: textWidth - (hiddenFactor * 2)).animate(
           CurvedAnimation(
@@ -99,8 +128,6 @@ class _AnimatedTextSlideBoxTransitionState
         curve: Interval(0.7, 1.0, curve: widget.invisibleAnimationCurve),
       ),
     );
-
-    super.initState();
   }
 
   void setTextWidthAndHeight() {

@@ -14,13 +14,21 @@ class Logo extends StatelessWidget {
       s30,
       s40,
     );
-    return GestureDetector(
-      onTap: onTap,
-      child: Image.asset(
-        kaLogo,
-        fit: BoxFit.contain,
-        width: size,
-        height: size,
+    return Semantics(
+      button: true,
+      label: 'Go to home',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Image.asset(
+            kaLogo,
+            fit: BoxFit.contain,
+            width: size,
+            height: size,
+            cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+          ),
+        ),
       ),
     );
   }

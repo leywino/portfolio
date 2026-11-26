@@ -28,8 +28,11 @@ class _IntroSectionState extends State<IntroSection>
   bool _isDisposed = false;
 
   void goToAboutMe(BuildContext context) {
+    // Scroll past this section using its actual rendered height (it grows
+    // beyond the viewport when the content does not fit).
+    final double sectionHeight = context.size?.height ?? screenHeight(context);
     widget._viewModel.scrollController!.animateTo(
-      screenHeight(context),
+      sectionHeight,
       duration: duration500,
       curve: Curves.easeInOut,
     );
@@ -94,7 +97,7 @@ class _IntroSectionState extends State<IntroSection>
           width: deviceType == DeviceScreenType.desktop
               ? kdDesktopMaxContentWidth
               : screenWidth(context),
-          height: screenHeight(context),
-        );
+        )
+        .addConstrainedBox(minHeight: screenHeight(context));
   }
 }

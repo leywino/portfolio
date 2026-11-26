@@ -59,30 +59,53 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
 
   @override
   void initState() {
+    super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ??
         AnimationController(
           vsync: this,
           duration: widget.duration,
         );
+    _buildOffsetAnimation();
+  }
 
+  /// The offset animation is consumed by [SlideTransition], which repaints on
+  /// its own; no per-tick [setState] is needed here.
+  void _buildOffsetAnimation() {
     _offsetAnimation = widget.offsetAnimation ??
         Tween<Offset>(
           begin: widget.startOffset,
           end: widget.targetOffset,
-        ).animate(CurvedAnimation(parent: _controller, curve: widget.curve))
-      ..addListener(_handleOffsetTick);
-    super.initState();
+        ).animate(CurvedAnimation(parent: _controller, curve: widget.curve));
   }
 
-  void _handleOffsetTick() {
-    if (!mounted) return;
-    setState(() {});
+  @override
+  void didUpdateWidget(covariant AnimatedBubbleButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final bool controllerChanged = widget.controller != oldWidget.controller;
+    if (controllerChanged) {
+      if (_ownsController) _controller.dispose();
+      _ownsController = widget.controller == null;
+      _controller = widget.controller ??
+          AnimationController(
+            vsync: this,
+            duration: widget.duration,
+          );
+    } else if (_ownsController && widget.duration != oldWidget.duration) {
+      _controller.duration = widget.duration;
+    }
+
+    if (controllerChanged ||
+        widget.offsetAnimation != oldWidget.offsetAnimation ||
+        widget.startOffset != oldWidget.startOffset ||
+        widget.targetOffset != oldWidget.targetOffset ||
+        widget.curve != oldWidget.curve) {
+      _buildOffsetAnimation();
+    }
   }
 
   @override
   void dispose() {
-    _offsetAnimation.removeListener(_handleOffsetTick);
     if (_ownsController) {
       _controller.dispose();
     }
@@ -157,16 +180,23 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              widget.title,
-                              textAlign: TextAlign.center,
-                              style: widget.titleStyle ?? buttonStyle,
+                            Flexible(
+                              child: Text(
+                                widget.title,
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: widget.titleStyle ?? buttonStyle,
+                              ),
                             ),
                             horizontalSpaceSmall,
                             Image.asset(
                               kaRightArrow,
                               color: widget.imageColor,
                               width: 20,
+                              cacheWidth: (20 *
+                                      MediaQuery.devicePixelRatioOf(context))
+                                  .round(),
                             ),
                           ],
                         ),

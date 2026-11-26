@@ -161,7 +161,9 @@ class _AboutContentState extends State<AboutContent>
         verticalSpaceMedium,
         Text(
           ksAboutApproachBody,
-          style: _bodyStyle(textTheme, isMobile),
+          // Directly on the page background: use the brighter body color for
+          // readable contrast rather than the muted card color.
+          style: _bodyStyle(textTheme, isMobile)?.copyWith(color: kWhite),
         ),
       ],
     );

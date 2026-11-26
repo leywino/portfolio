@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 
-
 /// credit to [https://davidcobbina.com] for his amazing artwork 👏🏻👏🏻
 const double hiddenFactor = 2.0;
 
 class AnimatedSlideBox extends AnimatedWidget {
-  const AnimatedSlideBox({
+  AnimatedSlideBox({
     super.key,
     required this.controller,
     required this.height,
@@ -18,7 +17,25 @@ class AnimatedSlideBox extends AnimatedWidget {
     this.isVertical = false,
     this.visibleBoxCurve = Curves.fastOutSlowIn,
     this.invisibleBoxCurve = Curves.fastOutSlowIn,
-  }) : super(listenable: controller);
+  })  : visibleAnimation = visibleBoxAnimation ??
+            Tween<double>(
+              begin: 0,
+              end: isVertical ? height : width - (hiddenFactor * 2),
+            ).animate(
+              CurvedAnimation(
+                parent: controller,
+                curve: Interval(0, 0.5, curve: visibleBoxCurve),
+              ),
+            ),
+        invisibleAnimation = invisibleBoxAnimation ??
+            Tween<double>(begin: 0, end: isVertical ? height : width).animate(
+              CurvedAnimation(
+                parent: controller,
+                curve: Interval(0.5, 1.0, curve: invisibleBoxCurve),
+              ),
+            ),
+        super(listenable: controller);
+
   final bool isVertical;
   final AnimationController controller;
   final double height;
@@ -30,24 +47,9 @@ class AnimatedSlideBox extends AnimatedWidget {
   final Animation<double>? visibleBoxAnimation;
   final Animation<double>? invisibleBoxAnimation;
 
-  Animation<double> get visibleAnimation =>
-      visibleBoxAnimation ??
-      Tween<double>(
-              begin: 0, end: isVertical ? height : width - (hiddenFactor * 2))
-          .animate(
-        CurvedAnimation(
-          parent: controller,
-          curve: Interval(0, 0.5, curve: visibleBoxCurve),
-        ),
-      );
-
-  Animation<double> get invisibleAnimation =>
-      Tween<double>(begin: 0, end: isVertical ? height : width).animate(
-        CurvedAnimation(
-          parent: controller,
-          curve: Interval(0.5, 1.0, curve: invisibleBoxCurve),
-        ),
-      );
+  /// Precomputed once so animation ticks don't allocate new tweens/curves.
+  final Animation<double> visibleAnimation;
+  final Animation<double> invisibleAnimation;
 
   @override
   Widget build(BuildContext context) {

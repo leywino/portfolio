@@ -104,7 +104,11 @@ class _ContactContentState extends State<ContactContent>
                   verticalSpaceSmall,
                   Text(
                     ksContactSupporting,
-                    style: _bodyStyle(textTheme, isMobile),
+                    // On the page background, so use the higher-contrast body
+                    // color instead of the muted card text color.
+                    style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                      color: kWhite,
+                    ),
                   ),
                   verticalSpaceMassive,
                   if (isDesktop)
