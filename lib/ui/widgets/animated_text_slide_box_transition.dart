@@ -103,12 +103,6 @@ class _AnimatedTextSlideBoxTransitionState
     super.initState();
   }
 
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
   void setTextWidthAndHeight() {
     size = widget.text.textSize(
       style: widget.textStyle,

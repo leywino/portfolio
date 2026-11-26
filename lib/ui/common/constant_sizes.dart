@@ -32,6 +32,7 @@ const double s42 = 42.0;
 const double s48 = 48.0;
 const double s50 = 50.0;
 const double s60 = 60.0;
+const double s64 = 64.0;
 const double s65 = 65.0;
 const double s70 = 70.0;
 const double s80 = 80.0;

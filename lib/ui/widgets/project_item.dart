@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/widgets/animated_bubble_button.dart';
@@ -30,6 +32,65 @@ class ProjectItemData {
     this.appLogoColor = kBlack,
   });
 
+  factory ProjectItemData.fromJson(Map<String, dynamic> json) {
+    String readRequiredString(String key) {
+      final dynamic value = json[key];
+      if (value is String) return value;
+      log(
+        'ProjectItemData.fromJson: missing required string "$key", '
+        'defaulting to an empty string',
+        name: 'ProjectItemData',
+      );
+      return "";
+    }
+
+    String readString(String key, {String fallback = ""}) {
+      final dynamic value = json[key];
+      return value is String ? value : fallback;
+    }
+
+    String? readNullableString(String key) {
+      final dynamic value = json[key];
+      return value is String ? value : null;
+    }
+
+    bool readBool(String key, {bool fallback = false}) {
+      final dynamic value = json[key];
+      return value is bool ? value : fallback;
+    }
+
+    final dynamic projectAssets = json['projectAssets'];
+    final dynamic imageSize = json['imageSize'];
+
+    return ProjectItemData(
+      title: readRequiredString('title'),
+      image: readRequiredString('image'),
+      coverUrl: readRequiredString('coverUrl'),
+      subtitle: readRequiredString('subtitle'),
+      portfolioDescription: readRequiredString('portfolioDescription'),
+      platform: readRequiredString('platform'),
+      category: readRequiredString('category'),
+      primaryColor: _colorFromJson(json['primaryColor']) ?? kBlack,
+      navTitleColor: _colorFromJson(json['navTitleColor']) ?? kGrey,
+      navSelectedTitleColor:
+          _colorFromJson(json['navSelectedTitleColor']) ?? kBlack,
+      appLogoColor: _colorFromJson(json['appLogoColor']) ?? kBlack,
+      designer: readNullableString('designer'),
+      technologyUsed: readNullableString('technologyUsed'),
+      projectAssets: projectAssets is List
+          ? projectAssets.whereType<String>().toList()
+          : const [],
+      imageSize: imageSize is num ? imageSize.toDouble() : null,
+      isPublic: readBool('isPublic'),
+      hasBeenReleased: readBool('hasBeenReleased', fallback: true),
+      gitHubUrl: readString('gitHubUrl'),
+      isOnPlayStore: readBool('isOnPlayStore'),
+      playStoreUrl: readString('playStoreUrl'),
+      isLive: readBool('isLive'),
+      webUrl: readString('webUrl'),
+    );
+  }
+
   final Color primaryColor;
   final Color navTitleColor;
   final Color navSelectedTitleColor;
@@ -52,6 +113,56 @@ class ProjectItemData {
   final bool isLive;
   final String webUrl;
   final String? technologyUsed;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'title': title,
+        'image': image,
+        'coverUrl': coverUrl,
+        'subtitle': subtitle,
+        'portfolioDescription': portfolioDescription,
+        'platform': platform,
+        'category': category,
+        'primaryColor': _colorToHex(primaryColor),
+        'navTitleColor': _colorToHex(navTitleColor),
+        'navSelectedTitleColor': _colorToHex(navSelectedTitleColor),
+        'appLogoColor': _colorToHex(appLogoColor),
+        'designer': designer,
+        'projectAssets': projectAssets,
+        'imageSize': imageSize,
+        'technologyUsed': technologyUsed,
+        'isPublic': isPublic,
+        'hasBeenReleased': hasBeenReleased,
+        'gitHubUrl': gitHubUrl,
+        'isOnPlayStore': isOnPlayStore,
+        'playStoreUrl': playStoreUrl,
+        'isLive': isLive,
+        'webUrl': webUrl,
+      };
+}
+
+String _colorToHex(Color color) =>
+    '#${color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
+
+Color? _colorFromJson(dynamic value) {
+  if (value is! String) return null;
+  final String hex = value
+      .trim()
+      .replaceFirst('#', '')
+      .replaceFirst('0x', '')
+      .replaceFirst('0X', '');
+  if (hex.length == 6) {
+    final int? parsed = int.tryParse('FF$hex', radix: 16);
+    return parsed == null ? null : Color(parsed);
+  }
+  if (hex.length == 8) {
+    final int? parsed = int.tryParse(hex, radix: 16);
+    return parsed == null ? null : Color(parsed);
+  }
+  log(
+    'ProjectItemData.fromJson: invalid color "$value"',
+    name: 'ProjectItemData',
+  );
+  return null;
 }
 
 class ProjectData extends StatelessWidget {
@@ -204,10 +315,10 @@ class ProjectItemLg extends StatefulWidget {
   /// height of the portion that contains the title, subtitle and button
   final double? subheight;
 
-  /// height of the colored container under the project image cover
+  /// width of the colored container under the project image cover
   final double? coloredContainerWidth;
 
-  /// width of the colored container under the project image cover
+  /// height of the colored container under the project image cover
   final double? coloredContainerHeight;
 
   /// padding for the title & subtitle section of the project item
@@ -224,16 +335,51 @@ class _ProjectItemLgState extends State<ProjectItemLg>
     with SingleTickerProviderStateMixin {
   bool _isHovering = false;
   late AnimationController _controller;
-  // late Animation<double> _animation;
+  late Animation<double> _imageSlideAnimation;
+  bool _animationInitialized = false;
 
   @override
   void initState() {
+    super.initState();
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
     );
+  }
 
-    super.initState();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_animationInitialized) return;
+    _animationInitialized = true;
+
+    final double projectItemWidth = screenWidth(context);
+    final double imageWidth = context.adaptive(
+      projectItemWidth / 2.5,
+      projectItemWidth / 4,
+      projectItemWidth / 3,
+    );
+    _imageSlideAnimation = Tween<double>(
+      begin: context.adaptive(
+        -imageWidth * 2.2,
+        -imageWidth * 1.8,
+        -imageWidth * 2.2,
+      ),
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn))
+      ..addListener(_handleAnimationTick);
+  }
+
+  void _handleAnimationTick() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _imageSlideAnimation.removeListener(_handleAnimationTick);
+    _controller.dispose();
+    super.dispose();
   }
 
   void _mouseEnter(bool hovering) {
@@ -283,17 +429,6 @@ class _ProjectItemLgState extends State<ProjectItemLg>
       projectItemWidth / 4,
       projectItemWidth / 3,
     );
-    Animation<double> animation = Tween<double>(
-      begin: context.adaptive(
-        -imageWidth * 2.2,
-        -imageWidth * 1.8,
-        -imageWidth * 2.2,
-      ),
-      end: 0.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn))
-      ..addListener(() {
-        setState(() {});
-      });
     double buttonWidth = context.adaptive(
       startWidthOfButtonMd,
       startWidthOfButton,
@@ -403,7 +538,7 @@ class _ProjectItemLgState extends State<ProjectItemLg>
             Positioned(
               right: 0,
               child: Transform(
-                origin: Offset(animation.value, 0),
+                origin: Offset(_imageSlideAnimation.value, 0),
                 transform: Matrix4.identity()
                   ..setEntry(3, 2, 0.0095)
                   ..rotateY(0.075),
@@ -496,6 +631,12 @@ class _ProjectItemSmState extends State<ProjectItemSm>
       duration: widget.duration,
     );
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   void _mouseEnter(bool hovering) {

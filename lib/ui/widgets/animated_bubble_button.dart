@@ -55,9 +55,11 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
   bool _isHovering = false;
   late AnimationController _controller;
   late Animation<Offset> _offsetAnimation;
+  late bool _ownsController;
 
   @override
   void initState() {
+    _ownsController = widget.controller == null;
     _controller = widget.controller ??
         AnimationController(
           vsync: this,
@@ -69,15 +71,21 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
           begin: widget.startOffset,
           end: widget.targetOffset,
         ).animate(CurvedAnimation(parent: _controller, curve: widget.curve))
-      ..addListener(() {
-        setState(() {});
-      });
+      ..addListener(_handleOffsetTick);
     super.initState();
+  }
+
+  void _handleOffsetTick() {
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _offsetAnimation.removeListener(_handleOffsetTick);
+    if (_ownsController) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 

@@ -18,7 +18,6 @@ class PageHeader extends StatefulWidget {
 }
 
 class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
-  late AnimationController _controller;
   late AnimationController _titleController;
   late AnimationController _stickController;
 
@@ -33,7 +32,7 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _controller.dispose();
+    _stickController.dispose();
     _titleController.dispose();
     super.dispose();
   }

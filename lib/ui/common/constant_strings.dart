@@ -103,3 +103,7 @@ const String ksOpenToWork = "I'm open to freelance.";
 
 const ksProjects = "Projects";
 const ksView = "View";
+const String ksFeaturedProjects = "Featured Projects";
+const String ksNoProjects = "No projects to show yet.";
+const String ksLiveDemo = "Live Demo";
+const String ksViewOnGithub = "View on GitHub";
