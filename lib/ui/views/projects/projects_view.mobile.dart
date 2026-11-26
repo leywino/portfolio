@@ -5,46 +5,23 @@ import 'package:personal_portfolio/ui/views/projects/projects_viewmodel.dart';
 import 'package:personal_portfolio/ui/views/projects/sections/page_header.dart';
 import 'package:personal_portfolio/ui/views/projects/sections/projects_list_section.dart';
 
-class ProjectsViewMobile extends StatefulWidget {
-  const ProjectsViewMobile({super.key});
+class ProjectsViewMobile extends StatelessWidget {
+  const ProjectsViewMobile({super.key, required this.viewModel});
 
-  @override
-  State<ProjectsViewMobile> createState() => _ProjectsViewMobileState();
-}
-
-class _ProjectsViewMobileState extends State<ProjectsViewMobile> {
-  late final ProjectsViewModel _viewModel;
-
-  @override
-  void initState() {
-    super.initState();
-    _viewModel = ProjectsViewModel();
-    _viewModel.init();
-  }
-
-  @override
-  void dispose() {
-    _viewModel.dispose();
-    super.dispose();
-  }
+  final ProjectsViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _viewModel,
-      builder: (context, _) {
-        return Scaffold(
-          body: <Widget>[
-            const PageHeader(headingText: ksProjects),
-            ProjectsListSection(viewModel: _viewModel),
-          ]
-              .addColumn(mainAxisAlignment: MainAxisAlignment.center)
-              .addSizedBox(width: context.screenWidth)
-              .addScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  controller: _viewModel.scrollController),
-        );
-      },
+    return Scaffold(
+      body: <Widget>[
+        const PageHeader(headingText: ksProjects),
+        ProjectsListSection(viewModel: viewModel),
+      ]
+          .addColumn(mainAxisAlignment: MainAxisAlignment.center)
+          .addSizedBox(width: context.screenWidth)
+          .addScrollView(
+              physics: const ClampingScrollPhysics(),
+              controller: viewModel.scrollController),
     );
   }
 }

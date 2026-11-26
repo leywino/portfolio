@@ -17,13 +17,16 @@ class HomeView extends StackedView<HomeViewModel> {
   bool get reactive => true;
 
   @override
+  void onViewModelReady(HomeViewModel viewModel) => viewModel.init();
+
+  @override
   Widget builder(BuildContext context, HomeViewModel viewModel, Widget? child) {
     return Wrapper(
       onCallBack: () {},
       page: ScreenTypeLayout.builder(
-        mobile: (_) => const HomeViewMobile(),
-        tablet: (_) => const HomeViewTablet(),
-        desktop: (_) => const HomeViewDesktop(),
+        mobile: (_) => HomeViewMobile(viewModel: viewModel),
+        tablet: (_) => HomeViewTablet(viewModel: viewModel),
+        desktop: (_) => HomeViewDesktop(viewModel: viewModel),
       ),
     );
   }

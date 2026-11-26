@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/data/project_repository.dart';
@@ -9,8 +8,11 @@ import 'package:stacked/stacked.dart';
 class ProjectsViewModel extends BaseViewModel {
   final ProjectRepository _repository = ProjectRepository();
 
-  ScrollController? scrollController;
+  ScrollController? _scrollController;
+  ScrollController? get scrollController => _scrollController;
+
   bool _isDisposed = false;
+  bool _isInitialized = false;
 
   List<ProjectItemData> _projects = const [];
   List<ProjectItemData> get projects => _projects;
@@ -22,10 +24,13 @@ class ProjectsViewModel extends BaseViewModel {
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
+  /// Creates the scroll controller and loads the projects once. Safe to call
+  /// multiple times.
   void init() {
+    if (_isInitialized || _isDisposed) return;
+    _isInitialized = true;
     print("projectsviewmodel init");
-    _isDisposed = false;
-    scrollController = ScrollController();
+    _scrollController = ScrollController();
     unawaited(loadProjects());
   }
 
@@ -58,8 +63,9 @@ class ProjectsViewModel extends BaseViewModel {
   @override
   void dispose() {
     if (_isDisposed) return;
-    scrollController?.dispose();
     _isDisposed = true;
+    _scrollController?.dispose();
+    _scrollController = null;
     print("projectsviewmodel disposed");
     super.dispose();
   }

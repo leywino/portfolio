@@ -30,6 +30,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   late AnimationController _loadingController;
   late AnimationController _appBarController;
   final List<Interval> _itemSlideIntervals = [];
+  String? _pendingRouteName;
   Duration get staggeredDuration => duration50;
   Duration get itemSlideDuration => duration1000;
   Duration get labelDuration => duration1000;
@@ -40,6 +41,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       duration200;
 
   void createStaggeredIntervals() {
+    _itemSlideIntervals.clear();
     for (int i = 0; i < sectors; i++) {
       final Duration start = staggeredDuration + (staggeredDuration * i);
       final Duration end = start + itemSlideDuration;
@@ -53,9 +55,8 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    createStaggeredIntervals();
+  void initState() {
+    super.initState();
     _menuController = AnimationController(
       vsync: this,
       duration: duration500,
@@ -65,12 +66,22 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       duration: slideDuration,
     );
     _appBarController = AnimationController(vsync: this, duration: duration300);
-    screenWidth = context.screenWidth;
+    _loadingController.addStatusListener(_handleLoadingStatus);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final double newScreenWidth = context.screenWidth;
+    if (newScreenWidth == screenWidth && _itemSlideIntervals.isNotEmpty) return;
+    screenWidth = newScreenWidth;
     sectorWidth = screenWidth / sectors;
+    createStaggeredIntervals();
   }
 
   @override
   void dispose() {
+    _loadingController.removeStatusListener(_handleLoadingStatus);
     _menuController.dispose();
     _loadingController.dispose();
     _appBarController.dispose();
@@ -98,10 +109,11 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     });
   }
 
-  void navigate(String routeName) async {
-    final currentRoute = stackedRouter.currentPath;
-    if (currentRoute != routeName) {
-      await Future.delayed(duration1000);
+  void navigate(String routeName) {
+    _pendingRouteName = routeName;
+
+    final String currentRoute = stackedRouter.currentPath;
+    if (currentRoute != routeName && !_isTransitioning) {
       setState(() {
         _isTransitioning = true;
       });
@@ -113,14 +125,32 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       });
     }
 
-    _loadingController.addStatusListener((status) async {
-      if (status == AnimationStatus.completed) {
-        await Future.delayed(const Duration(milliseconds: 16));
+    if (_loadingController.isCompleted) {
+      _handleLoadingStatus(AnimationStatus.completed);
+    } else if (!_loadingController.isAnimating) {
+      _loadingController.forward();
+    }
+  }
 
-        stackedRouter.replaceNamed(routeName);
+  /// Runs the page transition once the loading animation completes.
+  void _handleLoadingStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
 
-        _loadingController.reset();
-        _appBarController.reset();
+    final String? routeName = _pendingRouteName;
+    if (routeName == null) return;
+    _pendingRouteName = null;
+
+    Future.delayed(const Duration(milliseconds: 16), () {
+      if (!mounted) return;
+
+      stackedRouter.replaceNamed(routeName);
+
+      _loadingController.reset();
+      _appBarController.reset();
+      if (_isTransitioning) {
+        setState(() {
+          _isTransitioning = false;
+        });
       }
     });
   }

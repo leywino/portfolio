@@ -3,7 +3,6 @@ import 'package:personal_portfolio/ui/views/wrapper.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:stacked/stacked.dart';
 
-
 import 'projects_view.desktop.dart';
 import 'projects_view.tablet.dart';
 import 'projects_view.mobile.dart';
@@ -13,6 +12,12 @@ class ProjectsView extends StackedView<ProjectsViewModel> {
   const ProjectsView({super.key});
 
   @override
+  bool get reactive => true;
+
+  @override
+  void onViewModelReady(ProjectsViewModel viewModel) => viewModel.init();
+
+  @override
   Widget builder(
     BuildContext context,
     ProjectsViewModel viewModel,
@@ -20,9 +25,9 @@ class ProjectsView extends StackedView<ProjectsViewModel> {
   ) {
     return Wrapper(
       page: ScreenTypeLayout.builder(
-        mobile: (_) => const ProjectsViewMobile(),
-        tablet: (_) => const ProjectsViewTablet(),
-        desktop: (_) => const ProjectsViewDesktop(),
+        mobile: (_) => ProjectsViewMobile(viewModel: viewModel),
+        tablet: (_) => ProjectsViewTablet(viewModel: viewModel),
+        desktop: (_) => ProjectsViewDesktop(viewModel: viewModel),
       ),
     );
   }
