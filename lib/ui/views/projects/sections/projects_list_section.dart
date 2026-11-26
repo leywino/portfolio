@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
@@ -63,11 +61,6 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
 
   @override
   Widget build(BuildContext context) {
-    print('ProjectsListSection build: isBusy=${widget._viewModel.isBusy}, '
-        'err=${widget._viewModel.errorMessage}, '
-        'count=${widget._viewModel.projects.length}, '
-        '_lastCount=$_lastCount, ctrl.value=${_controller.value}, '
-        'intervals=${_itemIntervals.length}');
     final ProjectsViewModel viewModel = widget._viewModel;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
@@ -80,8 +73,6 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     return VisibilityDetector(
       key: const ValueKey('projects_list'),
       onVisibilityChanged: (VisibilityInfo info) {
-        print('visibility fraction=${info.visibleFraction}, '
-            'ctrl.value=${_controller.value}');
         if (!context.mounted || _isDisposed) return;
         if (info.visibleFraction > 0.5) {
           _controller.forward();
@@ -121,27 +112,40 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   }
 
   Widget _buildContent(BuildContext context, ProjectsViewModel viewModel) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
     if (viewModel.isBusy) {
-      return Container(
+      return SizedBox(
         height: 200,
-        color: Colors.blue,
-        child: const Center(child: Text('LOADING')),
+        child: Center(
+          child: CircularProgressIndicator(color: kCoralPink),
+        ),
       );
     }
 
     if (viewModel.errorMessage != null) {
-      return Container(
+      return SizedBox(
         height: 200,
-        color: Colors.red,
-        child: Center(child: Text('ERROR: ${viewModel.errorMessage}')),
+        child: Center(
+          child: Text(
+            viewModel.errorMessage!,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(color: kCoralPink),
+          ),
+        ),
       );
     }
 
     if (viewModel.projects.isEmpty) {
-      return Container(
+      return SizedBox(
         height: 200,
-        color: Colors.orange,
-        child: const Center(child: Text('EMPTY')),
+        child: Center(
+          child: Text(
+            ksNoProjects,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(color: kWhite),
+          ),
+        ),
       );
     }
 
@@ -194,15 +198,12 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     final String projectNumber = (index + 1).toString().padLeft(2, '0');
 
     final Widget item = isLarge
-        ? Container(
-            color: Colors.green.withValues(alpha: 0.2),
-            child: ProjectItemLg(
-              projectNumber: projectNumber,
-              title: project.title,
-              subtitle: project.subtitle,
-              imageUrl: project.image,
-              containerColor: project.primaryColor,
-            ),
+        ? ProjectItemLg(
+            projectNumber: projectNumber,
+            title: project.title,
+            subtitle: project.subtitle,
+            imageUrl: project.image,
+            containerColor: project.primaryColor,
           )
         : ProjectItemSm(
             projectNumber: projectNumber,

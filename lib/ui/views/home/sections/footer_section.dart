@@ -27,7 +27,6 @@ class _FooterSectionState extends State<FooterSection>
   final List<Interval> _sliderIntervals = [];
   double _footerHeight = 250;
   bool _isDisposed = false;
-  DeviceScreenType deviceType = DeviceScreenType.desktop;
 
   @override
   void initState() {
@@ -95,30 +94,30 @@ class _FooterSectionState extends State<FooterSection>
     );
   }
 
-  Widget _buildTabletNarrowLayout() {
+  Widget _buildTabletNarrowLayout(DeviceScreenType deviceType) {
     return Stack(
       alignment: Alignment.centerLeft,
       children: [
-        _buildMainRow(),
+        _buildMainRow(deviceType),
         _buildFooterSignature()
             .addPadding(edgeInsets: const EdgeInsets.only(left: s16)),
       ],
     );
   }
 
-  Widget _buildDesktopLayout() {
+  Widget _buildDesktopLayout(DeviceScreenType deviceType) {
     return Stack(
       alignment: Alignment.center,
       children: [
-        _buildMainRow(),
+        _buildMainRow(deviceType),
         _buildFooterSignature(),
       ],
     );
   }
 
-  Widget _buildMainRow() {
+  Widget _buildMainRow(DeviceScreenType deviceType) {
     return <Widget>[
-      _buildFooterCTA(),
+      _buildFooterCTA(deviceType),
       _buildFooterContact(),
     ].addRow(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -138,7 +137,7 @@ class _FooterSectionState extends State<FooterSection>
         .addPadding(edgeInsets: const EdgeInsets.only(right: s16));
   }
 
-  Widget _buildFooterCTA() {
+  Widget _buildFooterCTA(DeviceScreenType deviceType) {
     return FooterCTA(
       deviceType: deviceType,
       textController: _textController,
@@ -152,27 +151,32 @@ class _FooterSectionState extends State<FooterSection>
     );
   }
 
-  Widget _buildChildren() {
-    deviceType = getDeviceType(MediaQuery.of(context).size);
+  Widget _buildChildren(DeviceScreenType deviceType) {
     final isMobile = deviceType == DeviceScreenType.mobile;
     final isTablet = deviceType == DeviceScreenType.tablet;
 
     if (isMobile) {
       return _buildMobileLayout();
     } else if (isTablet && screenWidth(context) < 760) {
-      return _buildTabletNarrowLayout();
+      return _buildTabletNarrowLayout(deviceType);
     } else {
-      return _buildDesktopLayout();
+      return _buildDesktopLayout(deviceType);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (deviceType == DeviceScreenType.tablet) {
+    final DeviceScreenType currentDeviceType =
+        getDeviceType(MediaQuery.of(context).size);
+
+    if (currentDeviceType == DeviceScreenType.tablet) {
       _footerHeight = screenHeight(context) * 0.3;
-    } else if (deviceType == DeviceScreenType.mobile) {
+    } else if (currentDeviceType == DeviceScreenType.mobile) {
       _footerHeight = 270;
+    } else {
+      _footerHeight = 250;
     }
+
     return VisibilityDetector(
       key: const ValueKey("footer_section"),
       onVisibilityChanged: (info) {
@@ -202,7 +206,8 @@ class _FooterSectionState extends State<FooterSection>
               isForward: true,
             ),
           ),
-          _buildChildren().addSizedBox(width: screenWidth(context)),
+          _buildChildren(currentDeviceType)
+              .addSizedBox(width: screenWidth(context)),
         ].addStack(),
       ).addContainer(
         color: kLightGray,

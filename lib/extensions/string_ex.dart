@@ -48,7 +48,7 @@ extension StringEx on String {
     if (await canLaunchUrl(url)) {
       await launchUrl(
         url,
-        webOnlyWindowName: this,
+        webOnlyWindowName: '_blank',
       );
     } else {
       throw Exception('Could not launch $this');
@@ -64,7 +64,7 @@ extension StringEx on String {
       }),
     );
 
-    launchUrl(emailLaunchUri);
+    await launchUrl(emailLaunchUri);
   }
 
   String? _encodeQueryParameters(Map<String, String> params) {

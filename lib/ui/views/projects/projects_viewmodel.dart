@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/data/project_repository.dart';
@@ -29,13 +30,11 @@ class ProjectsViewModel extends BaseViewModel {
   void init() {
     if (_isInitialized || _isDisposed) return;
     _isInitialized = true;
-    print("projectsviewmodel init");
     _scrollController = ScrollController();
     unawaited(loadProjects());
   }
 
   Future<void> loadProjects() async {
-    print('loadProjects start, _isDisposed=$_isDisposed');
     if (_isDisposed) return;
 
     _isBusy = true;
@@ -46,15 +45,17 @@ class ProjectsViewModel extends BaseViewModel {
       if (_isDisposed) return;
       _projects = projects;
       _errorMessage = null;
-      print('loadProjects got ${_projects.length} projects');
     } catch (e, st) {
-      print('loadProjects error: $e');
-      print('projectsviewmodel loadProjects failed: $e\n$st');
+      log(
+        'ProjectsViewModel: failed to load projects',
+        name: 'ProjectsViewModel',
+        error: e,
+        stackTrace: st,
+      );
       _errorMessage = e.toString();
     } finally {
       if (!_isDisposed) {
         _isBusy = false;
-        print('loadProjects done, isBusy=$_isBusy, error=$_errorMessage');
         notifyListeners();
       }
     }
@@ -66,7 +67,6 @@ class ProjectsViewModel extends BaseViewModel {
     _isDisposed = true;
     _scrollController?.dispose();
     _scrollController = null;
-    print("projectsviewmodel disposed");
     super.dispose();
   }
 }

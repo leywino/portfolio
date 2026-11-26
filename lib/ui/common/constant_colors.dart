@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 
-// final Color kPrimary = '#EFEFE9'.toColor();
 final Color kPrimary = '#56595B'.toColor();
 final Color kSecondary = '#B4C89A'.toColor();
 final Color kPrimaryMedium = '#FFF89A'.toColor();

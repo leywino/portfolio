@@ -11,49 +11,60 @@ class ProjectRepository {
   static const String _assetPath = 'assets/data/projects.json';
 
   Future<List<ProjectItemData>> fetchProjects() async {
-    print('fetchProjects: _remoteUrl=$_remoteUrl');
     final String? remoteUrl = _remoteUrl;
     if (remoteUrl != null) {
       try {
         final http.Response response = await http.get(Uri.parse(remoteUrl));
         if (response.statusCode == 200) {
           final dynamic remoteDecoded = jsonDecode(response.body);
-          print('decoded type=${remoteDecoded.runtimeType}, '
-              'count=${remoteDecoded is List ? remoteDecoded.length : "n/a"}');
           final List<ProjectItemData> remoteProjects =
               _mapProjects(remoteDecoded);
           if (remoteProjects.isNotEmpty) {
-            print('ProjectRepository: loaded ${remoteProjects.length} projects '
-                'from $remoteUrl');
-            print('fetchProjects returning ${remoteProjects.length}');
+            log(
+              'ProjectRepository: loaded ${remoteProjects.length} projects '
+              'from $remoteUrl',
+              name: 'ProjectRepository',
+            );
             return remoteProjects;
           }
-          print('ProjectRepository: remote project list is empty, '
-              'falling back to $_assetPath');
+          log(
+            'ProjectRepository: remote project list is empty, falling back '
+            'to $_assetPath',
+            name: 'ProjectRepository',
+          );
         } else {
-          print('ProjectRepository: remote request failed with status '
-              '${response.statusCode}, falling back to $_assetPath');
+          log(
+            'ProjectRepository: remote request failed with status '
+            '${response.statusCode}, falling back to $_assetPath',
+            name: 'ProjectRepository',
+          );
         }
       } catch (e, st) {
-        print('ProjectRepository: remote fetch failed, falling back to '
-            '$_assetPath: $e\n$st');
+        log(
+          'ProjectRepository: remote fetch failed, falling back to $_assetPath',
+          name: 'ProjectRepository',
+          error: e,
+          stackTrace: st,
+        );
       }
     }
 
     try {
       final String s = await rootBundle.loadString(_assetPath);
-      print('asset length=${s.length}');
       final dynamic decoded = jsonDecode(s);
-      print('decoded type=${decoded.runtimeType}, '
-          'count=${decoded is List ? decoded.length : "n/a"}');
       final List<ProjectItemData> result = _mapProjects(decoded);
-      print('ProjectRepository: loaded ${result.length} projects from '
-          '$_assetPath');
-      print('fetchProjects returning ${result.length}');
+      log(
+        'ProjectRepository: loaded ${result.length} projects from $_assetPath',
+        name: 'ProjectRepository',
+      );
       return result;
     } catch (e, st) {
-      print('ProjectRepository: failed to load $_assetPath: $e\n$st');
-      print('fetchProjects returning 0 (asset load failed)');
+      log(
+        'ProjectRepository: failed to load $_assetPath',
+        name: 'ProjectRepository',
+        error: e,
+        stackTrace: st,
+      );
       return [];
     }
   }
@@ -64,15 +75,14 @@ class ProjectRepository {
     for (int i = 0; i < decoded.length; i++) {
       final dynamic item = decoded[i];
       if (item is! Map<String, dynamic>) {
-        print('fromJson skipped at index $i: type=${item.runtimeType}');
+        log(
+          'ProjectRepository: skipping entry at index $i '
+          '(unexpected type ${item.runtimeType})',
+          name: 'ProjectRepository',
+        );
         continue;
       }
-      try {
-        result.add(ProjectItemData.fromJson(item));
-      } catch (e) {
-        print('fromJson failed at index $i: $e');
-        rethrow;
-      }
+      result.add(ProjectItemData.fromJson(item));
     }
     return result;
   }
