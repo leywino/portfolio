@@ -7,7 +7,7 @@ import 'package:personal_portfolio/ui/widgets/vangogh_image.dart';
 
 class MenuPage extends StatefulWidget {
   MenuPage({
-    Key? key,
+    super.key,
     required this.onMenuItemTapped,
     required this.animation,
   })  : _slideDownAnimation = Tween<Offset>(
@@ -18,8 +18,7 @@ class MenuPage extends StatefulWidget {
             parent: animation,
             curve: Curves.easeOutQuad,
           ),
-        ),
-        super(key: key);
+        );
   final Function(int) onMenuItemTapped;
   final Animation<double> animation;
   final Animation<Offset> _slideDownAnimation;

@@ -27,7 +27,7 @@ class _IntroSectionState extends State<IntroSection>
   late AnimationController _animationController;
   bool _isDisposed = false;
 
-  goToAboutMe(BuildContext context) {
+  void goToAboutMe(BuildContext context) {
     widget._viewModel.scrollController!.animateTo(
       screenHeight(context),
       duration: duration500,

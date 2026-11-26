@@ -167,7 +167,7 @@ Color? _colorFromJson(dynamic value) {
 
 class ProjectData extends StatelessWidget {
   const ProjectData({
-    Key? key,
+    super.key,
     required this.projectNumber,
     required this.title,
     required this.subtitle,
@@ -181,7 +181,7 @@ class ProjectData extends StatelessWidget {
     this.indicatorWidth = s150,
     this.indicatorMargin,
     this.leadingMargin,
-  }) : super(key: key);
+  });
 
   final String projectNumber;
   final String title;
@@ -198,44 +198,43 @@ class ProjectData extends StatelessWidget {
   final Curve curve;
   @override
   Widget build(BuildContext context) {
-    return Container(
-        child: Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          margin: leadingMargin,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AnimatedContainer(
-                width: indicatorWidth,
-                height: indicatorHeight,
-                margin: indicatorMargin,
-                color: indicatorColor,
-                duration: duration,
-                curve: curve,
-              ),
-              horizontalSpaceTiny,
-              Text(
-                projectNumber,
-                style: projectNumberStyle,
-              ),
-            ],
-          ),
-        ),
-        horizontalSpaceLarge,
-        Column(
+    return Row(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: titleStyle),
-            horizontalSpaceMedium,
-            Text(subtitle, style: subtitleStyle),
-          ],
-        ),
+    Container(
+      margin: leadingMargin,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AnimatedContainer(
+            width: indicatorWidth,
+            height: indicatorHeight,
+            margin: indicatorMargin,
+            color: indicatorColor,
+            duration: duration,
+            curve: curve,
+          ),
+          horizontalSpaceTiny,
+          Text(
+            projectNumber,
+            style: projectNumberStyle,
+          ),
+        ],
+      ),
+    ),
+    horizontalSpaceLarge,
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: titleStyle),
+        horizontalSpaceMedium,
+        Text(subtitle, style: subtitleStyle),
       ],
-    ));
+    ),
+          ],
+        );
   }
 }
 
@@ -254,7 +253,7 @@ const double heightOfButtonSm = startWidthOfButtonSm;
 
 class ProjectItemLg extends StatefulWidget {
   const ProjectItemLg({
-    Key? key,
+    super.key,
     required this.projectNumber,
     required this.title,
     required this.subtitle,
@@ -273,7 +272,7 @@ class ProjectItemLg extends StatefulWidget {
     this.duration = const Duration(milliseconds: 300),
     this.padding,
     this.onTap,
-  }) : super(key: key);
+  });
 
   /// signifies the position of the project in the list
   final String projectNumber;
@@ -584,7 +583,7 @@ class _ProjectItemLgState extends State<ProjectItemLg>
 
 class ProjectItemSm extends StatefulWidget {
   const ProjectItemSm({
-    Key? key,
+    super.key,
     required this.projectNumber,
     required this.title,
     required this.subtitle,
@@ -600,7 +599,7 @@ class ProjectItemSm extends StatefulWidget {
     this.imageHeight,
     this.duration = const Duration(milliseconds: 350),
     this.onTap,
-  }) : super(key: key);
+  });
 
   final String projectNumber;
   final String title;

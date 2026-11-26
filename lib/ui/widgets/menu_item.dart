@@ -4,13 +4,13 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 
 class MenuItem extends StatelessWidget {
   const MenuItem({
-    Key? key,
+    super.key,
     required this.label,
     this.isHovered = false,
     required this.index,
     required this.height,
     required this.onTap,
-  }) : super(key: key);
+  });
   final String label;
   final bool isHovered;
   final int index;

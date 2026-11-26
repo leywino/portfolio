@@ -7,9 +7,9 @@ import 'package:responsive_builder/responsive_builder.dart';
 
 class PageHeader extends StatefulWidget {
   const PageHeader({
-    Key? key,
+    super.key,
     required this.headingText,
-  }) : super(key: key);
+  });
 
   final String headingText;
 

@@ -4,7 +4,7 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 
 class CustomPageTransition extends AnimatedWidget {
   const CustomPageTransition({
-    Key? key,
+    super.key,
     required this.startController,
     this.index = 0,
     required this.height,
@@ -16,7 +16,7 @@ class CustomPageTransition extends AnimatedWidget {
     required this.slideInterval,
     this.visibleBoxCurve = Curves.easeInOut,
     this.invisibleBoxCurve = Curves.easeInOut,
-  }) : super(key: key, listenable: startController);
+  }) : super(listenable: startController);
 
   final AnimationController startController;
   final double height;

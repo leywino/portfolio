@@ -4,7 +4,7 @@ import 'animated_slide_box.dart';
 
 class AnimatedTextSlideBoxTransition extends StatefulWidget {
   const AnimatedTextSlideBoxTransition({
-    Key? key,
+    super.key,
     required this.controller,
     required this.text,
     required this.textStyle,
@@ -21,7 +21,7 @@ class AnimatedTextSlideBoxTransition extends StatefulWidget {
     this.visibleAnimationCurve = Curves.fastOutSlowIn,
     this.invisibleAnimationCurve = Curves.fastOutSlowIn,
     this.slideAnimationCurve = Curves.fastOutSlowIn,
-  }) : super(key: key);
+  });
 
   final AnimationController controller;
   final double heightFactor;

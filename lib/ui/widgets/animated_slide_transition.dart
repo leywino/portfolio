@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 class AnimatedSlideTransition extends AnimatedWidget {
   const AnimatedSlideTransition({
-    Key? key,
+    super.key,
     required this.controller,
     required this.child,
     this.position,
@@ -10,7 +10,7 @@ class AnimatedSlideTransition extends AnimatedWidget {
     this.targetOffset = const Offset(0, 0),
     this.curve = Curves.ease,
     this.hasHoverTransition = false,
-  }) : super(key: key, listenable: controller);
+  }) : super(listenable: controller);
 
   final AnimationController controller;
   final Animation<Offset>? position;

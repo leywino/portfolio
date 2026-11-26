@@ -4,7 +4,7 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 
 class VanGoghImage extends StatelessWidget {
   VanGoghImage({
-    Key? key,
+    super.key,
     required this.hoveredIndex,
     required this.animation,
     required this.images,
@@ -17,8 +17,7 @@ class VanGoghImage extends StatelessWidget {
             parent: animation,
             curve: Curves.easeInOut,
           ),
-        ),
-        super(key: key);
+        );
   final int hoveredIndex;
   final Animation<double> animation;
   final Animation<double> coloredBoxAnimation;

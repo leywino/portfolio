@@ -4,9 +4,9 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 
 class Logo extends StatelessWidget {
   const Logo({
-    Key? key,
+    super.key,
     required this.onTap,
-  }) : super(key: key);
+  });
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {

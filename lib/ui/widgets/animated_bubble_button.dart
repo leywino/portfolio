@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 class AnimatedBubbleButton extends StatefulWidget {
-  AnimatedBubbleButton({
-    Key? key,
+  const AnimatedBubbleButton({
+    super.key,
     this.child,
     this.title = '',
     this.titleStyle,
@@ -23,7 +23,7 @@ class AnimatedBubbleButton extends StatefulWidget {
     this.targetOffset = const Offset(0.1, 0),
     this.controller,
     this.controlsOwnAnimation = true,
-  }) : super(key: key);
+  });
 
   final String title;
   final TextStyle? titleStyle;

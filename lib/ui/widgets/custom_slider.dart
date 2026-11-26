@@ -3,7 +3,7 @@ import 'package:personal_portfolio/ui/common/constant_colors.dart';
 
 class CustomSlider extends AnimatedWidget {
   CustomSlider({
-    Key? key,
+    super.key,
     required this.width,
     required this.height,
     required this.animation,
@@ -28,7 +28,7 @@ class CustomSlider extends AnimatedWidget {
             curve: Curves.easeInOut,
           ),
         ),
-        super(key: key, listenable: animation);
+        super(listenable: animation);
   final Animation<double> animation;
   final Interval interval;
   final double width;

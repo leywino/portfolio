@@ -10,8 +10,7 @@ import 'package:personal_portfolio/ui/widgets/menu_button.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 class Wrapper extends StatefulWidget {
-  const Wrapper({Key? key, required this.page, this.onCallBack})
-      : super(key: key);
+  const Wrapper({super.key, required this.page, this.onCallBack});
   final Widget page;
   final VoidCallback? onCallBack;
   @override

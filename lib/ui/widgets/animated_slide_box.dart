@@ -7,7 +7,7 @@ const double hiddenFactor = 2.0;
 
 class AnimatedSlideBox extends AnimatedWidget {
   const AnimatedSlideBox({
-    Key? key,
+    super.key,
     required this.controller,
     required this.height,
     required this.width,
@@ -18,7 +18,7 @@ class AnimatedSlideBox extends AnimatedWidget {
     this.isVertical = false,
     this.visibleBoxCurve = Curves.fastOutSlowIn,
     this.invisibleBoxCurve = Curves.fastOutSlowIn,
-  }) : super(key: key, listenable: controller);
+  }) : super(listenable: controller);
   final bool isVertical;
   final AnimationController controller;
   final double height;

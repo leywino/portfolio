@@ -6,10 +6,10 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 
 class MenuButton extends StatelessWidget {
   const MenuButton({
-    Key? key,
+    super.key,
     required this.onPressed,
     this.hasMenuTapped = false,
-  }) : super(key: key);
+  });
   final VoidCallback onPressed;
   final bool hasMenuTapped;
   @override
