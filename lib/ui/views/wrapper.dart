@@ -7,6 +7,7 @@ import 'package:personal_portfolio/ui/widgets/animated_app_bar.dart';
 import 'package:personal_portfolio/ui/widgets/custom_page_transition.dart';
 import 'package:personal_portfolio/ui/widgets/logo.dart';
 import 'package:personal_portfolio/ui/widgets/menu_button.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 class Wrapper extends StatefulWidget {
@@ -87,6 +88,9 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   }
 
   void onMenuTapped() {
+    // The wipe is already covering the screen; opening the menu underneath it
+    // would flash and be discarded by the route swap.
+    if (_pendingRouteName != null || _loadingController.isAnimating) return;
     setState(() {
       _isDrawerOpen = !_isDrawerOpen;
     });
@@ -97,23 +101,18 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     }
   }
 
-  void _handleNavigation(String routeName) {
-    // A transition or menu close is already in flight; ignore extra taps so a
-    // double click cannot queue two route replacements.
-    if (_pendingRouteName != null ||
-        _loadingController.isAnimating ||
-        _menuController.isAnimating) {
-      return;
-    }
-
-    _menuController.reverse().then((_) {
-      if (!mounted || _menuController.status != AnimationStatus.dismissed) {
-        return;
-      }
-      navigate(routeName);
-    });
+  /// Closes the menu without waiting for it: the wipe runs over the closing
+  /// menu, so the outgoing page is never left exposed while it animates away.
+  void _closeMenu() {
+    if (!_isDrawerOpen) return;
+    setState(() => _isDrawerOpen = false);
+    _menuController.reverse();
   }
 
+  /// Starts the shared transition to [routeName] from the current page.
+  ///
+  /// One transition runs at a time, so a second tap cannot queue another
+  /// replacement while the wipe or the menu close is in flight.
   void navigate(String routeName) {
     if (!mounted ||
         _pendingRouteName != null ||
@@ -121,21 +120,12 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       return;
     }
 
-    final String currentRoute = stackedRouter.currentPath;
-    if (currentRoute == routeName) {
-      // Already there: just make sure the menu / overlay is left in a clean
-      // state instead of performing a full page replacement.
-      if (_isDrawerOpen) {
-        setState(() => _isDrawerOpen = false);
-        _menuController.reverse();
-      }
+    if (stackedRouter.currentPath == routeName) {
+      _closeMenu();
       return;
     }
 
-    if (_isDrawerOpen) {
-      setState(() => _isDrawerOpen = false);
-    }
-
+    _closeMenu();
     _pendingRouteName = routeName;
 
     // Reduced-motion users get an immediate, flicker-free swap.
@@ -146,6 +136,10 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       return;
     }
 
+    // The wipe starts on the same frame as the tap. Waiting for
+    // `_menuController.reverse()` first left the current page fully visible for
+    // ~500ms, which read as snapping back to the previous page before the
+    // transition played.
     _loadingController.forward(from: 0);
     _appBarController.forward(from: 0);
   }
@@ -173,48 +167,54 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _globalKey,
-      extendBodyBehindAppBar: true,
-      appBar: AnimatedAppBar(
-        animation: _appBarController.view,
-        appBar: AppBar(
-          iconTheme: const IconThemeData(size: 25),
-          leadingWidth: context.adaptive(s40, s70),
-          automaticallyImplyLeading: false,
-          title: Logo(onTap: navigateToHomePage),
-          actions: [
-            MenuButton(
-              onPressed: onMenuTapped,
-              hasMenuTapped: _isDrawerOpen,
-            ),
-            horizontalSpaceLarge,
-          ],
-        ),
-      ),
-      body: <Widget>[
-        widget.page,
-        MenuPage(
-          onMenuItemTapped: (index) => _handleNavigation(ksMenu[index].route),
-          animation: _menuController.view,
-        ),
-        <Widget>[
-          ...List.generate(
-            sectors,
-            (index) => CustomPageTransition(
-              startController: _loadingController,
-              height: context.screenHeight,
-              width: sectorWidth,
-              boxColor: kSurfaceElevated,
-              coverColor: kPrimary,
-              index: index,
-              slideInterval: _itemSlideIntervals[index],
-            ),
+    return PortfolioNavigation(
+      navigate: navigate,
+      child: Scaffold(
+        key: _globalKey,
+        extendBodyBehindAppBar: true,
+        appBar: AnimatedAppBar(
+          animation: _appBarController.view,
+          appBar: AppBar(
+            iconTheme: const IconThemeData(size: 25),
+            leadingWidth: context.adaptive(s40, s70),
+            automaticallyImplyLeading: false,
+            title: Logo(onTap: navigateToHomePage),
+            actions: [
+              MenuButton(
+                onPressed: onMenuTapped,
+                hasMenuTapped: _isDrawerOpen,
+              ),
+              horizontalSpaceLarge,
+            ],
           ),
-        ].addRow(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         ),
-      ].addStack(),
+        body: <Widget>[
+          widget.page,
+          MenuPage(
+            onMenuItemTapped: (index) => navigate(ksMenu[index].route),
+            animation: _menuController.view,
+          ),
+          // Gold leading edge, then the page ground fills it. Ending the wipe
+          // on the ground colour means the route swap is invisible instead of
+          // flashing a full accent screen before the new page appears.
+          <Widget>[
+            ...List.generate(
+              sectors,
+              (index) => CustomPageTransition(
+                startController: _loadingController,
+                height: context.screenHeight,
+                width: sectorWidth,
+                boxColor: kGold,
+                coverColor: kGround,
+                index: index,
+                slideInterval: _itemSlideIntervals[index],
+              ),
+            ),
+          ].addRow(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          ),
+        ].addStack(),
+      ),
     );
   }
 }

@@ -43,6 +43,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
       .map<ImageProvider>((String path) => AssetImage(path))
       .toList(growable: false);
   bool _imagesPrecached = false;
+  Size? _lastSize;
   int currentHoverIndex = -2;
 
   void _addSizeConfig() {
@@ -62,6 +63,13 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Layout metrics only depend on the viewport, so recompute them on resize
+    // instead of on every hover-driven rebuild of the menu.
+    final Size size = MediaQuery.of(context).size;
+    if (_lastSize != size) {
+      _lastSize = size;
+      _addSizeConfig();
+    }
     if (_imagesPrecached) return;
     _imagesPrecached = true;
     for (final ImageProvider image in _vanGoghImages) {
@@ -141,7 +149,6 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    _addSizeConfig();
     return SlideTransition(
       position: widget._slideDownAnimation,
       child: MouseRegion(

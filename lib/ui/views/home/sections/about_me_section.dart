@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.dart';
-import 'package:personal_portfolio/app/app.router.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
 class AboutMeSection extends StatelessWidget {
@@ -38,9 +38,8 @@ class AboutMeSection extends StatelessWidget {
       ),
       verticalSpaceLarge,
       CustomButton(
-        onTap: () {
-          stackedRouter.replaceNamed(Routes.projectsView);
-        },
+        onTap: () =>
+            PortfolioNavigation.to(context, Routes.projectsView),
         text: ksViewProjects,
         defaultBorderColor: kWhite,
         defaultBoxShadowColor: kWhite,

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 class CustomPageTransition extends AnimatedWidget {
@@ -58,27 +57,33 @@ class CustomPageTransition extends AnimatedWidget {
 
   @override
   Widget build(BuildContext context) {
-    return <Widget>[
-      Container(
-        height: visibleAnimation.value,
-        width: width,
-        decoration: BoxDecoration(
-          color: boxColor,
-          border: const Border(),
-        ),
+    // Plain [ColoredBox] + [SizedBox] instead of a decorated [Container]: this
+    // build runs for every sector on every animation tick, so it avoids
+    // allocating a BoxDecoration per frame.
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              height: visibleAnimation.value,
+              child: ColoredBox(color: boxColor),
+            ),
+          ),
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              height: invisibleAnimation.value,
+              child: ColoredBox(color: coverColor),
+            ),
+          ),
+        ],
       ),
-      Container(
-        height: invisibleAnimation.value,
-        decoration: BoxDecoration(
-          color: coverColor,
-          border: Border.all(
-              color: coverColor, strokeAlign: BorderSide.strokeAlignInside),
-        ),
-        width: width,
-      ),
-    ].addStack().addSizedBox(
-          width: width,
-          height: height,
-        );
+    );
   }
 }

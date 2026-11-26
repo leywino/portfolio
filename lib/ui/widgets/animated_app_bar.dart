@@ -19,7 +19,7 @@ class AnimatedAppBar extends PreferredSize {
     return SlideTransition(
       position:
           Tween<Offset>(begin: Offset.zero, end: const Offset(0, -1)).animate(
-        CurvedAnimation(parent: animation, curve: Curves.fastOutSlowIn),
+        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
       ),
       child: appBar,
     );

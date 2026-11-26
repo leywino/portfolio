@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.dart';
-import 'package:personal_portfolio/app/app.router.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
 /// Responsive About page body. Rendered inside the shared [Wrapper] chrome,
@@ -208,7 +208,8 @@ class _AboutContentState extends State<AboutContent>
             runSpacing: s16,
             children: <Widget>[
               CustomButton(
-                onTap: () => stackedRouter.replaceNamed(Routes.projectsView),
+                onTap: () =>
+                    PortfolioNavigation.to(context, Routes.projectsView),
                 text: ksViewProjects,
                 defaultBorderColor: kWhite,
                 defaultBoxShadowColor: kWhite,
@@ -217,7 +218,8 @@ class _AboutContentState extends State<AboutContent>
                 hoverTextColor: kPrimary,
               ),
               CustomButton(
-                onTap: () => stackedRouter.replaceNamed(Routes.contactView),
+                onTap: () =>
+                    PortfolioNavigation.to(context, Routes.contactView),
                 text: ksGetInTouch,
               ),
             ],
