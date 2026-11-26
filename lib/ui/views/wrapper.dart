@@ -19,7 +19,6 @@ class Wrapper extends StatefulWidget {
 
 class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   bool _isDrawerOpen = false;
-  bool _isTransitioning = false;
   int sectors = 10;
   double screenWidth = s0;
   double sectorWidth = s0;
@@ -99,39 +98,64 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   }
 
   void _handleNavigation(String routeName) {
-    _menuController.reverse().then((value) {
-      if (_menuController.status == AnimationStatus.dismissed) {
-        _loadingController.forward();
-        _appBarController.forward();
-        navigate(routeName);
+    // A transition or menu close is already in flight; ignore extra taps so a
+    // double click cannot queue two route replacements.
+    if (_pendingRouteName != null ||
+        _loadingController.isAnimating ||
+        _menuController.isAnimating) {
+      return;
+    }
+
+    _menuController.reverse().then((_) {
+      if (!mounted || _menuController.status != AnimationStatus.dismissed) {
+        return;
       }
+      navigate(routeName);
     });
   }
 
   void navigate(String routeName) {
-    _pendingRouteName = routeName;
+    if (!mounted ||
+        _pendingRouteName != null ||
+        _loadingController.isAnimating) {
+      return;
+    }
 
     final String currentRoute = stackedRouter.currentPath;
-    if (currentRoute != routeName && !_isTransitioning) {
-      setState(() {
-        _isTransitioning = true;
-      });
+    if (currentRoute == routeName) {
+      // Already there: just make sure the menu / overlay is left in a clean
+      // state instead of performing a full page replacement.
+      if (_isDrawerOpen) {
+        setState(() => _isDrawerOpen = false);
+        _menuController.reverse();
+      }
+      return;
     }
 
     if (_isDrawerOpen) {
-      setState(() {
-        _isDrawerOpen = false;
-      });
+      setState(() => _isDrawerOpen = false);
     }
 
-    if (_loadingController.isCompleted) {
-      _handleLoadingStatus(AnimationStatus.completed);
-    } else if (!_loadingController.isAnimating) {
-      _loadingController.forward();
+    _pendingRouteName = routeName;
+
+    // Reduced-motion users get an immediate, flicker-free swap.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _pendingRouteName = null;
+      _menuController.value = 0;
+      stackedRouter.replaceNamed(routeName);
+      return;
     }
+
+    _loadingController.forward(from: 0);
+    _appBarController.forward(from: 0);
   }
 
-  /// Runs the page transition once the loading animation completes.
+  /// Swaps the route while the loading overlay is still fully opaque.
+  ///
+  /// The overlay is deliberately *not* reset here: the widget that owns it is
+  /// disposed as soon as the replacement route is mounted. Resetting it (or
+  /// revealing [Wrapper.page] again) before that happens paints the old page
+  /// for a frame, which is the flash/snap-back this method prevents.
   void _handleLoadingStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
 
@@ -139,24 +163,11 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     if (routeName == null) return;
     _pendingRouteName = null;
 
-    Future.delayed(const Duration(milliseconds: 16), () {
-      if (!mounted) return;
-
-      stackedRouter.replaceNamed(routeName);
-
-      _loadingController.reset();
-      _appBarController.reset();
-      if (_isTransitioning) {
-        setState(() {
-          _isTransitioning = false;
-        });
-      }
-    });
+    stackedRouter.replaceNamed(routeName);
   }
 
   void navigateToHomePage() {
     widget.onCallBack?.call();
-    _loadingController.forward();
     navigate(Routes.home);
   }
 
@@ -182,7 +193,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
         ),
       ),
       body: <Widget>[
-        if (!_isTransitioning) widget.page,
+        widget.page,
         MenuPage(
           onMenuItemTapped: (index) => _handleNavigation(ksMenu[index].route),
           animation: _menuController.view,
@@ -194,7 +205,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
               startController: _loadingController,
               height: context.screenHeight,
               width: sectorWidth,
-              boxColor: kWhite,
+              boxColor: kSurfaceElevated,
               coverColor: kPrimary,
               index: index,
               slideInterval: _itemSlideIntervals[index],

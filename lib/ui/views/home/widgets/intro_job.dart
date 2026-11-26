@@ -8,17 +8,34 @@ class IntroJob extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      "$ksIamA $ksFlutterDev",
-      style: getValueForScreenType<TextStyle>(
-          context: context,
-          desktop: Theme.of(context).textTheme.displayMedium!,
-          mobile:
-              Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 22),
-          tablet: Theme.of(context)
-              .textTheme
-              .displaySmall!
-              .copyWith(fontSize: screenWidth(context) * 0.044)),
+    final TextStyle baseStyle = getValueForScreenType<TextStyle>(
+      context: context,
+      desktop: Theme.of(context).textTheme.displayMedium!,
+      mobile:
+          Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 22),
+      tablet: Theme.of(context)
+          .textTheme
+          .displaySmall!
+          .copyWith(fontSize: screenWidth(context) * 0.044),
+    );
+
+    return Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          TextSpan(
+            text: '$ksIamA ',
+            style: baseStyle.copyWith(color: kInkMuted),
+          ),
+          TextSpan(
+            text: ksFlutterDev,
+            style: baseStyle.copyWith(
+              color: kInk,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+      style: baseStyle,
       textAlign: TextAlign.start,
     );
   }

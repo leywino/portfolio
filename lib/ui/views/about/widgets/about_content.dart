@@ -89,7 +89,7 @@ class _AboutContentState extends State<AboutContent>
                     ),
                   ),
                   verticalSpaceLarge,
-                  Divider(color: kDarkSlate, height: s2),
+                  Divider(color: kBorder, height: s2),
                   verticalSpaceLarge,
                   if (isDesktop)
                     Row(
@@ -250,8 +250,8 @@ class _AboutContentState extends State<AboutContent>
       width: double.infinity,
       padding: EdgeInsets.all(isMobile ? s16 : s24),
       decoration: BoxDecoration(
-        color: kDarkSlate,
-        border: Border.all(color: kPrimary, width: 2),
+        color: kSurface,
+        border: Border.all(color: kBorder),
       ),
       child: child,
     );

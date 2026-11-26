@@ -138,12 +138,18 @@ class _ExperienceContentState extends State<ExperienceContent>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: kCoralPink,
-                    border: Border.all(color: kDarkSlate, width: 2),
+                    border: Border.all(color: kGround, width: 2),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: kGold.withValues(alpha: 0.25),
+                        blurRadius: 10,
+                      ),
+                    ],
                   ),
                 ),
                 if (!isLast)
                   Expanded(
-                    child: Container(width: s2, color: kDarkSlate),
+                    child: Container(width: s2, color: kBorder),
                   ),
               ],
             ),
@@ -171,8 +177,8 @@ class _ExperienceContentState extends State<ExperienceContent>
       width: double.infinity,
       padding: EdgeInsets.all(isMobile ? s16 : s24),
       decoration: BoxDecoration(
-        color: kDarkSlate,
-        border: Border.all(color: kPrimary, width: 2),
+        color: kSurface,
+        border: Border.all(color: kBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

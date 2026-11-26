@@ -13,6 +13,10 @@ extension ThemeEx on BuildContext {
       appBarTheme: appBarTheme(),
       useMaterial3: true,
       scaffoldBackgroundColor: kPrimary,
+      canvasColor: kPrimary,
+      cardColor: kSurface,
+      dividerColor: kBorder,
+      hintColor: kInkSubtle,
       textTheme: textTheme().apply(
         bodyColor: kWhite,
         displayColor: kWhite,
@@ -22,7 +26,8 @@ extension ThemeEx on BuildContext {
       colorScheme: colorScheme(),
       iconTheme: iconTheme(),
       highlightColor: kTransparent,
-      focusColor: kPrimary,
+      focusColor: kGold.withValues(alpha: 0.24),
+      splashColor: kGold.withValues(alpha: 0.10),
       visualDensity: VisualDensity.adaptivePlatformDensity,
       inputDecorationTheme: inputDecorationTheme(),
     );
@@ -34,17 +39,32 @@ extension ThemeEx on BuildContext {
       elevation: s0,
       titleTextStyle: Theme.of(this).textTheme.labelLarge!.copyWith(
             fontWeight: FontWeight.w700,
+            color: kInk,
           ),
-      foregroundColor: kBlack,
+      foregroundColor: kInk,
       toolbarHeight: s100,
     );
   }
 
   InputDecorationTheme inputDecorationTheme() {
-    return const InputDecorationTheme(
+    return InputDecorationTheme(
       filled: true,
       fillColor: kTransparent,
       alignLabelWithHint: true,
+      labelStyle: TextStyle(color: kInkMuted),
+      hintStyle: TextStyle(color: kInkSubtle),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: kBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: kBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.zero,
+        borderSide: BorderSide(color: kGold, width: 1.5),
+      ),
     );
   }
 
@@ -106,29 +126,36 @@ extension ThemeEx on BuildContext {
 
   TextSelectionThemeData textSelectionTheme() {
     return TextSelectionThemeData(
-      cursorColor: kSecondary,
-      selectionColor: kSecondary,
-      selectionHandleColor: kSecondary,
+      cursorColor: kGold,
+      selectionColor: kGold.withValues(alpha: 0.32),
+      selectionHandleColor: kGold,
     );
   }
 
   IconThemeData iconTheme() {
-    return const IconThemeData(
-      color: kBlack,
+    return IconThemeData(
+      color: kInk,
     );
   }
 
   ColorScheme colorScheme() {
     return ColorScheme(
-      brightness: Brightness.light,
-      primary: kPrimary,
-      onPrimary: kPrimary,
-      secondary: kSecondary,
-      onSecondary: kSecondary,
+      brightness: Brightness.dark,
+      primary: kGold,
+      onPrimary: kGround,
+      primaryContainer: kGold.withValues(alpha: 0.18),
+      onPrimaryContainer: kGold,
+      secondary: kSage,
+      onSecondary: kGround,
+      secondaryContainer: kSage.withValues(alpha: 0.16),
+      onSecondaryContainer: kSage,
       error: kRed,
-      onError: kRed100,
-      surface: kGrey100,
-      onSurface: kGrey100,
+      onError: kWhite,
+      surface: kSurface,
+      onSurface: kInk,
+      surfaceContainerHighest: kSurfaceElevated,
+      outline: kBorder,
+      outlineVariant: kBorder.withValues(alpha: 0.6),
     );
   }
 }

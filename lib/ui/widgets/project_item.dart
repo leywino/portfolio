@@ -1,8 +1,7 @@
 import 'dart:developer';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_portfolio/extensions/extensions.dart';
-import 'package:personal_portfolio/ui/widgets/animated_bubble_button.dart';
 
 import '../common/constants.dart';
 
@@ -114,6 +113,9 @@ class ProjectItemData {
   final String webUrl;
   final String? technologyUsed;
 
+  /// Parsed once per instance instead of on every card rebuild.
+  late final List<String> technologyTags = _parseTechnologyTags(technologyUsed);
+
   Map<String, dynamic> toJson() => <String, dynamic>{
         'title': title,
         'image': image,
@@ -138,6 +140,15 @@ class ProjectItemData {
         'isLive': isLive,
         'webUrl': webUrl,
       };
+}
+
+List<String> _parseTechnologyTags(String? value) {
+  if (value == null) return const <String>[];
+  final Iterable<String> tags = value
+      .split(',')
+      .map((String tag) => tag.trim())
+      .where((String tag) => tag.isNotEmpty);
+  return List<String>.unmodifiable(tags);
 }
 
 String _colorToHex(Color color) =>
@@ -165,97 +176,8 @@ Color? _colorFromJson(dynamic value) {
   return null;
 }
 
-class ProjectData extends StatelessWidget {
-  const ProjectData({
-    super.key,
-    required this.projectNumber,
-    required this.title,
-    required this.subtitle,
-    required this.duration,
-    this.curve = Curves.ease,
-    this.projectNumberStyle,
-    this.subtitleStyle,
-    this.titleStyle,
-    this.indicatorColor = kGrey,
-    this.indicatorHeight = s1,
-    this.indicatorWidth = s150,
-    this.indicatorMargin,
-    this.leadingMargin,
-  });
-
-  final String projectNumber;
-  final String title;
-  final String subtitle;
-  final Color indicatorColor;
-  final TextStyle? projectNumberStyle;
-  final TextStyle? titleStyle;
-  final TextStyle? subtitleStyle;
-  final double indicatorWidth;
-  final double indicatorHeight;
-  final EdgeInsetsGeometry? indicatorMargin;
-  final EdgeInsetsGeometry? leadingMargin;
-  final Duration duration;
-  final Curve curve;
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-    Container(
-      margin: leadingMargin,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AnimatedContainer(
-            width: indicatorWidth,
-            height: indicatorHeight,
-            margin: indicatorMargin,
-            color: indicatorColor,
-            duration: duration,
-            curve: curve,
-          ),
-          horizontalSpaceTiny,
-          Text(
-            projectNumber,
-            style: projectNumberStyle,
-          ),
-        ],
-      ),
-    ),
-            horizontalSpaceLarge,
-        // Flexible so long titles/subtitles wrap instead of overflowing on
-        // narrow mobile cards.
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: titleStyle),
-              verticalSpaceMedium,
-              Text(subtitle, style: subtitleStyle),
-            ],
-          ),
-        ),
-          ],
-        );
-  }
-}
-
-// For rendering on bigger devices eg. tablets, desktops etc.
-const double startWidthOfButton = 54;
-const double heightOfButton = startWidthOfButton;
-const double targetWidthOfButton = 200;
-const double startWidthOfButtonMd = 44;
-const double heightOfButtonMd = startWidthOfButtonMd;
-const double targetWidthOfButtonMd = 160;
-
-// For rendering on mobile devices
-const double startWidthOfButtonSm = 40;
-const double targetWidthSm = 160;
-const double heightOfButtonSm = startWidthOfButtonSm;
-
-class ProjectItemLg extends StatefulWidget {
+/// Large project card used on desktop and tablet.
+class ProjectItemLg extends StatelessWidget {
   const ProjectItemLg({
     super.key,
     required this.projectNumber,
@@ -263,336 +185,44 @@ class ProjectItemLg extends StatefulWidget {
     required this.subtitle,
     required this.imageUrl,
     required this.containerColor,
-    this.projectItemheight,
-    this.subheight,
-    this.coloredContainerHeight,
-    this.coloredContainerWidth,
-    this.buttonTitle = ksView,
-    this.backgroundOnHoverColor = Colors.white,
-    this.backgroundColor = Colors.white12,
-    this.projectNumberStyle,
-    this.subtitleStyle,
-    this.titleStyle,
-    this.duration = const Duration(milliseconds: 300),
-    this.padding,
+    this.category,
+    this.technologies = const <String>[],
     this.onTap,
+    this.onLiveDemo,
+    this.onSource,
   });
 
-  /// signifies the position of the project in the list
   final String projectNumber;
-
-  /// text for the title of project (usually states the project name)
   final String title;
-
-  /// text for the subtitle of project (usually describes the project or states the platform)
   final String subtitle;
-
-  /// url or location for project image or cover
   final String imageUrl;
-
-  /// text that shows on the button (defaults to view project)
-  final String buttonTitle;
-
-  /// style for the project number (signifies the position of the project in the list)
-  final TextStyle? projectNumberStyle;
-
-  /// style for the title
-  final TextStyle? titleStyle;
-
-  /// style for the subtitle
-  final TextStyle? subtitleStyle;
-
-  /// color of the container under the project item image. mostly contains the primary color used in the project
   final Color containerColor;
-
-  /// initial background color of the project item
-  final Color backgroundColor;
-
-  /// background color of the project item when it is hovered on
-  final Color backgroundOnHoverColor;
-  final Duration duration;
-
-  /// full height of the project item
-  final double? projectItemheight;
-
-  /// height of the portion that contains the title, subtitle and button
-  final double? subheight;
-
-  /// width of the colored container under the project image cover
-  final double? coloredContainerWidth;
-
-  /// height of the colored container under the project image cover
-  final double? coloredContainerHeight;
-
-  /// padding for the title & subtitle section of the project item
-  final EdgeInsetsGeometry? padding;
-
-  /// callback for when view project is tapped
-  final GestureTapCallback? onTap;
-
-  @override
-  State<ProjectItemLg> createState() => _ProjectItemLgState();
-}
-
-class _ProjectItemLgState extends State<ProjectItemLg>
-    with SingleTickerProviderStateMixin {
-  bool _isHovering = false;
-  late AnimationController _controller;
-  late Animation<double> _imageSlideAnimation;
-  bool _animationInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_animationInitialized) return;
-    _animationInitialized = true;
-
-    final double projectItemWidth = screenWidth(context);
-    final double imageWidth = context.adaptive(
-      projectItemWidth / 2.5,
-      projectItemWidth / 4,
-      projectItemWidth / 3,
-    );
-    // The animation is consumed by an [AnimatedBuilder] around the image only,
-    // so ticks no longer rebuild the whole card.
-    _imageSlideAnimation = Tween<double>(
-      begin: context.adaptive(
-        -imageWidth * 2.2,
-        -imageWidth * 1.8,
-        -imageWidth * 2.2,
-      ),
-      end: 0.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _mouseEnter(bool hovering) {
-    if (hovering) {
-      setState(() {
-        _isHovering = hovering;
-        _controller.forward();
-      });
-    } else {
-      setState(() {
-        _isHovering = hovering;
-        _controller.reverse();
-      });
-    }
-  }
+  final String? category;
+  final List<String> technologies;
+  final VoidCallback? onTap;
+  final VoidCallback? onLiveDemo;
+  final VoidCallback? onSource;
 
   @override
   Widget build(BuildContext context) {
-    // width of the project item - it takes the entire width of the device
-    double projectItemWidth = screenWidth(context);
-    // height of the overall project item - it defaults to 40% of the height of the device
-    double projectItemHeight = widget.projectItemheight ??
-        assignHeight(
-          context,
-          0.4,
-        );
-    // it defaults to 75% of the height of the full [projectItemHeight]
-    double subheight = widget.subheight ?? (3 / 4 * projectItemHeight);
-    // defaults to 80% of the height of the [subheight]
-    double containerHeight = widget.coloredContainerHeight ?? (subheight * 0.8);
-    // defaults to 25% of the width of the screen on large screens
-    double containerWidth = widget.coloredContainerWidth ??
-        context.adaptive(
-          assignWidth(context, 0.25),
-          assignWidth(context, 0.25),
-          assignWidth(context, 0.33),
-        );
-    // computes the position of the button, positions the button in the middle
-    // of the container using subheight as it's height
-    double positionOfButton = (subheight / 2) - startWidthOfButton;
-    // computes the position of the colored container, positions the container in the middle
-    // of the button
-    double positionOfColoredContainer = positionOfButton + (heightOfButton / 2);
-    // width of project cover - takes 1/3 of the width of the screen
-    double imageWidth = context.adaptive(
-      projectItemWidth / 2.5,
-      projectItemWidth / 4,
-      projectItemWidth / 3,
-    );
-    double buttonWidth = context.adaptive(
-      startWidthOfButtonMd,
-      startWidthOfButton,
-      startWidthOfButtonMd,
-    );
-    double buttonTargetWidth = context.adaptive(
-      targetWidthOfButtonMd,
-      targetWidthOfButton,
-      targetWidthOfButtonMd,
-    );
-    TextTheme textTheme = Theme.of(context).textTheme;
-    // textStyle for button for viewing project
-    TextStyle? buttonStyle = textTheme.bodyLarge?.copyWith(
-      color: kBlack,
-      fontSize: context.adaptive(
-        s14,
-        s16,
-        s14,
-      ),
-      fontWeight: FontWeight.w500,
-    );
-    // textStyle for the current number or position of project in the list
-    TextStyle? defaultNumberStyle = widget.projectNumberStyle ??
-        textTheme.titleMedium?.copyWith(
-          fontSize: _isHovering ? s20 : s16,
-          color: kGrey,
-          fontWeight: _isHovering ? FontWeight.w400 : FontWeight.w300,
-        );
-    // textStyle for the title or name of the project
-    TextStyle? defaultTitleStyle = widget.titleStyle ??
-        textTheme.titleMedium?.copyWith(
-          color: kBlack,
-          fontSize: context.adaptive(
-            s24,
-            s36,
-            s30,
-          ),
-        );
-    // textStyle for the subtitle (describing project platform) of the project
-    TextStyle? defaultSubtitleStyle = widget.subtitleStyle ??
-        textTheme.bodyLarge?.copyWith(
-          // kWhite instead of kGrey: readable on the translucent card surface.
-          color: kWhite,
-          fontSize: 13,
-          fontWeight: FontWeight.w400,
-          letterSpacing: 2.5,
-          // fontWeight: FontWeight.w500,
-        );
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (e) => _mouseEnter(true),
-      onExit: (e) => _mouseEnter(false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: SizedBox(
-          height: projectItemHeight,
-          width: projectItemWidth,
-          child: Stack(
-            children: [
-              Container(
-                width: projectItemWidth,
-                height: subheight,
-                padding: widget.padding ?? EdgeInsets.only(top: subheight / 4),
-                color: _isHovering
-                    ? widget.backgroundOnHoverColor
-                    : widget.backgroundColor,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      child: AnimatedOpacity(
-                        opacity: _isHovering ? 1.0 : 0.5,
-                        duration: widget.duration,
-                        child: ProjectData(
-                          duration: const Duration(milliseconds: 400),
-                          projectNumber: widget.projectNumber,
-                          indicatorWidth: _isHovering
-                              ? assignWidth(context, 0.18)
-                              : assignWidth(context, 0.12),
-                          leadingMargin: EdgeInsets.only(
-                            top: (defaultTitleStyle!.fontSize! -
-                                    defaultNumberStyle!.fontSize!) /
-                                2.5, // computes margin dynamically based on the title and defaultNumber Size
-                            right: s8,
-                          ),
-                          indicatorMargin: EdgeInsets.only(
-                            top: defaultNumberStyle.fontSize! / 2.5,
-                            right: s8,
-                          ),
-                          title: widget.title,
-                          subtitle: widget.subtitle,
-                          subtitleStyle: defaultSubtitleStyle,
-                          titleStyle: defaultTitleStyle,
-                          projectNumberStyle: defaultNumberStyle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: positionOfColoredContainer,
-                right: assignWidth(context, 0.1),
-                child: AnimatedContainer(
-                  width: _isHovering ? containerWidth : 0,
-                  color: widget.containerColor,
-                  duration: const Duration(milliseconds: 450),
-                  height: containerHeight,
-                  curve: Curves.fastOutSlowIn,
-                ),
-              ),
-              Positioned(
-                right: 0,
-                child: AnimatedBuilder(
-                  animation: _imageSlideAnimation,
-                  child: Image.asset(
-                    widget.imageUrl,
-                    width: imageWidth,
-                    height: containerHeight,
-                    fit: BoxFit.cover,
-                    cacheWidth: (imageWidth *
-                            MediaQuery.devicePixelRatioOf(context))
-                        .round(),
-                  ),
-                  builder: (BuildContext context, Widget? child) {
-                    return Transform(
-                      origin: Offset(_imageSlideAnimation.value, 0),
-                      transform: Matrix4.identity()
-                        ..setEntry(3, 2, 0.0095)
-                        ..rotateY(0.075),
-                      child: child,
-                    );
-                  },
-                ),
-              ),
-              Positioned(
-                top: positionOfButton, //places button
-                right: assignWidth(context, 0.1),
-                child: AnimatedBubbleButton(
-                  startWidth: buttonWidth,
-                  hovering: _isHovering,
-                  controller: _controller,
-                  duration: widget.duration,
-                  controlsOwnAnimation: false,
-                  height: buttonWidth,
-                  targetWidth: buttonTargetWidth,
-                  startBorderRadius:
-                      const BorderRadius.all(Radius.circular(100.0)),
-                  title: ksViewProjects.toUpperCase(),
-                  color: kGrey,
-                  titleStyle: buttonStyle,
-                  imageColor: kBlack,
-                  onTap: widget.onTap,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return ProjectCard(
+      projectNumber: projectNumber,
+      title: title,
+      subtitle: subtitle,
+      imageUrl: imageUrl,
+      containerColor: containerColor,
+      category: category,
+      technologies: technologies,
+      onTap: onTap,
+      onLiveDemo: onLiveDemo,
+      onSource: onSource,
+      compact: false,
     );
   }
 }
 
-class ProjectItemSm extends StatefulWidget {
+/// Compact project card used on mobile.
+class ProjectItemSm extends StatelessWidget {
   const ProjectItemSm({
     super.key,
     required this.projectNumber,
@@ -600,219 +230,602 @@ class ProjectItemSm extends StatefulWidget {
     required this.subtitle,
     required this.imageUrl,
     required this.containerColor,
-    this.buttonTitle = ksView,
-    this.projectNumberStyle,
-    this.subtitleStyle,
-    this.titleStyle,
-    this.coloredContainerHeight,
-    this.coloredContainerWidth,
-    this.imageWidth,
-    this.imageHeight,
-    this.duration = const Duration(milliseconds: 350),
+    this.category,
+    this.technologies = const <String>[],
     this.onTap,
+    this.onLiveDemo,
+    this.onSource,
   });
 
   final String projectNumber;
   final String title;
   final String subtitle;
   final String imageUrl;
-  final String buttonTitle;
-  final TextStyle? projectNumberStyle;
-  final TextStyle? titleStyle;
-  final TextStyle? subtitleStyle;
   final Color containerColor;
-  final Duration duration;
-  final double? imageWidth;
-  final double? imageHeight;
-  final double? coloredContainerWidth;
-  final double? coloredContainerHeight;
-
-  /// callback for when view project is tapped
-  final GestureTapCallback? onTap;
+  final String? category;
+  final List<String> technologies;
+  final VoidCallback? onTap;
+  final VoidCallback? onLiveDemo;
+  final VoidCallback? onSource;
 
   @override
-  State<ProjectItemSm> createState() => _ProjectItemSmState();
+  Widget build(BuildContext context) {
+    return ProjectCard(
+      projectNumber: projectNumber,
+      title: title,
+      subtitle: subtitle,
+      imageUrl: imageUrl,
+      containerColor: containerColor,
+      category: category,
+      technologies: technologies,
+      onTap: onTap,
+      onLiveDemo: onLiveDemo,
+      onSource: onSource,
+      compact: true,
+    );
+  }
 }
 
-class _ProjectItemSmState extends State<ProjectItemSm>
-    with SingleTickerProviderStateMixin {
-  bool _isHovering = false;
-  late AnimationController _controller;
+/// Shared, responsive project card.
+///
+/// The card has a fixed height per breakpoint so a wrap layout stays aligned,
+/// while the cover keeps a stable aspect ratio and the content column anchors
+/// its actions to the bottom. Hover motion is transform/opacity/colour only.
+class ProjectCard extends StatefulWidget {
+  const ProjectCard({
+    super.key,
+    required this.projectNumber,
+    required this.title,
+    required this.subtitle,
+    required this.imageUrl,
+    required this.containerColor,
+    required this.compact,
+    this.category,
+    this.technologies = const <String>[],
+    this.onTap,
+    this.onLiveDemo,
+    this.onSource,
+  });
+
+  final String projectNumber;
+  final String title;
+  final String subtitle;
+  final String imageUrl;
+  final Color containerColor;
+  final bool compact;
+  final String? category;
+  final List<String> technologies;
+  final VoidCallback? onTap;
+  final VoidCallback? onLiveDemo;
+  final VoidCallback? onSource;
 
   @override
-  void initState() {
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
+  State<ProjectCard> createState() => _ProjectCardState();
+}
+
+class _ProjectCardState extends State<ProjectCard> {
+  static const Duration _hoverDuration = Duration(milliseconds: 240);
+  static const Curve _hoverCurve = Curves.easeOutCubic;
+
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration duration = reduceMotion ? Duration.zero : _hoverDuration;
+    final double height = widget.compact ? 500 : 560;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final double coverHeight = math.min(
+          height * 0.58,
+          width * (widget.compact ? 0.62 : 0.56),
+        );
+        final int coverCacheWidth =
+            (width * MediaQuery.devicePixelRatioOf(context))
+                .round()
+                .clamp(240, 1200);
+        final double titleSize = widget.compact ? 22 : 26;
+        final TextStyle titleStyle = textTheme.titleSmall!.copyWith(
+          color: kWhite,
+          fontSize: titleSize,
+          height: 1.15,
+          fontWeight: FontWeight.w700,
+        );
+        final TextStyle subtitleStyle = textTheme.bodyMedium!.copyWith(
+          color: kLightGray,
+          fontSize: widget.compact ? 12.5 : 13,
+          height: 1.45,
+          letterSpacing: 0.2,
+        );
+
+        return Semantics(
+          button: true,
+          label: '${widget.title}. $ksCaseStudy',
+          child: AnimatedSlide(
+            offset: _isHovered && !reduceMotion
+                ? const Offset(0, -0.007)
+                : Offset.zero,
+            duration: duration,
+            curve: _hoverCurve,
+            child: AnimatedContainer(
+              duration: duration,
+              curve: _hoverCurve,
+              height: height,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: kDarkSlate,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _isHovered
+                      ? widget.containerColor.withValues(alpha: 0.9)
+                      : kBorder,
+                  width: 1.5,
+                ),
+                boxShadow: _isHovered && !reduceMotion
+                    ? <BoxShadow>[
+                        BoxShadow(
+                          color: kBlack.withValues(alpha: 0.35),
+                          blurRadius: 26,
+                          offset: const Offset(0, 12),
+                        ),
+                      ]
+                    : const <BoxShadow>[],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.5),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: widget.onTap,
+                    onHover: (bool hovering) {
+                      if (_isHovered == hovering) return;
+                      setState(() => _isHovered = hovering);
+                    },
+                    excludeFromSemantics: true,
+                    mouseCursor: SystemMouseCursors.click,
+                    splashColor: widget.containerColor.withValues(alpha: 0.08),
+                    highlightColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
+                    focusColor: widget.containerColor.withValues(alpha: 0.08),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        SizedBox(
+                          height: coverHeight,
+                          width: double.infinity,
+                          child: _ProjectCover(
+                            source: widget.imageUrl,
+                            title: widget.title,
+                            projectNumber: widget.projectNumber,
+                            category: widget.category,
+                            accent: widget.containerColor,
+                            compact: widget.compact,
+                            hovered: _isHovered,
+                            reduceMotion: reduceMotion,
+                            cacheWidth: coverCacheWidth,
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              s20,
+                              s16,
+                              s20,
+                              s16,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  widget.title.isEmpty
+                                      ? ksUntitledProject
+                                      : widget.title,
+                                  style: titleStyle,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if (widget.subtitle.isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: s6),
+                                  Text(
+                                    widget.subtitle,
+                                    style: subtitleStyle,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                                if (widget.technologies.isNotEmpty) ...<Widget>[
+                                  const SizedBox(height: s10),
+                                  _TechTags(
+                                    tags: widget.technologies,
+                                    accent: widget.containerColor,
+                                    compact: widget.compact,
+                                  ),
+                                ],
+                                const Spacer(),
+                                Divider(
+                                  height: 1,
+                                  thickness: 1,
+                                  color: kBorder,
+                                ),
+                                const SizedBox(height: s12),
+                                _CardActions(
+                                  accent: widget.containerColor,
+                                  hovered: _isHovered,
+                                  reduceMotion: reduceMotion,
+                                  onDetails: widget.onTap,
+                                  onLiveDemo: widget.onLiveDemo,
+                                  onSource: widget.onSource,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
-    super.initState();
   }
+}
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _ProjectCover extends StatelessWidget {
+  const _ProjectCover({
+    required this.source,
+    required this.title,
+    required this.projectNumber,
+    required this.category,
+    required this.accent,
+    required this.compact,
+    required this.hovered,
+    required this.reduceMotion,
+    required this.cacheWidth,
+  });
 
-  void _mouseEnter(bool hovering) {
-    if (hovering) {
-      setState(() {
-        _isHovering = hovering;
-        _controller.forward();
-      });
-    } else {
-      setState(() {
-        _isHovering = hovering;
-        _controller.reverse();
-      });
-    }
+  final String source;
+  final String title;
+  final String projectNumber;
+  final String? category;
+  final Color accent;
+  final bool compact;
+  final bool hovered;
+  final bool reduceMotion;
+  final int cacheWidth;
+
+  ImageProvider<Object> _provider(int cacheWidth) {
+    final ImageProvider<Object> provider = source.startsWith('http')
+        ? NetworkImage(source) as ImageProvider<Object>
+        : AssetImage(source) as ImageProvider<Object>;
+    return ResizeImage(provider, width: cacheWidth);
   }
 
   @override
   Widget build(BuildContext context) {
-    // takes full width of screen
-    double projectItemWidth = widthOfScreen(context);
-    // takes 40% of the height of the device
-    double heightOfProjectImageCover =
-        widget.imageHeight ?? assignHeight(context, 0.3);
-    // takes 90% of the width of the device
-    double widthOfProjectImageCover =
-        widget.imageWidth ?? assignWidth(context, 0.9);
-    // takes 30% of the height of the device
-    double heightOfColoredContainer =
-        widget.coloredContainerHeight ?? assignHeight(context, 0.3);
-    // takes 80% of the width of the device
-    double widthOfColoredContainer =
-        widget.coloredContainerWidth ?? assignWidth(context, 0.8);
-    // this positions the colored container at the middle of the cover image.
-    double positionOfColoredContainer = heightOfProjectImageCover / 2;
-    TextTheme textTheme = Theme.of(context).textTheme;
-    // textStyle for button for viewing project
-    TextStyle? buttonStyle = textTheme.bodyLarge?.copyWith(
-      color: kBlack,
-      fontSize: s14,
-      fontWeight: FontWeight.w500,
-    );
-    // textStyle for the current number or position of project in the list
-    TextStyle? defaultNumberStyle = widget.projectNumberStyle ??
-        textTheme.titleMedium?.copyWith(
-          fontSize: _isHovering ? s18 : s16,
-          color: kGrey,
-          fontWeight: _isHovering ? FontWeight.w400 : FontWeight.w300,
-        );
-    // textStyle for the title or name of the project
-    TextStyle? defaultTitleStyle = widget.titleStyle ??
-        textTheme.titleMedium?.copyWith(
-          color: kBlack,
-          fontSize: 26,
-        );
-    // textStyle for the subtitle (describing project platform) of the project
-    TextStyle? defaultSubtitleStyle = widget.subtitleStyle ??
-        textTheme.bodyLarge?.copyWith(
-          // kWhite instead of kGrey: readable on the translucent card surface.
-          color: kWhite,
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
-          letterSpacing: 2.5,
-        );
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (e) => _mouseEnter(true),
-      onExit: (e) => _mouseEnter(false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: SizedBox(
-          width: projectItemWidth,
-          child: Column(
-            children: [
-              SizedBox(
-                height: heightOfProjectImageCover +
-                    (heightOfColoredContainer - positionOfColoredContainer),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      top: positionOfColoredContainer,
-                      child: Container(
-                        width: widthOfColoredContainer,
-                        color: widget.containerColor,
-                        height: heightOfColoredContainer,
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: Transform(
-                        transform: Matrix4.identity()
-                          ..setEntry(3, 2, 0.0095)
-                          ..rotateY(0.085),
-                        child: Image.asset(
-                          widget.imageUrl,
-                          width: widthOfProjectImageCover,
-                          height: heightOfProjectImageCover,
-                          fit: BoxFit.cover,
-                          cacheWidth: (widthOfProjectImageCover *
-                                  MediaQuery.devicePixelRatioOf(context))
-                              .round(),
-                        ),
-                      ),
-                    ),
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          ColoredBox(color: accent.withValues(alpha: 0.18)),
+          if (source.isEmpty)
+            _CoverFallback(accent: accent)
+          else
+            AnimatedScale(
+              scale: hovered && !reduceMotion ? 1.035 : 1,
+              duration: const Duration(milliseconds: 360),
+              curve: Curves.easeOutCubic,
+              child: Image(
+                image: _provider(cacheWidth),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (BuildContext context, Object error,
+                        StackTrace? stackTrace) =>
+                    _CoverFallback(accent: accent),
+              ),
+            ),
+          // Bottom-to-top scrim keeps badges readable on any screenshot.
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    Color(0x66000000),
+                    Color(0x00000000),
+                    Color(0x99000000),
                   ],
+                  stops: <double>[0, 0.45, 1],
                 ),
               ),
-              verticalSpaceMedium,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child: ProjectData(
-                      duration: widget.duration,
-                      projectNumber: widget.projectNumber,
-                      indicatorWidth: assignWidth(context, 0.12),
-                      leadingMargin: EdgeInsets.only(
-                        top: (defaultTitleStyle!.fontSize! -
-                                defaultNumberStyle!.fontSize!) /
-                            2.5,
-                        right: s8,
-                      ),
-                      indicatorMargin: EdgeInsets.only(
-                        top: defaultNumberStyle.fontSize! / 2.5,
-                        right: s8,
-                      ),
-                      title: widget.title,
-                      subtitle: widget.subtitle,
-                      subtitleStyle: defaultSubtitleStyle,
-                      titleStyle: defaultTitleStyle,
-                      projectNumberStyle: defaultNumberStyle,
-                    ),
-                  ),
-                ],
-              ),
-              verticalSpaceMedium,
-              Container(
-                margin: const EdgeInsets.only(right: 30),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: AnimatedBubbleButton(
-                    startWidth: startWidthOfButtonSm,
-                    hovering: _isHovering,
-                    controller: _controller,
-                    duration: widget.duration,
-                    height: startWidthOfButtonSm,
-                    targetWidth: targetWidthSm,
-                    controlsOwnAnimation: false,
-                    startBorderRadius:
-                        const BorderRadius.all(Radius.circular(100.0)),
-                    title: ksViewProjects.toUpperCase(),
-                    color: kGrey100,
-                    titleStyle: buttonStyle,
-                    imageColor: kBlack,
-                    onTap: widget.onTap,
-                  ),
+            ),
+          ),
+          Positioned(
+            top: s12,
+            left: s12,
+            child: _CoverBadge(
+              text: projectNumber,
+              accent: accent,
+            ),
+          ),
+          if (category != null && category!.isNotEmpty)
+            Positioned(
+              top: s12,
+              right: s12,
+              child: _CoverBadge(text: category!.toUpperCase(), accent: accent),
+            ),
+          Positioned(
+            left: s16,
+            right: s16,
+            bottom: s12,
+            child: ExcludeSemantics(
+              child: Text(
+                compact ? title.toUpperCase() : '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: kWhite.withValues(alpha: 0.75),
+                  fontSize: 10,
+                  letterSpacing: 2.2,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-            ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoverBadge extends StatelessWidget {
+  const _CoverBadge({required this.text, required this.accent});
+
+  final String text;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: kDeepBlack.withValues(alpha: 0.72),
+        border: Border.all(color: accent.withValues(alpha: 0.65)),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s3),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: kWhite,
+            fontSize: 10,
+            letterSpacing: 1.6,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CoverFallback extends StatelessWidget {
+  const _CoverFallback({required this.accent});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            accent.withValues(alpha: 0.32),
+            kDeepBlack.withValues(alpha: 0.65),
+          ],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              Icons.image_not_supported_outlined,
+              color: kWhite.withValues(alpha: 0.55),
+              size: 26,
+            ),
+            const SizedBox(height: s8),
+            Text(
+              ksPreviewUnavailable,
+              style: TextStyle(
+                color: kWhite.withValues(alpha: 0.65),
+                fontSize: 11,
+                letterSpacing: 1,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TechTags extends StatelessWidget {
+  const _TechTags({
+    required this.tags,
+    required this.accent,
+    required this.compact,
+  });
+
+  final List<String> tags;
+  final Color accent;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final int maxTags = compact ? 2 : 3;
+    final List<String> visibleTags = tags.take(maxTags).toList(growable: false);
+    final int remaining = tags.length - visibleTags.length;
+
+    return Wrap(
+      spacing: s6,
+      runSpacing: s6,
+      children: <Widget>[
+        for (final String tag in visibleTags)
+          _TechPill(tag: _truncate(tag), accent: accent),
+        if (remaining > 0) _TechPill(tag: '+$remaining', accent: accent),
+      ],
+    );
+  }
+
+  String _truncate(String value) =>
+      value.length <= 16 ? value : '${value.substring(0, 14)}…';
+}
+
+class _TechPill extends StatelessWidget {
+  const _TechPill({required this.tag, required this.accent});
+
+  final String tag;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.12),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s3),
+        child: Text(
+          tag,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: kWhite,
+            fontSize: 10,
+            letterSpacing: 0.6,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CardActions extends StatelessWidget {
+  const _CardActions({
+    required this.accent,
+    required this.hovered,
+    required this.reduceMotion,
+    required this.onDetails,
+    required this.onLiveDemo,
+    required this.onSource,
+  });
+
+  final Color accent;
+  final bool hovered;
+  final bool reduceMotion;
+  final VoidCallback? onDetails;
+  final VoidCallback? onLiveDemo;
+  final VoidCallback? onSource;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        InkWell(
+          onTap: onDetails,
+          borderRadius: BorderRadius.circular(4),
+          excludeFromSemantics: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: s4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  ksCaseStudy,
+                  style: TextStyle(
+                    color: kWhite,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(width: s6),
+                AnimatedSlide(
+                  offset: hovered && !reduceMotion
+                      ? const Offset(0.25, 0)
+                      : Offset.zero,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  child: Icon(Icons.arrow_forward, size: 15, color: accent),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Spacer(),
+        if (onLiveDemo != null)
+          _CardIconAction(
+            icon: Icons.open_in_new_rounded,
+            tooltip: ksLiveDemo,
+            onTap: onLiveDemo,
+            accent: accent,
+          ),
+        if (onSource != null)
+          _CardIconAction(
+            icon: Icons.code_rounded,
+            tooltip: ksViewOnGithub,
+            onTap: onSource,
+            accent: accent,
+          ),
+      ],
+    );
+  }
+}
+
+class _CardIconAction extends StatelessWidget {
+  const _CardIconAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    required this.accent,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: s4),
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          excludeFromSemantics: true,
+          child: Semantics(
+            button: true,
+            label: tooltip,
+            child: Padding(
+              padding: const EdgeInsets.all(s6),
+              child: Icon(icon, size: 16, color: accent),
+            ),
           ),
         ),
       ),

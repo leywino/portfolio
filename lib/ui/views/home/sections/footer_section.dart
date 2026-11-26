@@ -209,7 +209,7 @@ class _FooterSectionState extends State<FooterSection>
               height: _footerHeight,
               animation: _sliderController,
               interval: _sliderIntervals[index],
-              color: kDarkSlate,
+              color: kSurfaceElevated,
               isForward: true,
             ),
           ),
@@ -217,9 +217,12 @@ class _FooterSectionState extends State<FooterSection>
               .addSizedBox(width: screenWidth(context)),
         ].addStack(),
       ).addContainer(
-        color: kLightGray,
         height: _footerHeight,
         width: screenWidth(context),
+        decoration: BoxDecoration(
+          color: kSurface,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
       ),
     );
   }

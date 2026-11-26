@@ -33,7 +33,8 @@ class AnimatedHoverLink extends AnimatedWidget {
             textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 decoration: TextDecoration.underline,
                 decorationThickness: hover ? s4 : s2,
-                decorationColor: hover ? kWhite : kWhite50,
+                decorationColor: hover ? kGold : kWhite50,
+                color: hover ? kGold : kWhite,
                 fontSize: context.adaptive<double>(s16, s18)
                 // color: kCoralPink,
                 ),

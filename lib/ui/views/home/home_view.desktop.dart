@@ -18,8 +18,8 @@ class HomeViewDesktop extends StatelessWidget {
       body: <Widget>[
         IntroSection(viewModel: viewModel),
         Divider(
-          color: kWhite,
-          height: 2,
+          color: kBorder,
+          height: 1,
         ),
         const AboutMeSection(),
         FooterSection(

@@ -45,6 +45,9 @@ class _IntroSectionState extends State<IntroSection>
       duration: const Duration(seconds: 2),
     );
     super.initState();
+    // The hero must reveal itself on first paint; do not wait for the socials
+    // (which sit lower on mobile) to become visible before typing starts.
+    _animationController.forward();
   }
 
   @override

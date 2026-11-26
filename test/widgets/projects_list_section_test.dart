@@ -9,7 +9,9 @@ import 'package:visibility_detector/visibility_detector.dart';
 import '../helpers/project_fixtures.dart';
 
 const List<Size> _viewports = <Size>[
+  Size(320, 800),
   Size(390, 844),
+  Size(820, 1180),
   Size(1200, 900),
 ];
 
@@ -36,7 +38,8 @@ Future<void> _pumpSection(
   await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(seconds: 2));
 
-  expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull);
+
   verify?.call();
 
   await tester.pumpWidget(const SizedBox());

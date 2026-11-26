@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constant_colors.dart';
+import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dialog.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
 
@@ -92,6 +93,34 @@ void main() {
     await tester.tap(find.text('Leywino Portfolio'));
     await tester.pump();
     expect(taps, 1);
+  });
+
+  testWidgets('ProjectItemSm handles missing media and metadata at 320px',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProjectItemSm(
+              projectNumber: '01',
+              title: 'No media',
+              subtitle: '',
+              imageUrl: '',
+              containerColor: kPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('No media'), findsOneWidget);
+    expect(find.text(ksPreviewUnavailable), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('ProjectDetailDialog renders at a mobile size',

@@ -35,12 +35,12 @@ class MenuItem extends StatelessWidget {
     );
     return <Widget>[
       AnimatedContainer(
-        duration: duration100,
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
         width: isHovered ? stickWidth : s0,
         height: s3,
         decoration: BoxDecoration(
-          color: kBlack,
+          color: kGold,
           borderRadius: BorderRadius.circular(s5),
         ),
       ),

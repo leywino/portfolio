@@ -181,7 +181,7 @@ class _ContactContentState extends State<ContactContent>
             onTap: ksEmail.launchEmail,
             text: ksEmailMe,
           ),
-          Divider(color: kPrimary, height: s32),
+          Divider(color: kBorder, height: s32),
           _buildContactRow(
             context,
             icon: Icons.phone_outlined,
@@ -298,8 +298,8 @@ class _ContactContentState extends State<ContactContent>
       width: double.infinity,
       padding: EdgeInsets.all(isMobile ? s16 : s24),
       decoration: BoxDecoration(
-        color: kDarkSlate,
-        border: Border.all(color: kPrimary, width: 2),
+        color: kSurface,
+        border: Border.all(color: kBorder),
       ),
       child: child,
     );

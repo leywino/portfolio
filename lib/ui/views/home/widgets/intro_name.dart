@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
-import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
+import 'package:personal_portfolio/ui/widgets/typewriter_text.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
 class IntroName extends StatelessWidget {
@@ -13,39 +13,45 @@ class IntroName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final TextStyle nameStyle = getValueForScreenType<TextStyle>(
+      context: context,
+      desktop: textTheme.displayMedium!
+          .copyWith(fontWeight: FontWeight.bold, color: kCoralPink),
+      mobile: textTheme.displaySmall!
+          .copyWith(fontWeight: FontWeight.bold, color: kCoralPink),
+      tablet: textTheme.displaySmall!.copyWith(
+        fontWeight: FontWeight.bold,
+        color: kCoralPink,
+        fontSize: screenWidth(context) * 0.044,
+      ),
+    );
+
     final children = [
       Text(
         ksHiMyNameIs,
         style: getValueForScreenType<TextStyle>(
-            context: context,
-            desktop: Theme.of(context).textTheme.displayMedium!,
-            mobile: Theme.of(context).textTheme.displaySmall!,
-            tablet: Theme.of(context)
-                .textTheme
-                .displaySmall!
-                .copyWith(fontSize: screenWidth(context) * 0.044)),
+          context: context,
+          desktop: textTheme.titleSmall!,
+          mobile: textTheme.bodyLarge!,
+          tablet: textTheme.bodyLarge!,
+        ).copyWith(
+          color: kInkMuted,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 2.4,
+          height: 1.4,
+        ),
       ),
       horizontalSpaceMassive,
-      AnimatedTextSlideBoxTransition(
-        text: ksRealName,
-        controller: animationController,
-        boxColor: kWhite,
-        coverColor: Theme.of(context).scaffoldBackgroundColor,
-        textStyle: getValueForScreenType<TextStyle>(
-            context: context,
-            desktop: Theme.of(context)
-                .textTheme
-                .displayMedium!
-                .copyWith(fontWeight: FontWeight.bold, color: kCoralPink),
-            mobile: Theme.of(context)
-                .textTheme
-                .displaySmall!
-                .copyWith(fontWeight: FontWeight.bold, color: kCoralPink),
-            tablet: Theme.of(context).textTheme.displaySmall!.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: kCoralPink,
-                  fontSize: screenWidth(context) * 0.044,
-                )),
+      RepaintBoundary(
+        child: TypewriterText(
+          text: ksRealName,
+          controller: animationController,
+          style: nameStyle,
+          cursorColor: kCoralPink,
+          cursorWidth: 3,
+          maxLines: 2,
+        ),
       ),
     ];
 

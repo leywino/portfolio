@@ -18,13 +18,13 @@ class IntroSocials extends StatelessWidget {
       key: const ValueKey("intro_socials"),
       onVisibilityChanged: (info) {
         if (!context.mounted) return;
-        if (info.visibleFraction > 0.3) {
+        // The intro controller is started by IntroSection. Only nudge it
+        // forward if it somehow has not started; never reset it, otherwise the
+        // typed name would be wiped out when scrolling past the hero.
+        if (info.visibleFraction > 0.3 &&
+            !_animationController.isAnimating &&
+            !_animationController.isCompleted) {
           _animationController.forward();
-        } else {
-          if (_animationController.isCompleted ||
-              _animationController.value == 1.0) {
-            _animationController.reset();
-          }
         }
       },
       child: <Widget>[
@@ -34,7 +34,10 @@ class IntroSocials extends StatelessWidget {
         ).addInkWell(
           onTap: ksGithubLink.launchWebsite,
         ),
-        const Text(ksSlash).addCenter().addSizedBox(
+        Text(
+          ksSlash,
+          style: TextStyle(color: kInkSubtle),
+        ).addCenter().addSizedBox(
               width: s50,
             ),
         AnimatedHoverLink(

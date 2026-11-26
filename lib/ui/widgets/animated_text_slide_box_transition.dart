@@ -101,8 +101,13 @@ class _AnimatedTextSlideBoxTransitionState
           ),
         );
 
+    // The cover must end past the full text width. The visible bar is inset by
+    // [hiddenFactor] on both sides, so ending the cover at `textWidth - 4`
+    // left a permanent 2px strip of [boxColor] exposed at the trailing edge —
+    // the stray vertical line seen next to labels like "GitHub" or
+    // "Made with Flutter".
     invisibleAnimation = widget.invisibleBoxAnimation ??
-        Tween<double>(begin: 0, end: textWidth - (hiddenFactor * 2)).animate(
+        Tween<double>(begin: 0, end: textWidth + hiddenFactor).animate(
           CurvedAnimation(
             parent: controller,
             curve: Interval(

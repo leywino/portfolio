@@ -194,7 +194,28 @@ const String ksOpenToWork = "I'm open to freelance.";
 const ksProjects = "Projects";
 const ksView = "View";
 const String ksFeaturedProjects = "Featured Projects";
+const String ksSelectedWork = "SELECTED WORK";
+const String ksProjectsIntro =
+    "A selection of shipped apps, open-source work and experiments. Open a card for the full case study.";
 const String ksNoProjects = "No projects to show yet.";
+const String ksNoProjectsBody =
+    "New case studies are on the way. In the meantime, reach out to talk about recent work.";
+const String ksProjectsErrorTitle = "Couldn't load projects";
+const String ksLoadingProjects = "Loading case studies…";
+const String ksRetry = "Try again";
 const String ksLiveDemo = "Live Demo";
 const String ksViewOnGithub = "View on GitHub";
 const String ksPlayStore = "Play Store";
+const String ksCaseStudy = "View case study";
+const String ksUntitledProject = "Untitled project";
+const String ksPreviewUnavailable = "Preview unavailable";
+const String ksOverview = "Overview";
+const String ksTechStack = "Stack";
+const String ksPlatformLabel = "Platform";
+const String ksCategoryLabel = "Category";
+const String ksDesignerLabel = "Design";
+const String ksScreens = "Screens";
+const String ksNoDescription =
+    "A detailed write-up for this project is coming soon.";
+const String ksClose = "Close";
+const String ksProjectCountSuffix = "PROJECTS";

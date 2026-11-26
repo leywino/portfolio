@@ -39,9 +39,14 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    // A full-viewport title pushes the actual portfolio content below the fold.
+    // Keep the hero moment, but leave the first project cards discoverable.
+    final double headerHeight =
+        (screenHeight(context) * 0.6).clamp(340.0, 620.0).toDouble();
+
     return SizedBox(
       width: screenWidth(context),
-      height: screenHeight(context),
+      height: headerHeight,
       child: Stack(
         children: [
           // Align(
@@ -77,9 +82,9 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
           ),
           AnimatedSlideBox(
             controller: _stickController,
-            height: screenHeight(context) * 0.3,
+            height: headerHeight * 0.3,
             isVertical: true,
-            coverColor: kWhite,
+            coverColor: kGold,
             boxColor: kPrimary,
             visibleBoxCurve: Curves.fastLinearToSlowEaseIn,
             width: s6,

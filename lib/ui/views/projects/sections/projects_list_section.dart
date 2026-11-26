@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
@@ -22,8 +24,12 @@ class ProjectsListSection extends StatefulWidget {
 
 class _ProjectsListSectionState extends State<ProjectsListSection>
     with TickerProviderStateMixin {
-  late AnimationController _controller;
-  List<Interval> _itemIntervals = const [];
+  static const Duration _staggerDuration = Duration(milliseconds: 70);
+  static const Duration _itemSlideDuration = Duration(milliseconds: 420);
+  static const Duration _tailDuration = Duration(milliseconds: 120);
+
+  late final AnimationController _controller;
+  List<Interval> _itemIntervals = const <Interval>[];
   bool _isDisposed = false;
   int _lastCount = -1;
 
@@ -34,6 +40,13 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       vsync: this,
       duration: duration1000,
     );
+    _syncIntervals(widget._viewModel.projects.length);
+  }
+
+  @override
+  void didUpdateWidget(covariant ProjectsListSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncIntervals(widget._viewModel.projects.length);
   }
 
   @override
@@ -44,173 +57,272 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     super.dispose();
   }
 
-  List<Interval> _computeIntervals(int count) {
-    final Duration staggerDuration = duration50;
-    final Duration itemSlideDuration = duration1000;
-    final Duration totalDuration = staggerDuration +
-        (staggerDuration * count) +
-        itemSlideDuration +
-        duration200;
+  /// Keeps interval math out of [build]; projects load asynchronously, so the
+  /// count can change after the first frame.
+  void _syncIntervals(int count) {
+    if (count == _lastCount) return;
+    _lastCount = count;
 
-    return List<Interval>.generate(count, (int index) {
-      final Duration start = staggerDuration + (staggerDuration * index);
-      final Duration end = start + itemSlideDuration;
+    final Duration total = _staggerDuration * count +
+        _itemSlideDuration +
+        _tailDuration;
+    _controller.duration = total;
+
+    _itemIntervals = List<Interval>.generate(count, (int index) {
+      final Duration start = _staggerDuration + (_staggerDuration * index);
+      final Duration end = start + _itemSlideDuration;
       return Interval(
-        start.inMilliseconds / totalDuration.inMilliseconds,
-        end.inMilliseconds / totalDuration.inMilliseconds,
+        start.inMilliseconds / total.inMilliseconds,
+        end.inMilliseconds / total.inMilliseconds,
       );
-    });
+    }, growable: false);
+
+    final bool wasStarted =
+        _controller.value > 0 || _controller.isCompleted;
+    _controller.reset();
+    if (wasStarted) _controller.forward();
+  }
+
+  void _handleVisibility(VisibilityInfo info) {
+    if (!mounted || _isDisposed) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+
+    // The section is intentionally taller than the viewport on mobile, so a
+    // large fraction can never be visible at once. Start as soon as a
+    // meaningful slice enters the screen.
+    if (info.visibleFraction > 0.15) {
+      if (!_controller.isAnimating && !_controller.isCompleted) {
+        _controller.forward();
+      }
+    } else if (_controller.isCompleted) {
+      // Reset while offscreen so returning to the section replays the reveal.
+      _controller.reset();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final ProjectsViewModel viewModel = widget._viewModel;
-    final TextTheme textTheme = Theme.of(context).textTheme;
-
-    if (_lastCount != viewModel.projects.length) {
-      _lastCount = viewModel.projects.length;
-      _itemIntervals = _computeIntervals(_lastCount);
-      _controller.reset();
-    }
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final double contentWidth =
+        math.min(screenWidth(context), kdDesktopMaxContentWidth);
+    final bool isMobile =
+        getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile;
 
     return VisibilityDetector(
       key: const ValueKey('projects_list'),
-      onVisibilityChanged: (VisibilityInfo info) {
-        if (!context.mounted || _isDisposed) return;
-        if (info.visibleFraction > 0.5) {
-          // Visibility callbacks fire repeatedly while visible; only start the
-          // entrance animation once per visibility window.
-          if (!_controller.isAnimating && !_controller.isCompleted) {
-            _controller.forward();
-          }
-        } else if (_controller.isCompleted) {
-          _controller.reset();
-        }
-      },
-      child: <Widget>[
-        AnimatedTextSlideBoxTransition(
-          controller: _controller,
-          text: ksFeaturedProjects,
-          boxColor: kWhite,
-          coverColor: kPrimary,
-          textStyle: getValueForScreenType<TextStyle>(
-            context: context,
-            desktop: textTheme.titleLarge!.copyWith(color: kCoralPink),
-            mobile: textTheme.titleMedium!.copyWith(color: kCoralPink),
-            tablet: textTheme.titleMedium!.copyWith(color: kCoralPink),
+      onVisibilityChanged: _handleVisibility,
+      child: SizedBox(
+        width: contentWidth,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            isMobile ? s20 : s32,
+            s0,
+            isMobile ? s20 : s32,
+            s0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildHeader(
+                context,
+                reduceMotion: reduceMotion,
+                projectCount: widget._viewModel.projects.length,
+              ),
+              verticalSpaceLarge,
+              _buildContent(
+                context,
+                reduceMotion: reduceMotion,
+              ),
+              verticalSpaceEnormous,
+            ],
           ),
         ),
-        verticalSpaceLarge,
-        _buildContent(context, viewModel),
-        verticalSpaceEnormous,
-      ]
-          .addColumn(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-          )
-          .addSizedBox(
-            width: getDeviceType(MediaQuery.of(context).size) ==
-                    DeviceScreenType.desktop
-                ? kdDesktopMaxContentWidth
-                : screenWidth(context),
-          )
-          .addCenter(),
+      ).addCenter(),
     );
   }
 
-  Widget _buildContent(BuildContext context, ProjectsViewModel viewModel) {
+  Widget _buildHeader(
+    BuildContext context, {
+    required bool reduceMotion,
+    required int projectCount,
+  }) {
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
+      color: kCoralPink,
+      fontSize: getDeviceType(MediaQuery.sizeOf(context)) ==
+              DeviceScreenType.mobile
+          ? 28
+          : 38,
+      height: 1.1,
+    );
+
+    final Widget title = reduceMotion
+        ? Text(ksFeaturedProjects, style: titleStyle)
+        : AnimatedTextSlideBoxTransition(
+            controller: _controller,
+            text: ksFeaturedProjects,
+            boxColor: kWhite,
+            coverColor: kPrimary,
+            textStyle: titleStyle,
+          );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        // Wrap instead of Row: on very narrow screens the eyebrow and the
+        // count stack instead of overflowing.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: s12,
+          runSpacing: s4,
+          children: <Widget>[
+            Text(
+              ksSelectedWork,
+              style: textTheme.bodySmall!.copyWith(
+                color: kSecondary,
+                letterSpacing: 3,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Text(
+              '${projectCount.toString().padLeft(2, '0')} $ksProjectCountSuffix',
+              style: textTheme.bodySmall!.copyWith(
+                color: kWhite50,
+                letterSpacing: 2,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: s12),
+        title,
+        const SizedBox(height: s10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Text(
+            ksProjectsIntro,
+            style: textTheme.bodyMedium!.copyWith(
+              color: kLightGray,
+              height: 1.65,
+              fontSize: 13.5,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context, {
+    required bool reduceMotion,
+  }) {
+    final ProjectsViewModel viewModel = widget._viewModel;
 
     if (viewModel.isBusy) {
-      return SizedBox(
-        height: 200,
-        child: Center(
-          child: CircularProgressIndicator(color: kCoralPink),
-        ),
+      return const _StatusPanel(
+        icon: Icons.hourglass_top_rounded,
+        title: ksLoadingProjects,
+        showProgress: true,
       );
     }
 
     if (viewModel.errorMessage != null) {
-      return SizedBox(
-        height: 200,
-        child: Center(
-          child: Text(
-            viewModel.errorMessage!,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: kWhite),
-          ),
-        ),
+      return _StatusPanel(
+        icon: Icons.error_outline_rounded,
+        title: ksProjectsErrorTitle,
+        message: viewModel.errorMessage!,
+        actionLabel: ksRetry,
+        onAction: () => viewModel.loadProjects(),
       );
     }
 
     if (viewModel.projects.isEmpty) {
-      return SizedBox(
-        height: 200,
-        child: Center(
-          child: Text(
-            ksNoProjects,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(color: kWhite),
-          ),
-        ),
+      return const _StatusPanel(
+        icon: Icons.terminal_rounded,
+        title: ksNoProjects,
+        message: ksNoProjectsBody,
       );
     }
 
-    return _buildProjectsGrid(context, viewModel.projects);
+    return _buildProjectsGrid(
+      context,
+      viewModel.projects,
+      reduceMotion: reduceMotion,
+    );
   }
 
   Widget _buildProjectsGrid(
     BuildContext context,
-    List<ProjectItemData> projects,
-  ) {
-    final DeviceScreenType deviceType =
-        getDeviceType(MediaQuery.of(context).size);
+    List<ProjectItemData> projects, {
+    required bool reduceMotion,
+  }) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        final bool compact = width < 600;
+        final double gap = s24;
+        final double itemWidth = compact ? width : (width - gap) / 2;
 
-    if (deviceType == DeviceScreenType.mobile) {
-      return <Widget>[
-        for (int index = 0; index < projects.length; index++)
-          _buildProjectItem(
-            projects[index],
-            index,
-            isLarge: false,
-          ),
-      ].addColumn(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-      );
-    }
+        final List<Widget> items = <Widget>[
+          for (int index = 0; index < projects.length; index++)
+            SizedBox(
+              width: itemWidth,
+              child: _buildProjectItem(
+                context,
+                projects[index],
+                index,
+                isLarge: !compact,
+                reduceMotion: reduceMotion,
+              ),
+            ),
+        ];
 
-    final double itemWidth = deviceType == DeviceScreenType.desktop
-        ? (kdDesktopMaxContentWidth - s24) / 2
-        : (screenWidth(context) - s64) / 2;
+        if (compact) {
+          return <Widget>[
+            for (int index = 0; index < items.length; index++) ...<Widget>[
+              items[index],
+              if (index != items.length - 1) SizedBox(height: gap),
+            ],
+          ].addColumn(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+          );
+        }
 
-    return <Widget>[
-      for (int index = 0; index < projects.length; index++)
-        SizedBox(
-          width: itemWidth,
-          child: _buildProjectItem(
-            projects[index],
-            index,
-            isLarge: true,
-          ),
-        ),
-    ].addWrap(spacing: s24, vSpacing: s24);
+        return items.addWrap(spacing: gap, vSpacing: gap);
+      },
+    );
   }
 
   Widget _buildProjectItem(
+    BuildContext context,
     ProjectItemData project,
     int index, {
     required bool isLarge,
+    required bool reduceMotion,
   }) {
     final String projectNumber = (index + 1).toString().padLeft(2, '0');
+    final VoidCallback? onLiveDemo =
+        project.isLive && project.webUrl.isNotEmpty
+            ? () => project.webUrl.launchWebsite()
+            : null;
+    final VoidCallback? onSource =
+        project.isPublic && project.gitHubUrl.isNotEmpty
+            ? () => project.gitHubUrl.launchWebsite()
+            : null;
 
-    final Widget item = isLarge
+    final Widget card = isLarge
         ? ProjectItemLg(
             projectNumber: projectNumber,
             title: project.title,
             subtitle: project.subtitle,
             imageUrl: project.image,
             containerColor: project.primaryColor,
+            category: project.category,
+            technologies: project.technologyTags,
+            onLiveDemo: onLiveDemo,
+            onSource: onSource,
             onTap: () => _handleProjectTap(project),
           )
         : ProjectItemSm(
@@ -219,33 +331,144 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             subtitle: project.subtitle,
             imageUrl: project.image,
             containerColor: project.primaryColor,
+            category: project.category,
+            technologies: project.technologyTags,
+            onLiveDemo: onLiveDemo,
+            onSource: onSource,
             onTap: () => _handleProjectTap(project),
           );
 
-    return _buildAnimatedItem(index: index, child: item);
+    return _buildAnimatedItem(
+      index: index,
+      reduceMotion: reduceMotion,
+      child: RepaintBoundary(child: card),
+    );
   }
 
   void _handleProjectTap(ProjectItemData project) {
     ProjectDetailDialog.show(context, project);
   }
 
-  Widget _buildAnimatedItem({required int index, required Widget child}) {
+  Widget _buildAnimatedItem({
+    required int index,
+    required bool reduceMotion,
+    required Widget child,
+  }) {
+    if (reduceMotion) return child;
+
     final Interval interval = index < _itemIntervals.length
         ? _itemIntervals[index]
         : const Interval(0, 1);
-    final CurvedAnimation curve = CurvedAnimation(
+    final Animation<double> animation = CurvedAnimation(
       parent: _controller,
       curve: interval,
     );
 
     return FadeTransition(
-      opacity: curve,
+      opacity: animation,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.15),
+          begin: const Offset(0, 0.05),
           end: Offset.zero,
-        ).animate(curve),
+        ).animate(animation),
         child: child,
+      ),
+    );
+  }
+}
+
+class _StatusPanel extends StatelessWidget {
+  const _StatusPanel({
+    required this.icon,
+    required this.title,
+    this.message,
+    this.actionLabel,
+    this.onAction,
+    this.showProgress = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool showProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(s24),
+      decoration: BoxDecoration(
+        color: kDarkSlate,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: kBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(icon, color: kCoralPink, size: 20),
+              const SizedBox(width: s10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.bodyLarge!.copyWith(
+                    color: kWhite,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (message != null) ...<Widget>[
+            const SizedBox(height: s10),
+            Text(
+              message!,
+              style: textTheme.bodyMedium!.copyWith(
+                color: kLightGray,
+                height: 1.6,
+              ),
+            ),
+          ],
+          if (showProgress) ...<Widget>[
+            const SizedBox(height: s16),
+            SizedBox(
+              width: 120,
+              child: LinearProgressIndicator(
+                minHeight: 2,
+                color: kCoralPink,
+                backgroundColor: kBlack26,
+              ),
+            ),
+          ],
+          if (actionLabel != null && onAction != null) ...<Widget>[
+            const SizedBox(height: s16),
+            InkWell(
+              onTap: onAction,
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: s12, vertical: s8),
+                decoration: BoxDecoration(
+                  border: Border.all(color: kCoralPink),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  actionLabel!,
+                  style: textTheme.bodySmall!.copyWith(
+                    color: kCoralPink,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
