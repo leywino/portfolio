@@ -83,12 +83,15 @@ class _AnimatedTextSlideBoxTransitionState
       _buildAnimations();
     }
 
-    // Reduced motion: jump shared controllers to their final state so the
-    // reveal never starts and dependent widgets can show their end frame.
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      if (controller.isAnimating) controller.stop();
-      if (controller.value < 1) controller.value = 1;
-    }
+    _settleForReducedMotion();
+  }
+
+  /// Reduced motion jumps the shared controller to its final state so the
+  /// reveal never starts and dependent widgets can show their end frame.
+  void _settleForReducedMotion() {
+    if (!context.reduceMotion || controller.value >= 1) return;
+    if (controller.isAnimating) controller.stop();
+    controller.value = 1;
   }
 
   @override
@@ -113,6 +116,7 @@ class _AnimatedTextSlideBoxTransitionState
     // affect text layout actually changed.
     if (measurementChanged) _measureText();
     _buildAnimations();
+    _settleForReducedMotion();
   }
 
   @override
@@ -206,8 +210,7 @@ class _AnimatedTextSlideBoxTransitionState
 
   @override
   Widget build(BuildContext context) {
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
 
     // Skip the cover entirely under reduced motion: the text is already at its
     // final position and a half-painted box would only add noise.

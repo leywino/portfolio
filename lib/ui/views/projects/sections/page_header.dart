@@ -36,8 +36,7 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
     if (_hasAppliedMotion && reduceMotion == _reduceMotion) return;
     _hasAppliedMotion = true;
     _reduceMotion = reduceMotion;

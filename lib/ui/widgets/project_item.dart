@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 
 import '../common/constants.dart';
 
@@ -324,8 +325,7 @@ class _ProjectCardState extends State<ProjectCard> {
 
   @override
   Widget build(BuildContext context) {
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
     final Duration duration = reduceMotion ? Duration.zero : _hoverDuration;
     // Grow the card content with accessibility text scaling so the card
     // cannot clip its title, subtitle, tags and actions.

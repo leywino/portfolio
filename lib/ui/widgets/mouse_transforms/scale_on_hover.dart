@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 
 class ScaleOnHover extends StatefulWidget {
   final double scale;
@@ -36,8 +37,7 @@ class _ScaleOnHoverState extends State<ScaleOnHover> {
 
   @override
   Widget build(BuildContext context) {
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
 
     return MouseRegion(
       onEnter: (_) => _setHovering(true),

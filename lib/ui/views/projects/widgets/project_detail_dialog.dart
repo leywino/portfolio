@@ -318,8 +318,7 @@ class _ProjectDetailDialogState extends State<ProjectDetailDialog> {
     required bool isMobile,
   }) {
     final int count = screens.length;
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
     final int cacheWidth =
         ((isMobile ? MediaQuery.sizeOf(context).width : 880) *
                 MediaQuery.devicePixelRatioOf(context))

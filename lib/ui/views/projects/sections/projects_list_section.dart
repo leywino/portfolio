@@ -49,8 +49,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     super.didChangeDependencies();
     // If the OS reduced-motion setting flips on while mounted, finish the
     // reveal immediately instead of leaving zero-opacity cards behind.
-    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
-        !_controller.isCompleted) {
+    if (context.reduceMotion && !_controller.isCompleted) {
       _controller.value = 1;
     }
   }
@@ -115,7 +114,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
 
   void _handleVisibility(VisibilityInfo info) {
     if (!mounted || _isDisposed) return;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    if (context.reduceMotion) return;
 
     // The section is intentionally taller than the viewport on mobile, so a
     // large fraction can never be visible at once. Start as soon as a
@@ -128,8 +127,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
 
   @override
   Widget build(BuildContext context) {
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
     final bool isMobile =
         getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile;
 

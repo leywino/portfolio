@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/scale_on_hover.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/translate_on_hover.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
@@ -66,8 +67,7 @@ class _CustomButtonState extends State<CustomButton> {
       tablet: _tabletPadding,
       mobile: _mobilePadding,
     );
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
 
     return Semantics(
       button: true,

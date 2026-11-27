@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 
 class TranslateOnHover extends StatefulWidget {
   final Widget child;
@@ -39,8 +40,7 @@ class _TranslateOnHoverState extends State<TranslateOnHover> {
 
   @override
   Widget build(BuildContext context) {
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
 
     return MouseRegion(
       onEnter: (_) => _setHovering(true),

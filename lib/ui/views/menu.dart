@@ -30,6 +30,7 @@ class MenuPage extends StatefulWidget {
 class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   late AnimationController _boxController;
   late AnimationController _colorBoxController;
+  bool _reduceMotion = false;
   // Created once in [initState]: building a CurvedAnimation inside the widget
   // constructor leaked a new curve object on every parent rebuild.
   late CurvedAnimation _slideCurve;
@@ -64,6 +65,23 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final bool reduceMotion = context.reduceMotion;
+    if (reduceMotion != _reduceMotion) {
+      _reduceMotion = reduceMotion;
+      _boxController.duration = reduceMotion ? Duration.zero : duration100;
+      _colorBoxController.duration = reduceMotion ? Duration.zero : duration500;
+      if (reduceMotion) {
+        if (_boxController.value > 0 && _boxController.value < 1) {
+          _boxController.value = 1;
+        }
+        if (_colorBoxController.value > 0 && _colorBoxController.value < 1) {
+          _colorBoxController.value = 1;
+        }
+      } else if (currentHoverIndex < 0) {
+        _boxController.value = 0;
+        _colorBoxController.value = 0;
+      }
+    }
     // Layout metrics only depend on the viewport, so recompute them on resize
     // instead of on every hover-driven rebuild of the menu.
     final Size size = MediaQuery.sizeOf(context);

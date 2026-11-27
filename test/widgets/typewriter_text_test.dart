@@ -45,6 +45,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('completed controller starts without a blinking caret',
+      (WidgetTester tester) async {
+    final AnimationController controller = AnimationController(
+      vsync: const TestVSync(),
+      duration: const Duration(milliseconds: 300),
+      value: 1,
+    );
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TypewriterText(
+            controller: controller,
+            text: 'Muhammad Arshad',
+            style: const TextStyle(fontSize: 20),
+            typingFraction: 0.6,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final AnimatedOpacity caret = tester.widget<AnimatedOpacity>(
+      find.descendant(
+        of: find.byType(TypewriterText),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    );
+    expect(caret.opacity, 0);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('reduced motion renders the full text without a caret',
       (WidgetTester tester) async {
     final AnimationController controller = AnimationController(

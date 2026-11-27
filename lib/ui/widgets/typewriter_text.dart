@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 
 /// Reveals [text] character by character as [controller] advances and renders a
 /// decorative trailing caret.
@@ -79,9 +80,7 @@ class _TypewriterTextState extends State<TypewriterText>
     super.didChangeDependencies();
     _syncTextMetrics();
 
-    final bool reduceMotion =
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-            (MediaQuery.maybeOf(context)?.accessibleNavigation ?? false);
+    final bool reduceMotion = context.reduceMotion;
     if (reduceMotion == _reduceMotion) return;
     _reduceMotion = reduceMotion;
     if (_reduceMotion) {
@@ -122,7 +121,8 @@ class _TypewriterTextState extends State<TypewriterText>
 
   bool get _shouldAnimateCursor =>
       !_reduceMotion &&
-      (widget.controller.isAnimating || widget.controller.value > 0);
+      (widget.controller.isAnimating || widget.controller.value > 0) &&
+      widget.controller.value < widget.typingFraction;
 
   void _handleTick() {
     if (!_cursorVisible || _reduceMotion) return;
