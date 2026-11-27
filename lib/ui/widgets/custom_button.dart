@@ -100,7 +100,7 @@ class _CustomButtonState extends State<CustomButton> {
                     : widget.defaultBackgroundColor,
                 border: Border.all(
                   color: _isFocused
-                      ? kInk
+                      ? (widget.defaultBorderColor == kInk ? kGold : kInk)
                       : _isHovering
                           ? widget.hoverBackgroundColor
                           : widget.defaultBorderColor,

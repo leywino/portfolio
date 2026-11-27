@@ -551,6 +551,8 @@ class _FeaturedSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
     return ContentContainer(
       padding: const EdgeInsets.only(top: s16, bottom: s64),
       child: Column(
@@ -558,19 +560,38 @@ class _FeaturedSkeleton extends StatelessWidget {
         children: <Widget>[
           const SectionLabel(text: ksSelectedWork),
           const SizedBox(height: s16),
-          Container(
-            width: 280,
-            height: s42,
-            color: kSurface,
+          Text(ksHomeWorkTitle, style: textTheme.displaySmall),
+          const SizedBox(height: s12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(
+              ksHomeWorkIntro,
+              style: textTheme.bodyMedium!.copyWith(color: kInkMuted),
+            ),
           ),
-          const SizedBox(height: s16),
-          Container(
-            width: double.infinity,
-            height: 360,
-            decoration: BoxDecoration(
-              color: kSurface,
-              borderRadius: BorderRadius.circular(s12),
-              border: Border.all(color: kBorder),
+          const SizedBox(height: s32),
+          Semantics(
+            liveRegion: true,
+            excludeSemantics: true,
+            label: ksLoadingProjects,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: s24,
+                vertical: s32,
+              ),
+              decoration: BoxDecoration(
+                color: kSurface,
+                borderRadius: BorderRadius.circular(s12),
+                border: Border.all(color: kBorder),
+              ),
+              child: Text(
+                ksLoadingProjects,
+                style: textTheme.bodySmall!.copyWith(
+                  color: kInkMuted,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ),
           ),
         ],
