@@ -28,6 +28,11 @@ class FooterSection extends StatefulWidget {
 
 class _FooterSectionState extends State<FooterSection>
     with TickerProviderStateMixin {
+  static final Color _wipeColor = Color.alphaBlend(
+    kGold.withValues(alpha: 0.55),
+    kSurfaceElevated,
+  );
+
   static const List<Interval> _wipeIntervals = <Interval>[
     Interval(0, 0.4),
     Interval(0.05, 0.45),
@@ -200,10 +205,7 @@ class _FooterSectionState extends State<FooterSection>
                       height: s2,
                       animation: _sliderController,
                       interval: interval,
-                      color: Color.alphaBlend(
-                        kGold.withValues(alpha: 0.55),
-                        kSurfaceElevated,
-                      ),
+                      color: _wipeColor,
                     ),
                 ],
               );

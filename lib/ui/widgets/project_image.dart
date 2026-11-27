@@ -72,27 +72,32 @@ class _ProjectImageState extends State<ProjectImage> {
     final ImageProvider<Object>? primary = _primary;
     if (primary == null) return widget.placeholder;
 
-    return Image(
-      image: primary,
-      fit: widget.fit,
-      filterQuality: FilterQuality.medium,
-      gaplessPlayback: true,
-      errorBuilder:
-          (BuildContext context, Object error, StackTrace? stackTrace) {
-        final ImageProvider<Object>? fallback = _fallback;
-        if (fallback == null || _fallbackSource == _source) {
-          return widget.placeholder;
-        }
-        return Image(
-          image: fallback,
-          fit: widget.fit,
-          filterQuality: FilterQuality.medium,
-          gaplessPlayback: true,
-          errorBuilder:
-              (BuildContext context, Object error, StackTrace? stackTrace) =>
-                  widget.placeholder,
-        );
-      },
+    // The decoded raster is cached in its own layer: hover scales, dialog
+    // switches and clipping can then repaint the parent without re-rasterizing
+    // the image.
+    return RepaintBoundary(
+      child: Image(
+        image: primary,
+        fit: widget.fit,
+        filterQuality: FilterQuality.medium,
+        gaplessPlayback: true,
+        errorBuilder:
+            (BuildContext context, Object error, StackTrace? stackTrace) {
+          final ImageProvider<Object>? fallback = _fallback;
+          if (fallback == null || _fallbackSource == _source) {
+            return widget.placeholder;
+          }
+          return Image(
+            image: fallback,
+            fit: widget.fit,
+            filterQuality: FilterQuality.medium,
+            gaplessPlayback: true,
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? stackTrace) =>
+                    widget.placeholder,
+          );
+        },
+      ),
     );
   }
 }

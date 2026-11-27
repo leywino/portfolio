@@ -136,19 +136,21 @@ class _VanGoghImageState extends State<VanGoghImage> {
                               ..setEntry(3, 2, 0.001)
                               ..rotateY(0.4),
                             alignment: Alignment.centerLeft,
-                            child: Container(
-                              height: plateHeight,
-                              width: plateWidth,
-                              decoration: BoxDecoration(
-                                color: kSurfaceElevated,
-                                image: DecorationImage(
-                                  image: _hoveredImage!,
-                                  fit: BoxFit.cover,
-                                  // Missing art must not surface as an
-                                  // unhandled image error; the plate simply
-                                  // keeps its flat surface colour.
-                                  onError:
-                                      (Object error, StackTrace? stackTrace) {},
+                            child: RepaintBoundary(
+                              child: Container(
+                                height: plateHeight,
+                                width: plateWidth,
+                                decoration: BoxDecoration(
+                                  color: kSurfaceElevated,
+                                  image: DecorationImage(
+                                    image: _hoveredImage!,
+                                    fit: BoxFit.cover,
+                                    // Missing art must not surface as an
+                                    // unhandled image error; the plate simply
+                                    // keeps its flat surface colour.
+                                    onError: (Object error,
+                                        StackTrace? stackTrace) {},
+                                  ),
                                 ),
                               ),
                             ),
