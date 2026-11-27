@@ -5,6 +5,9 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 ///
 /// Uses real layout constraints (not viewport fractions) so content keeps one
 /// alignment across desktop widths: gutter → max-width column → gutter.
+///
+/// [padding] is applied inside the responsive gutter, so callers add vertical
+/// rhythm without accidentally removing the page margin.
 class ContentContainer extends StatelessWidget {
   const ContentContainer({
     super.key,
@@ -25,16 +28,16 @@ class ContentContainer extends StatelessWidget {
     final double gutter = pageGutter(width);
 
     return Padding(
-      padding: padding ??
-          EdgeInsets.symmetric(
-            horizontal: gutter,
-            vertical: width >= 950 ? s24 : s16,
+      padding: EdgeInsets.symmetric(horizontal: gutter),
+      child: Padding(
+        padding:
+            padding ?? EdgeInsets.symmetric(vertical: width >= 950 ? s24 : s16),
+        child: Align(
+          alignment: alignment,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: SizedBox(width: double.infinity, child: child),
           ),
-      child: Align(
-        alignment: alignment,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: SizedBox(width: double.infinity, child: child),
         ),
       ),
     );

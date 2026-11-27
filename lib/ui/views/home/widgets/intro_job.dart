@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 class IntroJob extends StatelessWidget {
   const IntroJob({super.key});
@@ -10,12 +10,9 @@ class IntroJob extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle baseStyle = getValueForScreenType<TextStyle>(
       context: context,
-      desktop: Theme.of(context).textTheme.displayMedium!,
-      mobile: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 22),
-      tablet: Theme.of(context)
-          .textTheme
-          .displaySmall!
-          .copyWith(fontSize: screenWidth(context) * 0.044),
+      desktop: Theme.of(context).textTheme.headlineSmall!,
+      tablet: Theme.of(context).textTheme.titleLarge!,
+      mobile: Theme.of(context).textTheme.titleMedium!,
     );
 
     return Text.rich(
@@ -23,13 +20,16 @@ class IntroJob extends StatelessWidget {
         children: <InlineSpan>[
           TextSpan(
             text: '$ksIamA ',
-            style: baseStyle.copyWith(color: kInkMuted),
+            style: baseStyle.copyWith(
+              color: kInkMuted,
+              fontWeight: FontWeight.w400,
+            ),
           ),
           TextSpan(
             text: ksFlutterDev,
             style: baseStyle.copyWith(
               color: kInk,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

@@ -22,6 +22,23 @@ const String ksNickName = "Leywino";
 const String ksIamA = "I am a";
 const String ksFlutterDev = "Flutter Developer";
 const String ksKnowMore = "Know More";
+const String ksHeroIntro =
+    "I build fast, reliable Flutter apps for Android and the web, with clean architecture and interface detail that holds up in daily use.";
+const String ksFocusLabel = "Focus";
+const List<String> ksCapabilities = <String>[
+  "Flutter",
+  "Dart",
+  "Android",
+  "Architecture",
+  "Performance",
+  "Product engineering",
+];
+const String ksHomeWorkTitle = "Recent work";
+const String ksHomeWorkIntro =
+    "A small selection of projects that show how I approach product engineering, from the interface down to the data.";
+const String ksMoreAboutMe = "More about me";
+const String ksAboutPullQuote =
+    "Performance is a feature, so I profile before optimizing and keep widget rebuilds intentional.";
 const String ksAboutMe = "About Me";
 const String ksAboutMeDescription = '''
 I’m a Flutter developer with a strong focus on Android, building clean and responsive apps that feel native and smooth. I enjoy crafting functional user experiences with attention to performance and maintainability.

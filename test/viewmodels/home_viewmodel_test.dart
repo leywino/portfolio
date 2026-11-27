@@ -1,42 +1,74 @@
-import 'package:flutter/scheduler.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_portfolio/ui/views/home/home_viewmodel.dart';
+import 'package:personal_portfolio/ui/widgets/project_item.dart';
 
-class TestTickerProvider extends Fake implements TickerProvider {
-  @override
-  Ticker createTicker(TickerCallback onTick) => Ticker(onTick);
-}
+import '../helpers/project_fixtures.dart';
 
 void main() {
-  group('HomeViewModel Test -', () {
-    late HomeViewModel model;
+  group('HomeViewModel', () {
+    test('init loads a curated selection only once', () async {
+      final StubProjectRepository repository = StubProjectRepository(
+        () async => <ProjectItemData>[
+          buildProjectItem(title: 'One'),
+          buildProjectItem(title: 'Two'),
+          buildProjectItem(title: 'Three'),
+          buildProjectItem(title: 'Four'),
+        ],
+      );
+      final HomeViewModel model = HomeViewModel(projectRepository: repository);
 
-    setUp(() {
-      model = HomeViewModel();
-    });
+      model.init();
+      await Future<void>.delayed(Duration.zero);
 
-    tearDown(() {
+      expect(model.featuredProjects.length, 3);
+      expect(model.featuredProjects.first.title, 'One');
+      expect(model.isLoadingFeatured, isFalse);
+
+      model.init();
+      expect(repository.fetchCount, 1);
       model.dispose();
     });
 
-    // test('incrementCounter increases the counter and updates label', () {
-    //   model.incrementCounter();
-    //   expect(model.counterLabel, 'Counter is: 1');
-    // });
+    test('loads the scroll controller on init', () {
+      final HomeViewModel model = HomeViewModel(
+        projectRepository: StubProjectRepository(
+          () async => const <ProjectItemData>[],
+        ),
+      );
 
-    // test('init initializes animation controller and scroll controller', () {
-    //   model.init(ticker);
+      model.init();
+      expect(model.scrollController, isNotNull);
+      model.dispose();
+    });
 
-    //   expect(model.controller, isNotNull);
-    //   expect(model.scrollController, isNotNull);
-    //   expect(model.controller!.isAnimating, true);
-    // });
+    test('disposing during an in-flight load does not notify listeners',
+        () async {
+      final Completer<List<ProjectItemData>> completer =
+          Completer<List<ProjectItemData>>();
+      final HomeViewModel model = HomeViewModel(
+        projectRepository: StubProjectRepository(() => completer.future),
+      );
 
-    // test('dispose properly disposes controllers', () {
-    //   model.init(ticker);
-    //   model.dispose();
+      model.init();
+      model.dispose();
+      completer.complete(<ProjectItemData>[buildProjectItem()]);
+      await Future<void>.delayed(Duration.zero);
 
-    //   expect(() => model.controller!.forward(), throwsA(isA<AssertionError>()));
-    // });
+      expect(model.featuredProjects, isEmpty);
+    });
+
+    test('dispose is safe to call repeatedly', () {
+      final HomeViewModel model = HomeViewModel(
+        projectRepository: StubProjectRepository(
+          () async => const <ProjectItemData>[],
+        ),
+      );
+
+      model.init();
+      model.dispose();
+      expect(model.dispose, returnsNormally);
+    });
   });
 }
