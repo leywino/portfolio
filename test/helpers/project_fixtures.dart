@@ -45,7 +45,10 @@ class StubProjectRepository extends ProjectRepository {
 }
 
 /// Minimal [ProjectItemData] for tests that do not care about JSON.
-ProjectItemData buildProjectItem({String title = 'Test Project'}) {
+ProjectItemData buildProjectItem({
+  String title = 'Test Project',
+  String category = 'Web',
+}) {
   return ProjectItemData(
     title: title,
     image: 'assets/images/led_zeppelin/led_zeppelin_1.webp',
@@ -53,7 +56,7 @@ ProjectItemData buildProjectItem({String title = 'Test Project'}) {
     subtitle: 'Subtitle',
     portfolioDescription: 'Description',
     platform: 'Flutter Web',
-    category: 'Web',
+    category: category,
     primaryColor: kPrimary,
   );
 }

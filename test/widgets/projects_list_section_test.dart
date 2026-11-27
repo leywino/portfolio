@@ -19,7 +19,7 @@ Future<void> _pumpSection(
   WidgetTester tester,
   ProjectsViewModel viewModel,
   Size size, {
-  void Function()? verify,
+  Future<void> Function()? verify,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -29,7 +29,13 @@ Future<void> _pumpSection(
     MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: ProjectsListSection(viewModel: viewModel),
+          // Mirrors the reactive Stacked view used by the real page so filter
+          // taps rebuild the grid.
+          child: ListenableBuilder(
+            listenable: viewModel,
+            builder: (BuildContext context, Widget? child) =>
+                ProjectsListSection(viewModel: viewModel),
+          ),
         ),
       ),
     ),
@@ -38,9 +44,9 @@ Future<void> _pumpSection(
   await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(seconds: 2));
 
-    expect(tester.takeException(), isNull);
+  expect(tester.takeException(), isNull);
 
-  verify?.call();
+  await verify?.call();
 
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 2));
@@ -70,7 +76,7 @@ void main() {
         tester,
         viewModel,
         size,
-        verify: () {
+        verify: () async {
           expect(find.text(ksFeaturedProjects), findsOneWidget);
           expect(find.text('Alpha'), findsOneWidget);
           expect(find.text('Beta'), findsOneWidget);
@@ -88,6 +94,47 @@ void main() {
     });
   }
 
+  testWidgets('filters by category and restores all projects',
+      (WidgetTester tester) async {
+    final ProjectsViewModel viewModel = ProjectsViewModel(
+      repository: StubProjectRepository(
+        () async => <ProjectItemData>[
+          buildProjectItem(title: 'Alpha', category: 'Web'),
+          buildProjectItem(title: 'Beta', category: 'Mobile'),
+        ],
+      ),
+    );
+    await viewModel.loadProjects();
+
+    await _pumpSection(
+      tester,
+      viewModel,
+      const Size(390, 844),
+      verify: () async {
+        expect(find.text('ALL'), findsOneWidget);
+        // Category labels also appear as badges on the cards.
+        expect(find.text('WEB'), findsAtLeastNWidgets(1));
+        expect(find.text('MOBILE'), findsAtLeastNWidgets(1));
+
+        await tester.tap(find.text('MOBILE').first);
+        await tester.pump(const Duration(milliseconds: 250));
+
+        expect(find.text('Alpha'), findsNothing);
+        expect(find.text('Beta'), findsOneWidget);
+        expect(viewModel.selectedCategory, 'Mobile');
+
+        await tester.tap(find.text('ALL'));
+        await tester.pump(const Duration(milliseconds: 250));
+
+        expect(find.text('Alpha'), findsOneWidget);
+        expect(find.text('Beta'), findsOneWidget);
+        expect(viewModel.selectedCategory, isNull);
+      },
+    );
+
+    viewModel.dispose();
+  });
+
   testWidgets('shows the empty state when there are no projects',
       (WidgetTester tester) async {
     final ProjectsViewModel viewModel = ProjectsViewModel(
@@ -101,7 +148,7 @@ void main() {
       tester,
       viewModel,
       const Size(390, 844),
-      verify: () {
+      verify: () async {
         expect(find.text(ksNoProjects), findsOneWidget);
         expect(find.byType(ProjectItemSm), findsNothing);
       },
@@ -123,7 +170,7 @@ void main() {
       tester,
       viewModel,
       const Size(390, 844),
-      verify: () {
+      verify: () async {
         expect(find.textContaining('projects unavailable'), findsOneWidget);
         expect(find.byType(ProjectItemSm), findsNothing);
       },

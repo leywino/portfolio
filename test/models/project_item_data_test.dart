@@ -12,12 +12,11 @@ void main() {
           ProjectItemData.fromJson(validProjectJson());
 
       expect(project.title, 'Leywino Portfolio');
-      expect(project.image,
-          'assets/images/led_zeppelin/led_zeppelin_1.webp');
+      expect(project.image, 'assets/images/led_zeppelin/led_zeppelin_1.webp');
       expect(project.coverUrl, 'https://example.com/covers/portfolio.png');
       expect(project.subtitle, 'Personal portfolio website');
-      expect(project.portfolioDescription,
-          'A responsive Flutter web portfolio.');
+      expect(
+          project.portfolioDescription, 'A responsive Flutter web portfolio.');
       expect(project.platform, 'Flutter Web');
       expect(project.category, 'Web');
       expect(project.primaryColor, const Color(0xFF56595B));
@@ -150,8 +149,7 @@ void main() {
     });
 
     test('converts integer imageSize to double', () {
-      final Map<String, dynamic> json = validProjectJson()
-        ..['imageSize'] = 150;
+      final Map<String, dynamic> json = validProjectJson()..['imageSize'] = 150;
 
       final ProjectItemData project = ProjectItemData.fromJson(json);
 

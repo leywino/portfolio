@@ -21,6 +21,20 @@ class ProjectsViewModel extends BaseViewModel {
   List<ProjectItemData> _projects = const [];
   List<ProjectItemData> get projects => _projects;
 
+  /// Project categories actually present in the loaded data, sorted. Recomputed
+  /// only when the source list changes, never during [build].
+  List<String> _categories = const <String>[];
+  List<String> get categories => _categories;
+
+  /// `null` means "All".
+  String? _selectedCategory;
+  String? get selectedCategory => _selectedCategory;
+
+  List<ProjectItemData> _visibleProjects = const <ProjectItemData>[];
+
+  /// The filtered list, cached so cards are not re-filtered on every rebuild.
+  List<ProjectItemData> get visibleProjects => _visibleProjects;
+
   bool _isBusy = false;
   @override
   bool get isBusy => _isBusy;
@@ -48,6 +62,7 @@ class ProjectsViewModel extends BaseViewModel {
       if (_isDisposed) return;
       _projects = projects;
       _errorMessage = null;
+      _rebuildFacets();
     } catch (e, st) {
       log(
         'ProjectsViewModel: failed to load projects',
@@ -63,6 +78,42 @@ class ProjectsViewModel extends BaseViewModel {
       }
     }
   }
+
+  /// Selects a category, or `null` for "All". A no-op when unchanged so taps do
+  /// not rebuild the project grid.
+  void selectCategory(String? category) {
+    if (_selectedCategory == category) return;
+    if (category != null && !_categories.contains(category)) return;
+    _selectedCategory = category;
+    _applyFilter();
+    notifyListeners();
+  }
+
+  void _rebuildFacets() {
+    final Set<String> categories = <String>{};
+    for (final ProjectItemData project in _projects) {
+      final String label = _facetOf(project);
+      if (label.isNotEmpty) categories.add(label);
+    }
+    _categories = categories.toList(growable: false)..sort();
+    if (_selectedCategory != null && !_categories.contains(_selectedCategory)) {
+      _selectedCategory = null;
+    }
+    _applyFilter();
+  }
+
+  void _applyFilter() {
+    final String? selected = _selectedCategory;
+    _visibleProjects = selected == null
+        ? List<ProjectItemData>.unmodifiable(_projects)
+        : List<ProjectItemData>.unmodifiable(
+            _projects.where(
+                (ProjectItemData project) => _facetOf(project) == selected),
+          );
+  }
+
+  static String _facetOf(ProjectItemData project) =>
+      project.category.isNotEmpty ? project.category : project.platform;
 
   @override
   void dispose() {

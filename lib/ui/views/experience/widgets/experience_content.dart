@@ -5,7 +5,8 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 /// Responsive Experience timeline body. Rendered inside the shared [Wrapper]
 /// chrome, so it offsets its content for the transparent app bar and scrolls.
@@ -71,22 +72,28 @@ class _ExperienceContentState extends State<ExperienceContent>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    const SectionLabel(text: 'Career'),
+                    verticalSpaceSmall,
                     AnimatedTextSlideBoxTransition(
                       controller: _headingController,
                       text: ksExperienceTitle,
-                      boxColor: kWhite,
-                      coverColor: kPrimary,
+                      boxColor: kGold,
+                      coverColor: kGround,
                       textStyle: (isDesktop
                               ? textTheme.titleLarge
                               : textTheme.titleSmall)
-                          ?.copyWith(color: kWhite),
+                          ?.copyWith(color: kInk, letterSpacing: -0.5),
                     ),
                     verticalSpaceMedium,
-                    Text(
-                      ksExperienceIntro,
-                      hyphens: Hyphens.hidden,
-                      style: _bodyStyle(textTheme, isMobile)?.copyWith(
-                        color: kWhite,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Text(
+                        ksExperienceIntro,
+                        hyphens: Hyphens.hidden,
+                        style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                          color: kInk,
+                          fontSize: isMobile ? 14 : 16,
+                        ),
                       ),
                     ),
                     verticalSpaceMassive,
@@ -112,11 +119,20 @@ class _ExperienceContentState extends State<ExperienceContent>
 
   TextStyle? _bodyStyle(TextTheme textTheme, bool isMobile) {
     return (isMobile ? textTheme.bodyMedium : textTheme.bodyLarge)?.copyWith(
-      color: kLightGray,
+      color: kInkMuted,
       fontFamily: 'JetBrainsMono',
       height: 1.8,
     );
   }
+
+  static final BoxDecoration _dotDecoration = BoxDecoration(
+    shape: BoxShape.circle,
+    color: kGold,
+    border: Border.all(color: kGround, width: 2),
+    boxShadow: <BoxShadow>[
+      BoxShadow(color: kGold.withValues(alpha: 0.25), blurRadius: 12),
+    ],
+  );
 
   Widget _buildEntry(
     ExperienceEntry entry, {
@@ -127,44 +143,41 @@ class _ExperienceContentState extends State<ExperienceContent>
     final double railWidth = isMobile ? s20 : s40;
     final double dotSize = isMobile ? s12 : s16;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    // A Stack paints the rail behind the card, so the layout no longer needs
+    // IntrinsicHeight (an extra full-subtree measurement on every frame/layout)
+    // just to stretch the connector to the card's height.
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: isLast ? s0 : (isMobile ? s20 : s28),
+      ),
+      child: Stack(
         children: <Widget>[
-          SizedBox(
-            width: railWidth,
-            child: Column(
-              children: <Widget>[
-                Container(
-                  width: dotSize,
-                  height: dotSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: kCoralPink,
-                    border: Border.all(color: kGround, width: 2),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: kGold.withValues(alpha: 0.25),
-                        blurRadius: 10,
-                      ),
-                    ],
+          if (!isLast)
+            Positioned(
+              left: railWidth / 2 - s1,
+              top: dotSize,
+              bottom: 0,
+              child: Container(width: s2, color: kBorder),
+            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              SizedBox(
+                width: railWidth,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Container(
+                    width: dotSize,
+                    height: dotSize,
+                    decoration: _dotDecoration,
                   ),
                 ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(width: s2, color: kBorder),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: isMobile ? s8 : s12,
-                bottom: isLast ? s0 : (isMobile ? s24 : s32),
               ),
-              child: _buildEntryCard(entry, textTheme, isMobile),
-            ),
+              SizedBox(width: isMobile ? s8 : s12),
+              Expanded(
+                child: _buildEntryCard(entry, textTheme, isMobile),
+              ),
+            ],
           ),
         ],
       ),
@@ -176,30 +189,38 @@ class _ExperienceContentState extends State<ExperienceContent>
     TextTheme textTheme,
     bool isMobile,
   ) {
-    return Container(
-      width: double.infinity,
+    return PortfolioPanel(
       padding: EdgeInsets.all(isMobile ? s16 : s24),
-      decoration: BoxDecoration(
-        color: kSurface,
-        border: Border.all(color: kBorder),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            entry.period.toUpperCase(),
-            style: textTheme.bodySmall?.copyWith(
-              color: kCoralPink,
-              fontFamily: 'JetBrainsMono',
-              letterSpacing: 3,
-            ),
+          Row(
+            children: <Widget>[
+              Container(width: s12, height: s2, color: kGold),
+              const SizedBox(width: s8),
+              Expanded(
+                child: Text(
+                  entry.period.toUpperCase(),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: kGold,
+                    fontFamily: 'JetBrainsMono',
+                    letterSpacing: 2.4,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
           ),
           verticalSpaceSmall,
           Text(
             entry.role,
             style: (isMobile ? textTheme.bodyLarge : textTheme.labelLarge)
                 ?.copyWith(
-              color: kWhite,
+              color: kInk,
+              fontSize: isMobile ? 18 : 24,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
               fontFamily: 'JetBrainsMono',
             ),
           ),
@@ -207,8 +228,9 @@ class _ExperienceContentState extends State<ExperienceContent>
           Text(
             entry.organization,
             style: textTheme.bodyMedium?.copyWith(
-              color: kSecondary,
+              color: kSage,
               fontFamily: 'JetBrainsMono',
+              fontWeight: FontWeight.w600,
             ),
           ),
           verticalSpaceMedium,
@@ -252,7 +274,7 @@ class _ExperienceContentState extends State<ExperienceContent>
             child: Container(
               width: s6,
               height: s6,
-              color: kCoralPink,
+              color: kGold,
             ),
           ),
           const SizedBox(width: s10),
@@ -270,17 +292,19 @@ class _ExperienceContentState extends State<ExperienceContent>
 
   Widget _buildTag(TextTheme textTheme, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: s10, vertical: s4),
+      padding: const EdgeInsets.symmetric(horizontal: s10, vertical: s5),
       decoration: BoxDecoration(
-        color: kSecondary.withValues(alpha: 0.10),
-        border: Border.all(color: kSecondary),
+        color: kSage.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: kSage.withValues(alpha: 0.45)),
       ),
       child: Text(
         label,
         style: textTheme.bodySmall?.copyWith(
-          color: kSecondary,
+          color: kSage,
           fontFamily: 'JetBrainsMono',
-          letterSpacing: 1,
+          letterSpacing: 0.8,
+          height: 1.2,
         ),
       ),
     );
@@ -294,15 +318,15 @@ class _ExperienceContentState extends State<ExperienceContent>
         CustomButton(
           onTap: () => PortfolioNavigation.to(context, Routes.projectsView),
           text: ksViewProjects,
-          defaultBorderColor: kWhite,
-          defaultBoxShadowColor: kWhite,
-          defaultTextColor: kWhite,
-          hoverBackgroundColor: kWhite,
-          hoverTextColor: kPrimary,
         ),
         CustomButton(
           onTap: () => PortfolioNavigation.to(context, Routes.contactView),
           text: ksGetInTouch,
+          defaultBorderColor: kSage,
+          defaultBoxShadowColor: kSage,
+          defaultTextColor: kSage,
+          hoverBackgroundColor: kSage,
+          hoverTextColor: kGround,
         ),
       ],
     );

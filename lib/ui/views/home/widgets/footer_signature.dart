@@ -21,25 +21,27 @@ class FooterSignature extends StatelessWidget {
         tooltip: ksBackToTop,
         icon: Icon(
           Icons.keyboard_arrow_up,
-          color: kLightGray,
+          color: kInkMuted,
         ),
+        hoverColor: kGold.withValues(alpha: 0.12),
+        iconSize: s20,
       ),
       <Widget>[
         <Widget>[
           AnimatedTextSlideBoxTransition(
             controller: textController,
             text: ksMadeWith,
-            textStyle: Theme.of(context)
-                .textTheme
-                .bodyMedium!
-                .copyWith(fontSize: context.adaptive(8, 12, 8)),
-            boxColor: kLightGray,
-            coverColor: kDarkSlate,
+            textStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  color: kInkMuted,
+                  fontSize: context.adaptive(10, 12, 10),
+                ),
+            boxColor: kInkMuted,
+            coverColor: kSurfaceElevated,
           ),
           horizontalSpaceSmall,
           Icon(
             Icons.favorite_rounded,
-            color: kLightGray,
+            color: kCoral,
             size: context.adaptive(12, 20, 16),
           )
         ].addRow(
@@ -47,10 +49,10 @@ class FooterSignature extends StatelessWidget {
             mainAxisSize: MainAxisSize.min),
         verticalSpaceTiny,
         Text(ksCC,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium!
-                .copyWith(fontSize: context.adaptive(8, 12, 8))),
+            style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  color: kInkSubtle,
+                  fontSize: context.adaptive(9, 12, 9),
+                )),
         verticalSpaceMedium
       ].addColumn(
           mainAxisSize: MainAxisSize.min,

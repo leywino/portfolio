@@ -211,6 +211,28 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
         ),
         body: <Widget>[
           widget.page,
+          // Keeps the logo/menu legible when long pages scroll underneath the
+          // transparent app bar, without painting a hard opaque bar over heroes.
+          Align(
+            alignment: Alignment.topCenter,
+            child: IgnorePointer(
+              child: Container(
+                height: s120,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      kGround,
+                      kGround.withValues(alpha: 0.94),
+                      kGround.withValues(alpha: 0),
+                    ],
+                    stops: const <double>[0, 0.45, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
           Visibility(
             visible: _isDrawerOpen || _menuController.value > 0,
             maintainState: true,

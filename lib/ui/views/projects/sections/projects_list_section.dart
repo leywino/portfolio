@@ -7,7 +7,7 @@ import 'package:personal_portfolio/ui/views/projects/projects_viewmodel.dart';
 import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dialog.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class ProjectsListSection extends StatefulWidget {
@@ -32,6 +32,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   List<Animation<double>> _itemFadeAnimations = const <Animation<double>>[];
   List<Animation<Offset>> _itemSlideAnimations = const <Animation<Offset>>[];
   bool _isDisposed = false;
+  bool _isVisible = false;
   int _lastCount = -1;
 
   @override
@@ -41,13 +42,24 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       vsync: this,
       duration: duration1000,
     );
-    _syncIntervals(widget._viewModel.projects.length);
+    _syncIntervals(widget._viewModel.visibleProjects.length);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // If the OS reduced-motion setting flips on while mounted, finish the
+    // reveal immediately instead of leaving zero-opacity cards behind.
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
+        !_controller.isCompleted) {
+      _controller.value = 1;
+    }
   }
 
   @override
   void didUpdateWidget(covariant ProjectsListSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncIntervals(widget._viewModel.projects.length);
+    _syncIntervals(widget._viewModel.visibleProjects.length);
   }
 
   @override
@@ -95,9 +107,11 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       growable: false,
     );
 
-    final bool wasStarted = _controller.value > 0 || _controller.isCompleted;
-    _controller.reset();
-    if (wasStarted) _controller.forward();
+    // Never rewind a completed reveal: hiding part of the list while scrolling
+    // used to reset the controller and replay the whole stagger on the way
+    // back. Filtering keeps the finished state, so results swap instantly.
+    if (!_isVisible || _controller.isCompleted) return;
+    _controller.forward(from: 0);
   }
 
   void _handleVisibility(VisibilityInfo info) {
@@ -106,14 +120,10 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
 
     // The section is intentionally taller than the viewport on mobile, so a
     // large fraction can never be visible at once. Start as soon as a
-    // meaningful slice enters the screen.
-    if (info.visibleFraction > 0.15) {
-      if (!_controller.isAnimating && !_controller.isCompleted) {
-        _controller.forward();
-      }
-    } else if (_controller.isCompleted) {
-      // Reset while offscreen so returning to the section replays the reveal.
-      _controller.reset();
+    // meaningful slice enters the screen, once.
+    if (info.visibleFraction > 0.15 && !_controller.isAnimating) {
+      _isVisible = true;
+      if (!_controller.isCompleted) _controller.forward();
     }
   }
 
@@ -144,7 +154,6 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
               _buildHeader(
                 context,
                 reduceMotion: reduceMotion,
-                projectCount: widget._viewModel.projects.length,
               ),
               verticalSpaceLarge,
               _buildContent(
@@ -162,25 +171,31 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   Widget _buildHeader(
     BuildContext context, {
     required bool reduceMotion,
-    required int projectCount,
   }) {
+    final ProjectsViewModel viewModel = widget._viewModel;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isMobile =
+        getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile;
     final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
-      color: kCoralPink,
-      fontSize:
-          getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile
-              ? 28
-              : 38,
-      height: 1.1,
+      color: kInk,
+      fontSize: isMobile ? 30 : 40,
+      height: 1.05,
+      letterSpacing: -0.6,
     );
+    final int visibleCount = viewModel.visibleProjects.length;
+    final int totalCount = viewModel.projects.length;
+    final String countLabel = viewModel.selectedCategory == null
+        ? '${totalCount.toString().padLeft(2, '0')} $ksProjectCountSuffix'
+        : '${visibleCount.toString().padLeft(2, '0')} / '
+            '${totalCount.toString().padLeft(2, '0')}';
 
     final Widget title = reduceMotion
         ? Text(ksFeaturedProjects, style: titleStyle)
         : AnimatedTextSlideBoxTransition(
             controller: _controller,
             text: ksFeaturedProjects,
-            boxColor: kWhite,
-            coverColor: kPrimary,
+            boxColor: kGold,
+            coverColor: kGround,
             textStyle: titleStyle,
           );
 
@@ -195,19 +210,29 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
           spacing: s12,
           runSpacing: s4,
           children: <Widget>[
-            Text(
-              ksSelectedWork,
-              style: textTheme.bodySmall!.copyWith(
-                color: kSecondary,
-                letterSpacing: 3,
-                fontWeight: FontWeight.w600,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(width: s16, height: s2, color: kGold),
+                const SizedBox(width: s8),
+                Text(
+                  ksSelectedWork,
+                  style: textTheme.bodySmall!.copyWith(
+                    color: kGold,
+                    letterSpacing: 3,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
             Text(
-              '${projectCount.toString().padLeft(2, '0')} $ksProjectCountSuffix',
+              countLabel.toUpperCase(),
               style: textTheme.bodySmall!.copyWith(
-                color: kWhite50,
+                color: kInkMuted,
                 letterSpacing: 2,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
           ],
@@ -216,16 +241,45 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
         title,
         const SizedBox(height: s10),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: 660),
           child: Text(
             ksProjectsIntro,
             style: textTheme.bodyMedium!.copyWith(
-              color: kLightGray,
-              height: 1.65,
+              color: kInkMuted,
+              height: 1.7,
               fontSize: 13.5,
             ),
           ),
         ),
+        if (viewModel.categories.length > 1) ...<Widget>[
+          const SizedBox(height: s24),
+          _buildFilters(context, viewModel),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildFilters(BuildContext context, ProjectsViewModel viewModel) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String? selected = viewModel.selectedCategory;
+
+    return Wrap(
+      spacing: s8,
+      runSpacing: s8,
+      children: <Widget>[
+        _FilterChip(
+          label: ksAllProjects,
+          selected: selected == null,
+          onTap: () => viewModel.selectCategory(null),
+          textTheme: textTheme,
+        ),
+        for (final String category in viewModel.categories)
+          _FilterChip(
+            label: category,
+            selected: selected == category,
+            onTap: () => viewModel.selectCategory(category),
+            textTheme: textTheme,
+          ),
       ],
     );
   }
@@ -264,7 +318,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
 
     return _buildProjectsGrid(
       context,
-      viewModel.projects,
+      viewModel.visibleProjects,
       reduceMotion: reduceMotion,
     );
   }
@@ -388,6 +442,57 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   }
 }
 
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.textTheme,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final TextTheme textTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        mouseCursor: SystemMouseCursors.click,
+        canRequestFocus: true,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: s36),
+          padding: const EdgeInsets.symmetric(horizontal: s14, vertical: s8),
+          decoration: BoxDecoration(
+            color: selected ? kGold : kSurfaceElevated,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: selected ? kGold : kBorder,
+            ),
+          ),
+          child: Text(
+            label.toUpperCase(),
+            style: textTheme.bodySmall!.copyWith(
+              color: selected ? kGround : kInkMuted,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              letterSpacing: 1.4,
+              height: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _StatusPanel extends StatelessWidget {
   const _StatusPanel({
     required this.icon,
@@ -416,7 +521,7 @@ class _StatusPanel extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(s24),
         decoration: BoxDecoration(
-          color: kDarkSlate,
+          color: kSurface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: kBorder),
         ),
@@ -425,13 +530,13 @@ class _StatusPanel extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(icon, color: kCoralPink, size: 20),
+                Icon(icon, color: kGold, size: 20),
                 const SizedBox(width: s10),
                 Expanded(
                   child: Text(
                     title,
                     style: textTheme.bodyLarge!.copyWith(
-                      color: kWhite,
+                      color: kInk,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -443,7 +548,7 @@ class _StatusPanel extends StatelessWidget {
               Text(
                 message!,
                 style: textTheme.bodyMedium!.copyWith(
-                  color: kLightGray,
+                  color: kInkMuted,
                   height: 1.6,
                 ),
               ),
@@ -454,7 +559,7 @@ class _StatusPanel extends StatelessWidget {
                 width: 120,
                 child: LinearProgressIndicator(
                   minHeight: 2,
-                  color: kCoralPink,
+                  color: kGold,
                   backgroundColor: kBlack26,
                   semanticsLabel: title,
                 ),
@@ -474,13 +579,13 @@ class _StatusPanel extends StatelessWidget {
                     vertical: s10,
                   ),
                   decoration: BoxDecoration(
-                    border: Border.all(color: kCoralPink),
+                    border: Border.all(color: kGold),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     actionLabel!,
                     style: textTheme.bodySmall!.copyWith(
-                      color: kCoralPink,
+                      color: kGold,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
                     ),

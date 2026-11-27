@@ -7,7 +7,7 @@ import 'package:personal_portfolio/ui/views/home/widgets/footer_credits.dart';
 import 'package:personal_portfolio/ui/views/home/widgets/footer_cta.dart';
 import 'package:personal_portfolio/ui/views/home/widgets/footer_signature.dart';
 import 'package:personal_portfolio/ui/widgets/custom_slider.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class FooterSection extends StatefulWidget {
@@ -32,7 +32,7 @@ class _FooterSectionState extends State<FooterSection>
   bool _reduceMotion = false;
 
   static final TextStyle _footerTextStyle = TextStyle(
-    color: kLightGray,
+    color: kInkMuted,
     fontFamily: 'JetBrainsMono',
     fontFamilyFallback: const <String>['NotoSans', 'NotoColorEmoji'],
   );
@@ -72,7 +72,7 @@ class _FooterSectionState extends State<FooterSection>
       if (deviceType == DeviceScreenType.tablet) {
         _footerHeight = size.height * 0.3;
       } else if (deviceType == DeviceScreenType.mobile) {
-        _footerHeight = 270;
+        _footerHeight = 470;
       } else {
         _footerHeight = 250;
       }
@@ -128,20 +128,18 @@ class _FooterSectionState extends State<FooterSection>
     );
   }
 
-  void _resetControllers() {
-    _hasStartedAnimation = false;
-    _sliderController.reset();
-    _textController.reset();
-  }
-
-  Widget _buildMobileLayout() {
+  Widget _buildMobileLayout(DeviceScreenType deviceType) {
     return <Widget>[
+      verticalSpaceLarge,
+      _buildFooterCTA(deviceType),
       verticalSpaceLarge,
       const FooterContact(),
       // const FooterCredits(), // You can enable if needed
+      verticalSpaceLarge,
       _buildFooterSignature(),
     ].addColumn(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
     );
   }
 
@@ -211,7 +209,7 @@ class _FooterSectionState extends State<FooterSection>
     final isTablet = deviceType == DeviceScreenType.tablet;
 
     if (isMobile) {
-      return _buildMobileLayout();
+      return _buildMobileLayout(deviceType);
     } else if (isTablet && screenWidth(context) < 760) {
       return _buildTabletNarrowLayout(deviceType);
     } else {
@@ -228,11 +226,11 @@ class _FooterSectionState extends State<FooterSection>
       key: const ValueKey("footer_section"),
       onVisibilityChanged: (VisibilityInfo info) {
         if (!mounted || _isDisposed) return;
+        // One-shot: VisibilityDetector reports partial fractions while the
+        // footer scrolls in and out, and the old "reset below 50%" branch
+        // replayed the entire wipe every time the user scrolled back up.
         if (info.visibleFraction > 0.5) {
           _startAnimation();
-        } else if (!_reduceMotion &&
-            (_sliderController.isCompleted || _sliderController.value == 1.0)) {
-          _resetControllers();
         }
       },
       child: DefaultTextStyle(
@@ -250,6 +248,14 @@ class _FooterSectionState extends State<FooterSection>
             ),
           ),
           _buildChildren(currentDeviceType)
+              .addPadding(
+                edgeInsets: EdgeInsets.symmetric(
+                  horizontal:
+                      currentDeviceType == DeviceScreenType.mobile ? s0 : s32,
+                  vertical:
+                      currentDeviceType == DeviceScreenType.mobile ? s0 : s16,
+                ),
+              )
               .addSizedBox(width: screenWidth(context)),
         ].addStack(),
       ).addConstrainedBox(minHeight: _footerHeight).addContainer(

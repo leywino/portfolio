@@ -1,4 +1,3 @@
-
 import 'dart:ui';
 
 extension PathEx on Path {

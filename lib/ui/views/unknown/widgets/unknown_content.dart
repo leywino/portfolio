@@ -3,7 +3,7 @@ import 'package:personal_portfolio/app/app.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 /// Responsive 404 body shared by the desktop, tablet and mobile variants.
 class UnknownContent extends StatelessWidget {

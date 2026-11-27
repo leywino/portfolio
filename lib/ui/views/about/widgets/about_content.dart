@@ -4,7 +4,8 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 /// Responsive About page body. Rendered inside the shared [Wrapper] chrome,
 /// so it offsets its content for the transparent app bar and scrolls.
@@ -72,22 +73,28 @@ class _AboutContentState extends State<AboutContent>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    const SectionLabel(text: 'Profile'),
+                    verticalSpaceSmall,
                     AnimatedTextSlideBoxTransition(
                       controller: _headingController,
                       text: ksAboutMe,
-                      boxColor: kWhite,
-                      coverColor: kPrimary,
+                      boxColor: kGold,
+                      coverColor: kGround,
                       textStyle: (isDesktop
                               ? textTheme.titleLarge
                               : textTheme.titleSmall)
-                          ?.copyWith(color: kWhite),
+                          ?.copyWith(color: kInk, letterSpacing: -0.5),
                     ),
                     verticalSpaceMedium,
-                    Text(
-                      ksAboutIntro,
-                      hyphens: Hyphens.hidden,
-                      style: _bodyStyle(textTheme, isMobile)?.copyWith(
-                        color: kWhite,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Text(
+                        ksAboutIntro,
+                        hyphens: Hyphens.hidden,
+                        style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                          color: kInk,
+                          fontSize: isMobile ? 14 : 16,
+                        ),
                       ),
                     ),
                     verticalSpaceLarge,
@@ -135,24 +142,9 @@ class _AboutContentState extends State<AboutContent>
 
   TextStyle? _bodyStyle(TextTheme textTheme, bool isMobile) {
     return (isMobile ? textTheme.bodyMedium : textTheme.bodyLarge)?.copyWith(
-      color: kLightGray,
+      color: kInkMuted,
       fontFamily: 'JetBrainsMono',
       height: 1.8,
-    );
-  }
-
-  Widget _buildSectionTitle(
-    TextTheme textTheme,
-    String title, {
-    required bool isMobile,
-  }) {
-    return Text(
-      title.toUpperCase(),
-      style: (isMobile ? textTheme.bodyLarge : textTheme.labelLarge)?.copyWith(
-        color: kCoralPink,
-        fontFamily: 'JetBrainsMono',
-        letterSpacing: 2,
-      ),
     );
   }
 
@@ -160,26 +152,27 @@ class _AboutContentState extends State<AboutContent>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle(textTheme, ksAboutApproachTitle, isMobile: isMobile),
+        SectionLabel(text: ksAboutApproachTitle),
         verticalSpaceMedium,
         Text(
           ksAboutApproachBody,
           hyphens: Hyphens.hidden,
-          // Directly on the page background: use the brighter body color for
-          // readable contrast rather than the muted card color.
-          style: _bodyStyle(textTheme, isMobile)?.copyWith(color: kWhite),
+          // Directly on the page background: keep the brighter body color for
+          // readable contrast rather than the muted panel copy.
+          style: _bodyStyle(textTheme, isMobile)?.copyWith(color: kInk),
         ),
       ],
     );
   }
 
   Widget _buildSkillsCard(TextTheme textTheme, bool isMobile) {
-    return _buildCard(
-      isMobile: isMobile,
+    return PortfolioPanel(
+      accent: kSage,
+      padding: EdgeInsets.all(isMobile ? s16 : s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _buildSectionTitle(textTheme, ksAboutSkillsTitle, isMobile: isMobile),
+          SectionLabel(text: ksAboutSkillsTitle, color: kSage),
           verticalSpaceMedium,
           Wrap(
             spacing: s8,
@@ -195,12 +188,13 @@ class _AboutContentState extends State<AboutContent>
   }
 
   Widget _buildCtaCard(TextTheme textTheme, bool isMobile) {
-    return _buildCard(
-      isMobile: isMobile,
+    return PortfolioPanel(
+      accent: kGold,
+      padding: EdgeInsets.all(isMobile ? s16 : s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _buildSectionTitle(textTheme, ksAboutCtaTitle, isMobile: isMobile),
+          const SectionLabel(text: ksAboutCtaTitle),
           verticalSpaceSmall,
           Text(
             ksAboutCtaBody,
@@ -216,11 +210,11 @@ class _AboutContentState extends State<AboutContent>
                 onTap: () =>
                     PortfolioNavigation.to(context, Routes.projectsView),
                 text: ksViewProjects,
-                defaultBorderColor: kWhite,
-                defaultBoxShadowColor: kWhite,
-                defaultTextColor: kWhite,
-                hoverBackgroundColor: kWhite,
-                hoverTextColor: kPrimary,
+                defaultBorderColor: kInk,
+                defaultBoxShadowColor: kInk,
+                defaultTextColor: kInk,
+                hoverBackgroundColor: kInk,
+                hoverTextColor: kGround,
               ),
               CustomButton(
                 onTap: () =>
@@ -238,29 +232,19 @@ class _AboutContentState extends State<AboutContent>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: s12, vertical: s8),
       decoration: BoxDecoration(
-        color: kSecondary.withValues(alpha: 0.10),
-        border: Border.all(color: kSecondary),
+        color: kSage.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: kSage.withValues(alpha: 0.45)),
       ),
       child: Text(
         label,
         style: textTheme.bodySmall?.copyWith(
-          color: kSecondary,
+          color: kSage,
           fontFamily: 'JetBrainsMono',
-          letterSpacing: 1,
+          letterSpacing: 0.8,
+          height: 1.2,
         ),
       ),
-    );
-  }
-
-  Widget _buildCard({required bool isMobile, required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? s16 : s24),
-      decoration: BoxDecoration(
-        color: kSurface,
-        border: Border.all(color: kBorder),
-      ),
-      child: child,
     );
   }
 }

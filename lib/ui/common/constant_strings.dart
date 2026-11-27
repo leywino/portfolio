@@ -124,7 +124,7 @@ final List<SocialMedia> ksSocialMedia = [
     link: ksGithubLink,
     icon: FaIcon(
       FontAwesomeIcons.github,
-      color: kLightGray,
+      color: kInk,
       size: s18,
     ),
   ),
@@ -133,7 +133,7 @@ final List<SocialMedia> ksSocialMedia = [
     link: ksLinkedInLink,
     icon: FaIcon(
       FontAwesomeIcons.linkedin,
-      color: kLightGray,
+      color: kInk,
       size: s18,
     ),
   ),
@@ -142,7 +142,7 @@ final List<SocialMedia> ksSocialMedia = [
     link: ksDiscordLink,
     icon: FaIcon(
       FontAwesomeIcons.discord,
-      color: kLightGray,
+      color: kInk,
       size: s18,
     ),
   ),
@@ -151,7 +151,7 @@ final List<SocialMedia> ksSocialMedia = [
     link: ksWhatsappLink,
     icon: FaIcon(
       FontAwesomeIcons.whatsapp,
-      color: kLightGray,
+      color: kInk,
       size: s18,
     ),
   ),
@@ -160,7 +160,7 @@ final List<SocialMedia> ksSocialMedia = [
     link: ksStackOverflowLink,
     icon: FaIcon(
       FontAwesomeIcons.stackOverflow,
-      color: kLightGray,
+      color: kInk,
       size: s18,
     ),
   ),
@@ -195,6 +195,7 @@ const ksProjects = "Projects";
 const ksView = "View";
 const String ksFeaturedProjects = "Featured Projects";
 const String ksSelectedWork = "SELECTED WORK";
+const String ksAllProjects = "All";
 const String ksProjectsIntro =
     "A selection of shipped apps, open-source work and experiments. Open a card for the full case study.";
 const String ksNoProjects = "No projects to show yet.";

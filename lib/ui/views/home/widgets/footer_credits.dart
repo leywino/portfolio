@@ -12,18 +12,21 @@ class FooterCredits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    final kLightGrayTextStyle = TextStyle(
+    final kFooterTextStyle = TextStyle(
       fontFamily: "JetBrainsMono",
-      color: kLightGray,
+      color: kInkMuted,
     );
 
     return DefaultTextStyle(
-        style: kLightGrayTextStyle,
+        style: kFooterTextStyle,
         child: <Widget>[
           Text(
-            ksInspiredFrom,
-            style: theme.bodyLarge!.copyWith(
-                color: kLightGray, fontSize: context.adaptive(14, 16)),
+            ksInspiredFrom.toUpperCase(),
+            style: theme.bodySmall!.copyWith(
+              color: kInkSubtle,
+              fontSize: context.adaptive(10, 11),
+              letterSpacing: 1.2,
+            ),
           ),
           verticalSpaceSmall,
           _buildCreditRow(
@@ -49,12 +52,12 @@ class FooterCredits extends StatelessWidget {
     required TextTheme theme,
   }) {
     return <Widget>[
-      Icon(Icons.star_outline, size: 16, color: kLightGray),
+      Icon(Icons.star_outline, size: 16, color: kGold),
       horizontalSpaceSmall,
       Text(
         name,
         style: theme.bodyMedium!.copyWith(
-          color: kLightGray,
+          color: kInkMuted,
         ),
       ),
     ]

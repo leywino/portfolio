@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:personal_portfolio/extensions/widget_ex.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
@@ -21,28 +21,33 @@ class FooterCTA extends StatelessWidget {
 
     return <Widget>[
       AnimatedTextSlideBoxTransition(
-        boxColor: kLightGray,
-        coverColor: kDarkSlate,
+        boxColor: kGold,
+        coverColor: kSurfaceElevated,
         controller: textController,
         text: ksWorkingTogether,
         textStyle: theme.titleMedium!.copyWith(
-          color: kLightGray,
-          fontWeight: FontWeight.bold,
+          color: kInk,
+          fontWeight: FontWeight.w700,
           fontFamily: "JetBrainsMono",
-          fontSize: getResponsiveExtraLargeFontSize(context),
-          height: 1.4,
+          fontSize: isMobile ? 24 : 30,
+          height: 1.25,
+          letterSpacing: -0.4,
         ),
         textAlign: isMobile ? TextAlign.center : TextAlign.left,
+        maxLines: isMobile ? 2 : 1,
+        width: isMobile ? screenWidth(context) - s32 : double.infinity,
       ),
       verticalSpaceTiny,
       AnimatedTextSlideBoxTransition(
-        boxColor: kLightGray,
-        coverColor: kDarkSlate,
+        boxColor: kSage,
+        coverColor: kSurfaceElevated,
         controller: textController,
-        text: ksOpenToWork,
-        textStyle: theme.bodyMedium!.copyWith(
-          color: kLightGray,
+        text: ksOpenToWork.toUpperCase(),
+        textStyle: theme.bodySmall!.copyWith(
+          color: kSage,
           fontFamily: "JetBrainsMono",
+          letterSpacing: 1.8,
+          fontWeight: FontWeight.w700,
         ),
         textAlign: isMobile ? TextAlign.center : TextAlign.left,
       ),
@@ -53,7 +58,7 @@ class FooterCTA extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
         )
         .addContainer(
-          padding: const EdgeInsets.only(left: s16, bottom: s24),
+          padding: EdgeInsets.only(left: isMobile ? s0 : s16, bottom: s24),
         );
   }
 }

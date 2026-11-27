@@ -33,7 +33,9 @@ void main() {
             matching: find.byType(ColoredBox),
           ))
           .where((ColoredBox box) => box.color == kGold);
-      return boxes.isEmpty ? 0 : tester.getSize(find.byWidget(boxes.first)).height;
+      return boxes.isEmpty
+          ? 0
+          : tester.getSize(find.byWidget(boxes.first)).height;
     }
 
     expect(wipeCoverHeight(), 0.0);
@@ -45,7 +47,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
 
     expect(wipeCoverHeight(), greaterThan(0),
-        reason: 'the sector wipe should start on the tap, overlapping the menu close');
+        reason:
+            'the sector wipe should start on the tap, overlapping the menu close');
 
     // Let the transition finish so no controller is left mid-flight.
     await tester.pumpAndSettle(const Duration(milliseconds: 50));

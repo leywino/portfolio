@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -314,12 +313,12 @@ class _ProjectCardState extends State<ProjectCard> {
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final Duration duration = reduceMotion ? Duration.zero : _hoverDuration;
-    // Grow the card with accessibility text scaling so the fixed-height card
+    // Grow the card content with accessibility text scaling so the card
     // cannot clip its title, subtitle, tags and actions.
     final double textScale =
         (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.4);
-    final double height = (widget.compact ? 500 : 560) +
-        (textScale - 1) * (widget.compact ? 180 : 140);
+    final double contentHeight =
+        (widget.compact ? 218 : 224) + (textScale - 1) * 160;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return LayoutBuilder(
@@ -327,26 +326,29 @@ class _ProjectCardState extends State<ProjectCard> {
         final double width = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
-        final double coverHeight = math.min(
-          height * 0.58,
-          width * (widget.compact ? 0.62 : 0.56),
-        );
+        // Cover aspect drives the card height: a fixed height left a large
+        // empty gap in narrower two-column tablet cards.
+        final double coverHeight = (width * (widget.compact ? 0.62 : 0.58))
+            .clamp(160.0, 420.0)
+            .toDouble();
+        final double height = coverHeight + contentHeight;
         final int coverCacheWidth =
             (width * MediaQuery.devicePixelRatioOf(context))
                 .round()
                 .clamp(240, 1200);
         final double titleSize = widget.compact ? 22 : 26;
         final TextStyle titleStyle = textTheme.titleSmall!.copyWith(
-          color: kWhite,
+          color: kInk,
           fontSize: titleSize,
-          height: 1.15,
+          height: 1.2,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         );
         final TextStyle subtitleStyle = textTheme.bodyMedium!.copyWith(
-          color: kLightGray,
-          fontSize: widget.compact ? 12.5 : 13,
-          height: 1.45,
-          letterSpacing: 0.2,
+          color: kInkMuted,
+          fontSize: widget.compact ? 12.5 : 13.5,
+          height: 1.5,
+          letterSpacing: 0.1,
         );
 
         return Semantics(
@@ -365,20 +367,23 @@ class _ProjectCardState extends State<ProjectCard> {
               height: height,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: kDarkSlate,
+                color: kSurface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _isHovered
-                      ? widget.containerColor.withValues(alpha: 0.9)
-                      : kBorder,
+                  color: _isHovered ? kGold : kBorder,
                   width: 1.5,
                 ),
                 boxShadow: _isHovered && !reduceMotion
                     ? <BoxShadow>[
                         BoxShadow(
-                          color: kBlack.withValues(alpha: 0.35),
-                          blurRadius: 26,
-                          offset: const Offset(0, 12),
+                          color: kBlack.withValues(alpha: 0.4),
+                          blurRadius: 30,
+                          offset: const Offset(0, 14),
+                        ),
+                        BoxShadow(
+                          color: kGold.withValues(alpha: 0.08),
+                          blurRadius: 40,
+                          spreadRadius: 2,
                         ),
                       ]
                     : const <BoxShadow>[],
@@ -407,11 +412,9 @@ class _ProjectCardState extends State<ProjectCard> {
                           width: double.infinity,
                           child: _ProjectCover(
                             source: widget.imageUrl,
-                            title: widget.title,
                             projectNumber: widget.projectNumber,
                             category: widget.category,
                             accent: widget.containerColor,
-                            compact: widget.compact,
                             hovered: _isHovered,
                             reduceMotion: reduceMotion,
                             cacheWidth: coverCacheWidth,
@@ -450,8 +453,6 @@ class _ProjectCardState extends State<ProjectCard> {
                                   const SizedBox(height: s10),
                                   _TechTags(
                                     tags: widget.technologies,
-                                    accent: widget.containerColor,
-                                    compact: widget.compact,
                                   ),
                                 ],
                                 const Spacer(),
@@ -462,7 +463,7 @@ class _ProjectCardState extends State<ProjectCard> {
                                 ),
                                 const SizedBox(height: s12),
                                 _CardActions(
-                                  accent: widget.containerColor,
+                                  accent: kGold,
                                   hovered: _isHovered,
                                   reduceMotion: reduceMotion,
                                   onDetails: widget.onTap,
@@ -489,22 +490,18 @@ class _ProjectCardState extends State<ProjectCard> {
 class _ProjectCover extends StatefulWidget {
   const _ProjectCover({
     required this.source,
-    required this.title,
     required this.projectNumber,
     required this.category,
     required this.accent,
-    required this.compact,
     required this.hovered,
     required this.reduceMotion,
     required this.cacheWidth,
   });
 
   final String source;
-  final String title;
   final String projectNumber;
   final String? category;
   final Color accent;
-  final bool compact;
   final bool hovered;
   final bool reduceMotion;
   final int cacheWidth;
@@ -592,7 +589,7 @@ class _ProjectCoverState extends State<_ProjectCover> {
             left: s12,
             child: _CoverBadge(
               text: widget.projectNumber,
-              accent: accent,
+              accent: kGold,
             ),
           ),
           if (widget.category != null && widget.category!.isNotEmpty)
@@ -601,27 +598,9 @@ class _ProjectCoverState extends State<_ProjectCover> {
               right: s12,
               child: _CoverBadge(
                 text: widget.category!.toUpperCase(),
-                accent: accent,
+                accent: kSage,
               ),
             ),
-          Positioned(
-            left: s16,
-            right: s16,
-            bottom: s12,
-            child: ExcludeSemantics(
-              child: Text(
-                widget.compact ? widget.title.toUpperCase() : '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: kWhite.withValues(alpha: 0.75),
-                  fontSize: 10,
-                  letterSpacing: 2.2,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -638,19 +617,20 @@ class _CoverBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: kDeepBlack.withValues(alpha: 0.72),
-        border: Border.all(color: accent.withValues(alpha: 0.65)),
+        color: kDeepBlack.withValues(alpha: 0.78),
+        border: Border.all(color: accent.withValues(alpha: 0.75)),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s3),
+        padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s4),
         child: Text(
           text,
           style: TextStyle(
-            color: kWhite,
+            color: accent,
             fontSize: 10,
-            letterSpacing: 1.6,
-            fontWeight: FontWeight.w500,
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+            height: 1,
           ),
         ),
       ),
@@ -682,14 +662,14 @@ class _CoverFallback extends StatelessWidget {
           children: <Widget>[
             Icon(
               Icons.image_not_supported_outlined,
-              color: kWhite.withValues(alpha: 0.55),
+              color: kInk.withValues(alpha: 0.55),
               size: 26,
             ),
             const SizedBox(height: s8),
             Text(
               ksPreviewUnavailable,
               style: TextStyle(
-                color: kWhite.withValues(alpha: 0.65),
+                color: kInk.withValues(alpha: 0.65),
                 fontSize: 11,
                 letterSpacing: 1,
               ),
@@ -704,33 +684,22 @@ class _CoverFallback extends StatelessWidget {
 class _TechTags extends StatelessWidget {
   const _TechTags({
     required this.tags,
-    required this.accent,
-    required this.compact,
   });
 
   final List<String> tags;
-  final Color accent;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final int maxTags = compact ? 2 : 3;
-    final List<String> visibleTags = tags.take(maxTags).toList(growable: false);
-    final int remaining = tags.length - visibleTags.length;
-
     return Wrap(
       spacing: s6,
       runSpacing: s6,
       children: <Widget>[
-        for (final String tag in visibleTags)
-          _TechPill(tag: _truncate(tag), accent: accent),
-        if (remaining > 0) _TechPill(tag: '+$remaining', accent: accent),
+        // Full labels wrap inside the pill row. Slicing the string to a fixed
+        // character count produced "Clean Architec…" at ordinary text scales.
+        for (final String tag in tags) _TechPill(tag: tag, accent: kSage),
       ],
     );
   }
-
-  String _truncate(String value) =>
-      value.length <= 16 ? value : '${value.substring(0, 14)}…';
 }
 
 class _TechPill extends StatelessWidget {
@@ -751,12 +720,11 @@ class _TechPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: s8, vertical: s3),
         child: Text(
           tag,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: kWhite,
+            color: kInk.withValues(alpha: 0.9),
             fontSize: 10,
-            letterSpacing: 0.6,
+            letterSpacing: 0.4,
+            height: 1.2,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -805,9 +773,9 @@ class _CardActions extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: kWhite,
+                        color: kInk,
                         fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -817,9 +785,9 @@ class _CardActions extends StatelessWidget {
                     offset: hovered && !reduceMotion
                         ? const Offset(0.25, 0)
                         : Offset.zero,
-                    duration: const Duration(milliseconds: 220),
+                    duration: const Duration(milliseconds: 240),
                     curve: Curves.easeOutCubic,
-                    child: Icon(Icons.arrow_forward, size: 15, color: accent),
+                    child: Icon(Icons.arrow_forward, size: 15, color: kGold),
                   ),
                 ],
               ),

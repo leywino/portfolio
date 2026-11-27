@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
+import 'package:personal_portfolio/ui/widgets/project_image.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 /// Responsive modal that shows the full details of a tapped project.
 class ProjectDetailDialog extends StatelessWidget {
@@ -31,40 +32,37 @@ class ProjectDetailDialog extends StatelessWidget {
     final double maxWidth = getValueForScreenType<double>(
       context: context,
       mobile: double.infinity,
-      tablet: 640,
-      desktop: 860,
+      tablet: 680,
+      desktop: 880,
     );
 
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
       insetPadding: EdgeInsets.symmetric(
-        horizontal: isMobile ? s16 : s64,
-        vertical: isMobile ? s16 : s40,
+        horizontal: isMobile ? s12 : s64,
+        vertical: isMobile ? s12 : s40,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: maxWidth,
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: kDarkSlate,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: project.primaryColor.withValues(alpha: 0.8),
-              width: 1.5,
-            ),
+            color: kSurface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: kBorder),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: kBlack.withValues(alpha: 0.45),
-                blurRadius: 32,
-                offset: const Offset(0, 16),
+                color: kBlack.withValues(alpha: 0.55),
+                blurRadius: 40,
+                offset: const Offset(0, 20),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12.5),
+            borderRadius: BorderRadius.circular(15),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -73,7 +71,7 @@ class ProjectDetailDialog extends StatelessWidget {
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
                       isMobile ? s20 : s32,
-                      s20,
+                      isMobile ? s20 : s28,
                       isMobile ? s20 : s32,
                       isMobile ? s24 : s32,
                     ),
@@ -99,31 +97,35 @@ class ProjectDetailDialog extends StatelessWidget {
         s12,
       ),
       decoration: BoxDecoration(
-        color: kDeepBlack.withValues(alpha: 0.35),
+        color: kSurfaceElevated,
         border: Border(
           bottom: BorderSide(color: kBorder),
         ),
       ),
       child: Row(
         children: <Widget>[
+          Container(width: s16, height: s2, color: kGold),
+          const SizedBox(width: s8),
           Expanded(
             child: Text(
               project.category.isEmpty
                   ? ksProjects.toUpperCase()
-                  : project.category.toUpperCase(),
+                  : '${ksCaseStudy.toUpperCase()}  /  '
+                      '${project.category.toUpperCase()}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodySmall!.copyWith(
-                color: kCoralPink,
-                letterSpacing: 3,
-                fontWeight: FontWeight.w600,
+                color: kGold,
+                letterSpacing: 1.8,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded),
-            color: kWhite,
+            icon: const Icon(Icons.close_rounded, size: s20),
+            color: kInkMuted,
+            hoverColor: kGold.withValues(alpha: 0.12),
             tooltip: ksClose,
           ),
         ],
@@ -133,10 +135,10 @@ class ProjectDetailDialog extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, {required bool isMobile}) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final List<String> tags = <String>[
+    final List<String> tags = <String>{
       if (project.platform.isNotEmpty) project.platform,
       ...project.technologyTags,
-    ];
+    }.toList(growable: false);
     final List<String> screens = project.projectAssets
         .where((String asset) => asset.isNotEmpty)
         .toList(growable: false);
@@ -147,9 +149,10 @@ class ProjectDetailDialog extends StatelessWidget {
         Text(
           project.title.isEmpty ? ksUntitledProject : project.title,
           style: textTheme.titleSmall!.copyWith(
-            color: kWhite,
-            fontSize: isMobile ? 24 : 30,
+            color: kInk,
+            fontSize: isMobile ? 25 : 32,
             height: 1.15,
+            letterSpacing: -0.5,
           ),
         ),
         if (project.subtitle.isNotEmpty) ...<Widget>[
@@ -158,35 +161,53 @@ class ProjectDetailDialog extends StatelessWidget {
             project.subtitle,
             hyphens: Hyphens.hidden,
             style: textTheme.bodyMedium!.copyWith(
-              color: kLightGray,
-              height: 1.5,
+              color: kInkMuted,
+              height: 1.55,
             ),
           ),
         ],
         if (project.platform.isNotEmpty ||
             project.designer != null) ...<Widget>[
-          const SizedBox(height: s16),
-          Wrap(
-            spacing: s24,
-            runSpacing: s12,
-            children: <Widget>[
-              if (project.platform.isNotEmpty)
-                _MetaItem(label: ksPlatformLabel, value: project.platform),
-              if (project.designer != null && project.designer!.isNotEmpty)
-                _MetaItem(label: ksDesignerLabel, value: project.designer!),
-            ],
+          const SizedBox(height: s20),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: s14,
+              vertical: s12,
+            ),
+            decoration: BoxDecoration(
+              color: kSurfaceElevated,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: kBorder),
+            ),
+            child: Wrap(
+              spacing: s28,
+              runSpacing: s12,
+              children: <Widget>[
+                if (project.platform.isNotEmpty)
+                  _MetaItem(label: ksPlatformLabel, value: project.platform),
+                if (project.designer != null && project.designer!.isNotEmpty)
+                  _MetaItem(label: ksDesignerLabel, value: project.designer!),
+              ],
+            ),
           ),
         ],
         const SizedBox(height: s20),
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: SizedBox(
-            height: isMobile ? 190 : 300,
-            width: double.infinity,
-            child: _buildCover(context),
+          borderRadius: BorderRadius.circular(10),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: kBorder),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: SizedBox(
+              height: isMobile ? 200 : 320,
+              width: double.infinity,
+              child: _buildCover(context),
+            ),
           ),
         ),
-        const SizedBox(height: s24),
+        const SizedBox(height: s28),
         const _SectionHeading(text: ksOverview),
         const SizedBox(height: s10),
         Text(
@@ -195,8 +216,9 @@ class ProjectDetailDialog extends StatelessWidget {
               : project.portfolioDescription,
           hyphens: Hyphens.hidden,
           style: textTheme.bodyMedium!.copyWith(
-            color: kWhite.withValues(alpha: 0.9),
+            color: kInkMuted,
             height: 1.75,
+            fontSize: isMobile ? 13 : 14,
           ),
         ),
         if (tags.isNotEmpty) ...<Widget>[
@@ -216,27 +238,28 @@ class ProjectDetailDialog extends StatelessWidget {
           const _SectionHeading(text: ksScreens),
           const SizedBox(height: s10),
           SizedBox(
-            height: 112,
+            height: 132,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const ClampingScrollPhysics(),
               itemCount: screens.length,
               separatorBuilder: (_, __) => const SizedBox(width: s10),
               itemBuilder: (BuildContext context, int index) {
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: SizedBox(
-                    width: 180,
-                    child: ColoredBox(
-                      color: project.primaryColor.withValues(alpha: 0.22),
-                      child: _buildImage(
-                        context,
-                        screens[index],
-                        cacheWidth:
-                            (180 * MediaQuery.devicePixelRatioOf(context))
-                                .round(),
-                      ),
-                    ),
+                final int cacheWidth =
+                    (200 * MediaQuery.devicePixelRatioOf(context)).round();
+                return Container(
+                  width: 200,
+                  decoration: BoxDecoration(
+                    color: kSurfaceElevated,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: kBorder),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: ProjectImage(
+                    source: screens[index],
+                    fallback: project.image,
+                    cacheWidth: cacheWidth,
+                    placeholder: const ProjectImagePlaceholder(),
                   ),
                 );
               },
@@ -252,7 +275,7 @@ class ProjectDetailDialog extends StatelessWidget {
             child: Text(
               ksClose,
               style: textTheme.bodySmall!.copyWith(
-                color: kLightGray,
+                color: kInkMuted,
                 letterSpacing: 1,
               ),
             ),
@@ -265,71 +288,19 @@ class ProjectDetailDialog extends StatelessWidget {
   Widget _buildCover(BuildContext context) {
     final String source =
         project.coverUrl.isNotEmpty ? project.coverUrl : project.image;
-    final int cacheWidth = ((MediaQuery.sizeOf(context).width > 860
-                ? 860
+    final int cacheWidth = ((MediaQuery.sizeOf(context).width > 880
+                ? 880
                 : MediaQuery.sizeOf(context).width) *
             MediaQuery.devicePixelRatioOf(context))
         .round();
 
     return ColoredBox(
-      color: project.primaryColor.withValues(alpha: 0.22),
-      child: _buildImage(
-        context,
-        source,
+      color: project.primaryColor.withValues(alpha: 0.18),
+      child: ProjectImage(
+        source: source,
         fallback: project.image,
         cacheWidth: cacheWidth,
-      ),
-    );
-  }
-
-  Widget _buildImage(
-    BuildContext context,
-    String source, {
-    String? fallback,
-    required int cacheWidth,
-  }) {
-    if (source.isEmpty) return _buildPlaceholder(context);
-
-    final ImageProvider<Object> provider = source.startsWith('http')
-        ? NetworkImage(source) as ImageProvider<Object>
-        : AssetImage(source) as ImageProvider<Object>;
-
-    return Image(
-      image: ResizeImage(provider, width: cacheWidth),
-      fit: BoxFit.cover,
-      gaplessPlayback: true,
-      errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
-        if (fallback != null && fallback.isNotEmpty && fallback != source) {
-          return _buildImage(
-            context,
-            fallback,
-            cacheWidth: cacheWidth,
-          );
-        }
-        return _buildPlaceholder(context);
-      },
-    );
-  }
-
-  Widget _buildPlaceholder(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            Icons.image_not_supported_outlined,
-            color: kWhite.withValues(alpha: 0.5),
-            size: 28,
-          ),
-          const SizedBox(height: s8),
-          Text(
-            ksPreviewUnavailable,
-            style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: kWhite.withValues(alpha: 0.6),
-                  letterSpacing: 1,
-                ),
-          ),
-        ],
+        placeholder: const ProjectImagePlaceholder(),
       ),
     );
   }
@@ -359,11 +330,21 @@ class ProjectDetailDialog extends StatelessWidget {
             CustomButton(
               onTap: () => project.gitHubUrl.launchWebsite(),
               text: ksViewOnGithub,
+              defaultBorderColor: kSage,
+              defaultBoxShadowColor: kSage,
+              defaultTextColor: kSage,
+              hoverBackgroundColor: kSage,
+              hoverTextColor: kGround,
             ),
           if (showPlayStore)
             CustomButton(
               onTap: () => project.playStoreUrl.launchWebsite(),
               text: ksPlayStore,
+              defaultBorderColor: kCoral,
+              defaultBoxShadowColor: kCoral,
+              defaultTextColor: kCoral,
+              hoverBackgroundColor: kCoral,
+              hoverTextColor: kGround,
             ),
         ],
       ),
@@ -387,17 +368,19 @@ class _MetaItem extends StatelessWidget {
         Text(
           label.toUpperCase(),
           style: textTheme.bodySmall!.copyWith(
-            color: kWhite50,
+            color: kInkSubtle,
             fontSize: 9,
-            letterSpacing: 2,
+            letterSpacing: 1.6,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: s4),
         Text(
           value,
           style: textTheme.bodySmall!.copyWith(
-            color: kWhite,
+            color: kInk,
             letterSpacing: 0.3,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -417,9 +400,9 @@ class _SectionHeading extends StatelessWidget {
         Text(
           text.toUpperCase(),
           style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                color: kCoralPink,
-                letterSpacing: 3,
-                fontWeight: FontWeight.w600,
+                color: kGold,
+                letterSpacing: 2.4,
+                fontWeight: FontWeight.w700,
               ),
         ),
         const SizedBox(width: s12),
@@ -443,18 +426,19 @@ class _StackPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: kSecondary.withValues(alpha: 0.1),
-        border: Border.all(color: kSecondary.withValues(alpha: 0.5)),
-        borderRadius: BorderRadius.circular(3),
+        color: kSage.withValues(alpha: 0.08),
+        border: Border.all(color: kSage.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: s10, vertical: s4),
+        padding: const EdgeInsets.symmetric(horizontal: s10, vertical: s5),
         child: Text(
           label,
           style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                color: kSecondary,
-                letterSpacing: 0.6,
+                color: kSage,
+                letterSpacing: 0.5,
                 fontSize: 11,
+                height: 1.2,
               ),
         ),
       ),

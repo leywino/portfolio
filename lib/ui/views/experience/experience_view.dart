@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/views/wrapper.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:stacked/stacked.dart';
 
 import 'experience_view.desktop.dart';

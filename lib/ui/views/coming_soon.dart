@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 class ComingSoon extends StatefulWidget {
   const ComingSoon({super.key});

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
 
 class FooterContact extends StatelessWidget {
   const FooterContact({
@@ -10,17 +11,15 @@ class FooterContact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    final kLightGrayTextStyle = TextStyle(
+    final kFooterTextStyle = TextStyle(
       fontFamily: "JetBrainsMono",
-      color: kLightGray,
+      color: kInkMuted,
     );
 
     return DefaultTextStyle(
-      style: kLightGrayTextStyle,
+      style: kFooterTextStyle,
       child: <Widget>[
-        Text(ksContactInfo,
-            style: theme.bodyLarge!.copyWith(
-                color: kLightGray, fontSize: context.adaptive(14, 16))),
+        const SectionLabel(text: ksContactInfo),
         _buildContactRow(
           icon: Icons.mail_outline,
           text: ksEmail,
@@ -43,8 +42,9 @@ class FooterContact extends StatelessWidget {
               return IconButton(
                 onPressed: media.link.launchWebsite,
                 icon: media.icon,
-                color: kLightGray,
+                color: kInk,
                 splashRadius: 20,
+                hoverColor: kGold.withValues(alpha: 0.12),
                 tooltip: media.label,
               );
             }).toList(),
@@ -66,14 +66,17 @@ class FooterContact extends StatelessWidget {
     required BuildContext context,
   }) {
     final row = <Widget>[
-      Icon(icon, color: kLightGray, size: 18),
+      Icon(icon, color: kGold, size: 18),
       horizontalSpaceSmall,
       // Flexible so long values (email/phone) wrap instead of overflowing on
       // very narrow screens or with large text scaling.
       Flexible(
         child: SelectableText(
           text,
-          style: theme.bodyMedium!.copyWith(color: kLightGray),
+          style: theme.bodyMedium!.copyWith(
+            color: kInkMuted,
+            fontFamily: 'JetBrainsMono',
+          ),
         ),
       ),
     ].addRow(

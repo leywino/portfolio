@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 class IntroJob extends StatelessWidget {
@@ -11,8 +11,7 @@ class IntroJob extends StatelessWidget {
     final TextStyle baseStyle = getValueForScreenType<TextStyle>(
       context: context,
       desktop: Theme.of(context).textTheme.displayMedium!,
-      mobile:
-          Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 22),
+      mobile: Theme.of(context).textTheme.displaySmall!.copyWith(fontSize: 22),
       tablet: Theme.of(context)
           .textTheme
           .displaySmall!

@@ -8,7 +8,7 @@ import 'package:personal_portfolio/ui/views/home/widgets/intro_name.dart';
 import 'package:personal_portfolio/ui/views/home/widgets/intro_socials.dart';
 import 'package:personal_portfolio/ui/views/home/widgets/intro_tools.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 class IntroSection extends StatefulWidget {
   const IntroSection({

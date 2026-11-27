@@ -5,7 +5,8 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/views/contact/contact_viewmodel.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 
 /// Responsive Contact page body. Rendered inside the shared [Wrapper] chrome,
 /// so it offsets its content for the transparent app bar and scrolls.
@@ -74,15 +75,17 @@ class _ContactContentState extends State<ContactContent>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    const SectionLabel(text: 'Contact'),
+                    verticalSpaceSmall,
                     AnimatedTextSlideBoxTransition(
                       controller: _headingController,
                       text: ksContactTitle,
-                      boxColor: kWhite,
-                      coverColor: kPrimary,
+                      boxColor: kGold,
+                      coverColor: kGround,
                       textStyle: (isDesktop
                               ? textTheme.titleLarge
                               : textTheme.titleSmall)
-                          ?.copyWith(color: kWhite),
+                          ?.copyWith(color: kInk, letterSpacing: -0.5),
                     ),
                     verticalSpaceMedium,
                     Text(
@@ -91,26 +94,53 @@ class _ContactContentState extends State<ContactContent>
                               ? textTheme.bodyLarge
                               : textTheme.labelLarge)
                           ?.copyWith(
-                        color: kWhite,
+                        color: kInk,
                         fontFamily: 'JetBrainsMono',
+                        height: 1.3,
                       ),
                     ),
                     verticalSpaceSmall,
-                    Text(
-                      ksOpenToWork,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: kCoralPink,
-                        fontFamily: 'JetBrainsMono',
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Container(
+                          width: s8,
+                          height: s8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: kSage,
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: kSage.withValues(alpha: 0.35),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: s8),
+                        Flexible(
+                          child: Text(
+                            ksOpenToWork.toUpperCase(),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: kSage,
+                              fontFamily: 'JetBrainsMono',
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     verticalSpaceSmall,
-                    Text(
-                      ksContactSupporting,
-                      hyphens: Hyphens.hidden,
-                      // On the page background, so use the higher-contrast body
-                      // color instead of the muted card text color.
-                      style: _bodyStyle(textTheme, isMobile)?.copyWith(
-                        color: kWhite,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 620),
+                      child: Text(
+                        ksContactSupporting,
+                        hyphens: Hyphens.hidden,
+                        style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                          color: kInkMuted,
+                          fontSize: isMobile ? 14 : 16,
+                        ),
                       ),
                     ),
                     verticalSpaceMassive,
@@ -144,41 +174,29 @@ class _ContactContentState extends State<ContactContent>
 
   TextStyle? _bodyStyle(TextTheme textTheme, bool isMobile) {
     return (isMobile ? textTheme.bodyMedium : textTheme.bodyLarge)?.copyWith(
-      color: kLightGray,
+      color: kInkMuted,
       fontFamily: 'JetBrainsMono',
       height: 1.8,
     );
   }
 
-  Widget _buildSectionTitle(
-    TextTheme textTheme,
-    String title, {
-    required bool isMobile,
-  }) {
-    return Text(
-      title.toUpperCase(),
-      style: (isMobile ? textTheme.bodyLarge : textTheme.labelLarge)?.copyWith(
-        color: kCoralPink,
-        fontFamily: 'JetBrainsMono',
-        letterSpacing: 2,
-      ),
-    );
-  }
-
   Widget _buildDetailsCard(TextTheme textTheme, bool isMobile) {
-    return _buildCard(
-      isMobile: isMobile,
+    return PortfolioPanel(
+      accent: kGold,
+      padding: EdgeInsets.all(isMobile ? s16 : s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _buildSectionTitle(textTheme, ksContactInfo, isMobile: isMobile),
+          const SectionLabel(text: ksContactInfo),
           verticalSpaceMedium,
           _buildContactRow(
             context,
             icon: Icons.mail_outline,
+            label: 'Email',
             value: ksEmail,
             successMessage: ksEmailCopied,
             textTheme: textTheme,
+            compact: isMobile,
           ),
           verticalSpaceSmall,
           CustomButton(
@@ -189,9 +207,11 @@ class _ContactContentState extends State<ContactContent>
           _buildContactRow(
             context,
             icon: Icons.phone_outlined,
+            label: 'Phone',
             value: ksPhone,
             successMessage: ksPhoneCopied,
             textTheme: textTheme,
+            compact: isMobile,
           ),
         ],
       ),
@@ -199,19 +219,20 @@ class _ContactContentState extends State<ContactContent>
   }
 
   Widget _buildSocialsCard(TextTheme textTheme, bool isMobile) {
-    return _buildCard(
-      isMobile: isMobile,
+    return PortfolioPanel(
+      accent: kSage,
+      padding: EdgeInsets.all(isMobile ? s16 : s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _buildSectionTitle(textTheme, ksFindMeOnline, isMobile: isMobile),
+          SectionLabel(text: ksFindMeOnline, color: kSage),
           verticalSpaceMedium,
           Wrap(
-            spacing: s12,
-            runSpacing: s12,
+            spacing: s8,
+            runSpacing: s8,
             children: <Widget>[
               for (final SocialMedia media in ksSocialMedia)
-                _buildSocialButton(media),
+                _SocialLink(media: media),
             ],
           ),
         ],
@@ -222,50 +243,64 @@ class _ContactContentState extends State<ContactContent>
   Widget _buildContactRow(
     BuildContext context, {
     required IconData icon,
+    required String label,
     required String value,
     required String successMessage,
     required TextTheme textTheme,
+    required bool compact,
   }) {
     final bool copied = widget.viewModel.isCopied(value);
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.only(top: s2),
-          child: Icon(icon, color: kCoralPink, size: s18),
+        Container(
+          width: s36,
+          height: s36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: kSurfaceElevated,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: kBorder),
+          ),
+          child: Icon(icon, color: kGold, size: s18),
         ),
-        horizontalSpaceSmall,
+        const SizedBox(width: s12),
         Expanded(
-          child: SelectableText(
-            value,
-            style: textTheme.bodyMedium?.copyWith(
-              color: kLightGray,
-              fontFamily: 'JetBrainsMono',
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                label.toUpperCase(),
+                style: textTheme.bodySmall?.copyWith(
+                  color: kInkSubtle,
+                  fontFamily: 'JetBrainsMono',
+                  letterSpacing: 1.6,
+                  fontSize: 10,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: s4),
+              SelectableText(
+                value,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: kInk,
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: compact ? 12.5 : 13.5,
+                  height: 1.4,
+                ),
+              ),
+            ],
           ),
         ),
         IconButton(
           onPressed: () => _copyToClipboard(context, value, successMessage),
           icon: Icon(copied ? Icons.check : Icons.copy, size: s18),
-          color: copied ? kSecondary : kLightGray,
+          color: copied ? kSage : kInkMuted,
+          hoverColor: kGold.withValues(alpha: 0.12),
           tooltip: copied ? ksCopied : ksCopy,
         ),
       ],
-    );
-  }
-
-  Widget _buildSocialButton(SocialMedia media) {
-    return IconButton(
-      onPressed: media.link.launchWebsite,
-      icon: media.icon,
-      tooltip: media.label,
-      style: IconButton.styleFrom(
-        backgroundColor: kPrimary,
-        hoverColor: kCoralPink.withValues(alpha: 0.2),
-        side: BorderSide(color: kSecondary),
-        shape: const RoundedRectangleBorder(),
-      ),
     );
   }
 
@@ -284,27 +319,82 @@ class _ContactContentState extends State<ContactContent>
         content: Text(
           copied ? successMessage : ksCopyFailed,
           style: TextStyle(
-            color: kWhite,
+            color: kInk,
             fontFamily: 'JetBrainsMono',
           ),
         ),
         duration: duration2000,
-        backgroundColor: kDarkSlate,
+        backgroundColor: kSurfaceElevated,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(s16),
       ),
     );
   }
+}
 
-  Widget _buildCard({required bool isMobile, required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(isMobile ? s16 : s24),
-      decoration: BoxDecoration(
-        color: kSurface,
-        border: Border.all(color: kBorder),
+/// Labelled external link. Icon-only buttons left the destinations ambiguous
+/// and gave keyboard users no visible target name.
+class _SocialLink extends StatefulWidget {
+  const _SocialLink({required this.media});
+
+  final SocialMedia media;
+
+  @override
+  State<_SocialLink> createState() => _SocialLinkState();
+}
+
+class _SocialLinkState extends State<_SocialLink> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool active = _hovered || _focused;
+
+    return Semantics(
+      link: true,
+      label: widget.media.label,
+      child: Tooltip(
+        message: widget.media.label,
+        child: InkWell(
+          onTap: widget.media.link.launchWebsite,
+          onHover: (bool hovered) => setState(() => _hovered = hovered),
+          onFocusChange: (bool focused) => setState(() => _focused = focused),
+          borderRadius: BorderRadius.circular(6),
+          mouseCursor: SystemMouseCursors.click,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: s44),
+            padding: const EdgeInsets.symmetric(horizontal: s12, vertical: s8),
+            decoration: BoxDecoration(
+              color: active ? kGold.withValues(alpha: 0.10) : kSurfaceElevated,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: active ? kGold : kBorder),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                widget.media.icon,
+                const SizedBox(width: s8),
+                // Wrap labels shrink instead of overflowing their pill at
+                // large accessibility text scales.
+                Flexible(
+                  child: Text(
+                    widget.media.label,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: active ? kInk : kInkMuted,
+                          fontFamily: 'JetBrainsMono',
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      child: child,
     );
   }
 }

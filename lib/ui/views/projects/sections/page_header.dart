@@ -3,7 +3,7 @@ import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_slide_box.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
-import 'package:responsive_builder/responsive_builder.dart';
+import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class PageHeader extends StatefulWidget {
@@ -112,7 +112,7 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
             if (!_reduceMotion)
               AnimatedSlideBox(
                 controller: _stickController,
-                height: headerHeight * 0.3,
+                height: s64,
                 isVertical: true,
                 coverColor: kGold,
                 boxColor: kPrimary,

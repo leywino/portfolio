@@ -17,7 +17,6 @@ void main() {
   testGoldens('HomeView - default state', (tester) async {
     await loadAppFonts();
 
-
     await tester.binding.setSurfaceSize(const Size(1920, 1080));
     tester.view.devicePixelRatio = 1.0;
 
