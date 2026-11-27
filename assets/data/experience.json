@@ -1,0 +1,56 @@
+[
+  {
+    "role": "Flutter Developer",
+    "organization": "Resolute India · Aluva, Kerala",
+    "period": "Nov 2023 – Mar 2025",
+    "summary": "Android-focused Flutter developer on 15+ production apps, working on both the Flutter layer and the native Android code behind it.",
+    "highlights": [
+      "Built custom Android functionality and Flutter plugins in Kotlin and Java, integrating platform APIs for canvas interaction, APK installation and device-specific features.",
+      "Led a canvas drawing app with save/export, built with Bloc and custom painter logic.",
+      "Architected file storage with dynamic folder generation using path_provider and Sqflite.",
+      "Reduced app start-up time by 20% with lazy-loading patterns and efficient Bloc state transitions."
+    ],
+    "tags": [
+      "Flutter",
+      "Kotlin",
+      "Java",
+      "Bloc",
+      "Sqflite",
+      "Android SDK"
+    ]
+  },
+  {
+    "role": "Flutter / Android Development",
+    "organization": "Brototype Bootcamp · Kerala, India",
+    "period": "Oct 2022 – Jun 2023",
+    "summary": "Intensive bootcamp covering Flutter and Android development, from Dart fundamentals to building full apps.",
+    "highlights": [
+      "Studied Dart, Flutter and native Android alongside project work.",
+      "Moved into a full-time Flutter role at Resolute India after completing the programme."
+    ],
+    "tags": [
+      "Flutter",
+      "Dart",
+      "Android",
+      "Kotlin"
+    ]
+  },
+  {
+    "role": "Open-Source & Flutter Plugins",
+    "organization": "GitHub / pub.dev · leywino",
+    "period": "Ongoing",
+    "summary": "I publish the plugins and Android utilities I need myself, including packages on pub.dev and WakePoint, a location-based alarm app with 20+ GitHub stars.",
+    "highlights": [
+      "Published installed_apps and hand_signature as Flutter packages on pub.dev.",
+      "Built WakePoint, an offline location alarm app, and AnimeTint, a warm screen-tint reading overlay.",
+      "Maintain Kotlin Android tools including TorrentSearch and a quick-settings auto-rotate tile."
+    ],
+    "tags": [
+      "Open Source",
+      "Flutter Plugins",
+      "Kotlin",
+      "Android",
+      "pub.dev"
+    ]
+  }
+]

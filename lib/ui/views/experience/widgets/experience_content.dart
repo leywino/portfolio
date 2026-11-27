@@ -15,9 +15,15 @@ class ExperienceContent extends StatefulWidget {
   const ExperienceContent({
     super.key,
     required this.experiences,
+    this.isBusy = false,
+    this.errorMessage,
+    this.onRetry,
   });
 
   final List<ExperienceEntry> experiences;
+  final bool isBusy;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
 
   @override
   State<ExperienceContent> createState() => _ExperienceContentState();
@@ -92,16 +98,40 @@ class _ExperienceContentState extends State<ExperienceContent>
                   ),
                 ),
                 const SizedBox(height: s56),
-                for (int index = 0; index < widget.experiences.length; index++)
-                  _buildEntry(
-                    widget.experiences[index],
-                    isLast: index == widget.experiences.length - 1,
-                    isMobile: isMobile,
-                    isDesktop: isDesktop,
-                    textTheme: textTheme,
-                  ),
-                const SizedBox(height: s16),
-                _buildCta(textTheme, isMobile, isDesktop),
+                if (widget.isBusy)
+                  const _StatusPanel(
+                    icon: Icons.hourglass_top_rounded,
+                    title: ksLoadingExperience,
+                    showProgress: true,
+                  )
+                else if (widget.errorMessage != null)
+                  _StatusPanel(
+                    icon: Icons.error_outline_rounded,
+                    title: ksExperienceErrorTitle,
+                    message: widget.errorMessage!,
+                    actionLabel: ksRetry,
+                    onAction: widget.onRetry,
+                  )
+                else if (widget.experiences.isEmpty)
+                  const _StatusPanel(
+                    icon: Icons.terminal_rounded,
+                    title: ksNoExperience,
+                    message: ksNoExperienceBody,
+                  )
+                else ...<Widget>[
+                  for (int index = 0;
+                      index < widget.experiences.length;
+                      index++)
+                    _buildEntry(
+                      widget.experiences[index],
+                      isLast: index == widget.experiences.length - 1,
+                      isMobile: isMobile,
+                      isDesktop: isDesktop,
+                      textTheme: textTheme,
+                    ),
+                  const SizedBox(height: s16),
+                  _buildCta(textTheme, isMobile, isDesktop),
+                ],
               ],
             ),
           ),
@@ -395,6 +425,115 @@ class _ExperienceContentState extends State<ExperienceContent>
                 actions,
               ],
             ),
+    );
+  }
+}
+
+/// Inline loading, empty and error panel for the timeline body.
+class _StatusPanel extends StatelessWidget {
+  const _StatusPanel({
+    required this.icon,
+    required this.title,
+    this.message,
+    this.actionLabel,
+    this.onAction,
+    this.showProgress = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool showProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(s24),
+        decoration: BoxDecoration(
+          color: kSurface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: kBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(icon, color: kGold, size: 20),
+                const SizedBox(width: s10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: textTheme.bodyLarge!.copyWith(
+                      color: kInk,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (message != null) ...<Widget>[
+              const SizedBox(height: s10),
+              Text(
+                message!,
+                style: textTheme.bodyMedium!.copyWith(
+                  color: kInkMuted,
+                  height: 1.6,
+                ),
+              ),
+            ],
+            if (showProgress) ...<Widget>[
+              const SizedBox(height: s16),
+              SizedBox(
+                width: 120,
+                child: LinearProgressIndicator(
+                  minHeight: 2,
+                  color: kGold,
+                  backgroundColor: kBlack26,
+                  semanticsLabel: title,
+                ),
+              ),
+            ],
+            if (actionLabel != null && onAction != null) ...<Widget>[
+              const SizedBox(height: s16),
+              InkWell(
+                onTap: onAction,
+                borderRadius: BorderRadius.circular(4),
+                mouseCursor: SystemMouseCursors.click,
+                focusColor: kGold.withValues(alpha: 0.14),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: s44),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: s16,
+                    vertical: s10,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: kGold),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    actionLabel!,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: kGold,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

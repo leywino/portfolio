@@ -13,9 +13,9 @@ final List<RouteModel> ksMenu = [
   const RouteModel(label: 'Contact', route: Routes.contactView),
 ];
 
-const String ksHomeBottomSheetTitle = 'Build Great Apps!';
+const String ksHomeBottomSheetTitle = 'Flutter and Android work';
 const String ksHomeBottomSheetDescription =
-    'Stacked is built to help you build better apps. Give us a chance and we\'ll prove it to you. Check out stacked.filledstacks.com to learn more';
+    'I build production Flutter apps and native Android integrations in Kotlin and Java, from custom plugins and offline storage to the interface on top.';
 const String ksHiMyNameIs = "Hi, my name is";
 const String ksRealName = "Muhammad Arshad";
 const String ksNickName = "Leywino";
@@ -23,117 +23,86 @@ const String ksIamA = "I am a";
 const String ksFlutterDev = "Flutter Developer";
 const String ksKnowMore = "Know More";
 const String ksHeroIntro =
-    "I build fast, reliable Flutter apps for Android and the web, with clean architecture and interface detail that holds up in daily use.";
+    "I build production Flutter apps and native Android integrations in Kotlin and Java, from custom plugins and offline storage to the interface on top.";
 const String ksFocusLabel = "Focus";
 const List<String> ksCapabilities = <String>[
   "Flutter",
-  "Dart",
-  "Android",
-  "Architecture",
+  "Kotlin",
+  "Android SDK",
+  "Plugins",
+  "Offline storage",
   "Performance",
-  "Product engineering",
 ];
 const String ksHomeWorkTitle = "Recent work";
 const String ksHomeWorkIntro =
-    "A small selection of projects that show how I approach product engineering, from the interface down to the data.";
+    "Shipped apps and open-source packages, including WakePoint, AnimeTint and Flutter plugins published on pub.dev.";
 const String ksMoreAboutMe = "More about me";
 const String ksAboutPullQuote =
-    "Performance is a feature, so I profile before optimizing and keep widget rebuilds intentional.";
+    "I cut app start-up time by 20% by lazy-loading work and keeping Bloc state transitions tight.";
 const String ksAboutMe = "About Me";
 const String ksAboutMeDescription = '''
-I’m a Flutter developer with a strong focus on Android, building clean and responsive apps that feel native and smooth. I enjoy crafting functional user experiences with attention to performance and maintainability.
+I'm a Flutter developer focused on Android, with professional experience building production apps and native integrations. At Resolute India I worked across 15+ apps, wrote Kotlin and Java plugins, and led a canvas drawing app built with Bloc and custom painters.
 
-While I can build for other platforms, my primary goal is to deliver high-quality Android apps using patterns like Bloc and a modular architecture for scalability and clarity.
+My core stack is Dart, Kotlin and Java, with Bloc, Provider, Hive and Sqflite for state and local storage. I care about clean architecture, debugging device-level problems, and interfaces that feel native.
 
-Outside of app development, I explore open-source projects, contribute translations, and keep improving my skills by experimenting with practical, user-first features.''';
+I'm self-taught, currently studying English at IGNOU, and I publish Flutter plugins and Android utilities on GitHub and pub.dev.''';
 
 const String ksAboutIntro =
-    "I'm a Flutter and Android developer focused on building fast, reliable software. I care about clean architecture, thoughtful UX, and code that stays readable as a product grows.";
+    "I'm a Flutter and Android developer based in Kochi. I build production apps end to end, including the native Kotlin and Java code behind the Flutter layer.";
 const String ksAboutApproachTitle = "How I build";
 const String ksAboutApproachBody =
-    "I build apps around an offline-first, clean architecture mindset: clear boundaries between data, domain and presentation, predictable state, and tests where they matter most. Performance is a feature, so I profile before optimizing and keep widget rebuilds intentional.\n\nAlongside product work I contribute to open-source projects and localization efforts, which keeps me close to the Flutter ecosystem and to the people who use it.";
+    "I start with the data and platform constraints: what has to work offline, which device APIs are involved, and where state lives. From there I keep clear boundaries between data, domain and presentation, and use Bloc or Provider deliberately instead of spreading state around.\n\nOn Android that often means writing the native side myself — Kotlin and Java plugins for canvas input, APK installation, installed-app queries or BOOX scribble support — then exposing it to Flutter behind a small API. I profile startup and rebuild hot spots before optimizing; on one production app that cut start-up time by 20%.";
 const String ksAboutSkillsTitle = "Core stack";
 const List<String> ksAboutSkills = <String>[
   "Flutter & Dart",
   "Android / Kotlin",
+  "Java",
   "Python",
-  "Linux / Tooling",
-  "Git & CI",
+  "Git",
 ];
 
 /// Grouped presentation of [ksAboutSkills]. Everything here is already claimed
 /// by the flat list; the grouping only makes the stack easier to scan.
 const Map<String, List<String>> ksAboutSkillGroups = <String, List<String>>{
-  "Languages": <String>["Dart", "Kotlin", "Python"],
+  "Languages": <String>["Dart", "Kotlin", "Java", "Python", "C"],
   "Framework": <String>["Flutter"],
-  "Platform & tooling": <String>["Android", "Linux", "Git & CI"],
+  "Platform & tooling": <String>[
+    "Android SDK",
+    "Git",
+    "VS Code",
+    "Android Studio",
+  ],
+  "Data & state": <String>["Bloc", "Provider", "Hive", "Sqflite", "REST APIs"],
+  "Architecture": <String>[
+    "Clean Architecture",
+    "MVVM",
+    "MVC",
+    "Domain Driven Design",
+  ],
 };
 const String ksAboutCtaTitle = "Let's build something";
 const String ksAboutCtaBody =
-    "Take a look at the work I've shipped, or reach out to talk about your next app.";
+    "Take a look at the apps and plugins I've shipped, or reach out to talk about your next Android or Flutter project.";
 const String ksGetInTouch = "Get in Touch";
 
 const String ksExperienceTitle = "Experience";
 const String ksExperienceNextLabel = "Next";
 const String ksExperienceCtaTitle = "See the work behind the timeline";
 const String ksExperienceCtaBody =
-    "The projects page has the shipped apps and case studies. If you would rather talk about building one together, contact is open for freelance work.";
+    "The projects page has the shipped apps and open-source packages. If you would rather talk about building one together, contact is open.";
 const String ksExperienceIntro =
-    "A timeline of the work, study and community contributions that shape how I build software today.";
+    "A timeline of the work, training and open-source projects that shape how I build Flutter and Android software.";
 
-const String ksExperienceRoleFlutter = "Flutter & Android Developer";
-const String ksExperienceOrgFlutter = "Freelance & product work";
-const String ksExperiencePeriodFlutter = "Present";
-const String ksExperienceSummaryFlutter =
-    "Building responsive Flutter apps for Android and web, from first prototype to release. I work closely with the product side to turn rough ideas into maintainable features.";
-const List<String> ksExperienceHighlightsFlutter = <String>[
-  "Ship Flutter apps for Android and web from a single, maintainable codebase.",
-  "Model offline-first data flows with clear data, domain and presentation boundaries.",
-  "Profile rendering and startup paths before optimizing the hot spots.",
-];
-const List<String> ksExperienceTagsFlutter = <String>[
-  "Flutter",
-  "Dart",
-  "Android",
-  "Kotlin",
-  "Clean Architecture",
-];
-
-const String ksExperienceRoleEducation = "Software Engineering Foundations";
-const String ksExperienceOrgEducation = "Coursework & self-directed study";
-const String ksExperiencePeriodEducation = "Ongoing";
-const String ksExperienceSummaryEducation =
-    "A continuous study of the fundamentals behind the frameworks: how languages, data structures and architecture decisions affect the software people actually use.";
-const List<String> ksExperienceHighlightsEducation = <String>[
-  "Dart, Kotlin and Python fundamentals, data structures and algorithms.",
-  "Practical study of app architecture, testing and release workflows.",
-];
-const List<String> ksExperienceTagsEducation = <String>[
-  "Computer Science",
-  "Algorithms",
-  "Testing",
-];
-
-const String ksExperienceRoleCommunity =
-    "Open-Source & Localization Contributor";
-const String ksExperienceOrgCommunity = "Flutter community";
-const String ksExperiencePeriodCommunity = "Ongoing";
-const String ksExperienceSummaryCommunity =
-    "Contributing beyond my own projects keeps me close to the ecosystem and to the people using it, from translations to small fixes and shared tooling notes.";
-const List<String> ksExperienceHighlightsCommunity = <String>[
-  "Contribute translations and localization updates for Flutter projects.",
-  "Report issues, review small fixes and share tooling notes with other developers.",
-];
-const List<String> ksExperienceTagsCommunity = <String>[
-  "Open Source",
-  "Localization",
-  "Git",
-  "Community",
-];
+const String ksLoadingExperience = "Loading experience…";
+const String ksNoExperience = "No experience entries to show yet.";
+const String ksNoExperienceBody =
+    "The timeline is being updated. Check back soon, or reach out to talk about recent work.";
+const String ksExperienceErrorTitle = "Couldn't load experience";
 
 const String ksGithub = "GitHub";
 const String ksLinkedIn = "LinkedIn";
 const String ksDiscord = "Discord";
+const String ksInstagram = "Instagram";
 const String ksSlash = "/";
 const String ksVerticalBar = "|";
 const String ksViewProjects = "View Projects";
@@ -143,6 +112,7 @@ const String ksCC = "© 2026 Muhammad Arshad";
 const String ksDiscordLink = "https://discordapp.com/users/876696369094598676";
 const String ksLinkedInLink = "https://www.linkedin.com/in/muhammadarshadk";
 const String ksGithubLink = "https://github.com/leywino";
+const String ksInstagramLink = "https://instagram.com/leywino";
 const String ksWhatsappLink = "https://wa.me/919778490225";
 const String ksStackOverflowLink =
     "https://stackoverflow.com/users/22588542/muhammad-arshad";
@@ -151,53 +121,38 @@ final List<SocialMedia> ksSocialMedia = [
   SocialMedia(
     label: ksGithub,
     link: ksGithubLink,
-    icon: FaIcon(
-      FontAwesomeIcons.github,
-      color: kInk,
-      size: s18,
-    ),
+    icon: FaIcon(FontAwesomeIcons.github, color: kInk, size: s18),
   ),
   SocialMedia(
     label: ksLinkedIn,
     link: ksLinkedInLink,
-    icon: FaIcon(
-      FontAwesomeIcons.linkedin,
-      color: kInk,
-      size: s18,
-    ),
+    icon: FaIcon(FontAwesomeIcons.linkedin, color: kInk, size: s18),
   ),
   SocialMedia(
     label: ksDiscord,
     link: ksDiscordLink,
-    icon: FaIcon(
-      FontAwesomeIcons.discord,
-      color: kInk,
-      size: s18,
-    ),
+    icon: FaIcon(FontAwesomeIcons.discord, color: kInk, size: s18),
+  ),
+  SocialMedia(
+    label: ksInstagram,
+    link: ksInstagramLink,
+    icon: FaIcon(FontAwesomeIcons.instagram, color: kInk, size: s18),
   ),
   SocialMedia(
     label: ksWhatsapp,
     link: ksWhatsappLink,
-    icon: FaIcon(
-      FontAwesomeIcons.whatsapp,
-      color: kInk,
-      size: s18,
-    ),
+    icon: FaIcon(FontAwesomeIcons.whatsapp, color: kInk, size: s18),
   ),
   SocialMedia(
     label: ksStackOverflow,
     link: ksStackOverflowLink,
-    icon: FaIcon(
-      FontAwesomeIcons.stackOverflow,
-      color: kInk,
-      size: s18,
-    ),
+    icon: FaIcon(FontAwesomeIcons.stackOverflow, color: kInk, size: s18),
   ),
 ];
 
 const String ksContactTitle = "Contact";
 const String ksContactSupporting =
-    "Have a project, a question, or just want to compare notes on Flutter? I'm easy to reach.";
+    "Have a project, a question, or want to talk Flutter and Android? I'm easy to reach.";
 const String ksEmailMe = "Email Me";
 const String ksCopy = "Copy";
 const String ksCopied = "Copied!";
@@ -218,15 +173,15 @@ const String ksDavid = "David Cobbina";
 const String ksDavidLink = "https://davidcobbina.com/";
 
 const String ksWorkingTogether = "Interested in working together?";
-const String ksOpenToWork = "I'm open to freelance.";
+const String ksOpenToWork = "I'm open to Flutter and Android roles.";
 
-const ksProjects = "Projects";
-const ksView = "View";
+const String ksProjects = "Projects";
+const String ksView = "View";
 const String ksFeaturedProjects = "Featured Projects";
 const String ksSelectedWork = "SELECTED WORK";
 const String ksAllProjects = "All";
 const String ksProjectsIntro =
-    "A selection of shipped apps, open-source work and experiments. Open a card for the full case study.";
+    "Shipped apps, open-source plugins and Android utilities, including WakePoint, AnimeTint, Groovy and TorrentSearch. Open a card for the full case study.";
 const String ksNoProjects = "No projects to show yet.";
 const String ksNoProjectsBody =
     "New case studies are on the way. In the meantime, reach out to talk about recent work.";

@@ -12,6 +12,12 @@ class ExperienceView extends StackedView<ExperienceViewModel> {
   const ExperienceView({super.key});
 
   @override
+  bool get reactive => true;
+
+  @override
+  void onViewModelReady(ExperienceViewModel viewModel) => viewModel.init();
+
+  @override
   Widget builder(
     BuildContext context,
     ExperienceViewModel viewModel,

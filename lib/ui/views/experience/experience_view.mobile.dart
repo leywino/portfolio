@@ -9,6 +9,11 @@ class ExperienceViewMobile extends ViewModelWidget<ExperienceViewModel> {
 
   @override
   Widget build(BuildContext context, ExperienceViewModel viewModel) {
-    return ExperienceContent(experiences: viewModel.experiences);
+    return ExperienceContent(
+      experiences: viewModel.experiences,
+      isBusy: viewModel.isBusy,
+      errorMessage: viewModel.errorMessage,
+      onRetry: viewModel.loadExperiences,
+    );
   }
 }

@@ -1,0 +1,127 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_portfolio/data/experience_repository.dart';
+import 'package:personal_portfolio/model/experience_model.dart';
+
+import '../helpers/experience_fixtures.dart';
+
+class _FakeAssetBundle extends CachingAssetBundle {
+  _FakeAssetBundle(this.contents);
+
+  final Map<String, String> contents;
+  int loadCount = 0;
+
+  @override
+  Future<ByteData> load(String key) async {
+    loadCount++;
+    final String? value = contents[key];
+    if (value == null) {
+      throw StateError('Asset not found: $key');
+    }
+    return ByteData.sublistView(Uint8List.fromList(utf8.encode(value)));
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('ExperienceRepository.fetchExperiences', () {
+    test('loads the bundled experience.json asset', () async {
+      final List<ExperienceEntry> entries =
+          await ExperienceRepository().fetchExperiences();
+
+      expect(entries, hasLength(3));
+      expect(
+        entries.map((ExperienceEntry e) => e.role),
+        <String>[
+          'Flutter Developer',
+          'Flutter / Android Development',
+          'Open-Source & Flutter Plugins',
+        ],
+      );
+      expect(entries.first.period, 'Nov 2023 – Mar 2025');
+      expect(entries.first.highlights, isNotEmpty);
+      expect(entries.first.tags, isNotEmpty);
+    });
+
+    test('parses entries from an injected asset bundle', () async {
+      final _FakeAssetBundle bundle = _FakeAssetBundle(<String, String>{
+        'fake/experience.json': jsonEncode(<dynamic>[validExperienceJson()]),
+      });
+
+      final List<ExperienceEntry> entries = await ExperienceRepository(
+        bundle: bundle,
+        assetPath: 'fake/experience.json',
+      ).fetchExperiences();
+
+      expect(bundle.loadCount, 1);
+      expect(entries, hasLength(1));
+      expect(entries.single.role, 'Flutter Developer');
+    });
+
+    test('returns an empty list for an empty JSON array', () async {
+      final List<ExperienceEntry> entries = await ExperienceRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          'fake/experience.json': '[]',
+        }),
+        assetPath: 'fake/experience.json',
+      ).fetchExperiences();
+
+      expect(entries, isEmpty);
+    });
+
+    test('returns an empty list for malformed JSON', () async {
+      final List<ExperienceEntry> entries = await ExperienceRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          'fake/experience.json': '{not valid json',
+        }),
+        assetPath: 'fake/experience.json',
+      ).fetchExperiences();
+
+      expect(entries, isEmpty);
+    });
+
+    test('returns an empty list when the JSON root is not a list', () async {
+      final List<ExperienceEntry> entries = await ExperienceRepository(
+        bundle: _FakeAssetBundle(<String, String>{
+          'fake/experience.json': '{"experience": []}',
+        }),
+        assetPath: 'fake/experience.json',
+      ).fetchExperiences();
+
+      expect(entries, isEmpty);
+    });
+
+    test('returns an empty list when the asset is missing', () async {
+      final List<ExperienceEntry> entries = await ExperienceRepository(
+        bundle: _FakeAssetBundle(const <String, String>{}),
+        assetPath: 'fake/missing.json',
+      ).fetchExperiences();
+
+      expect(entries, isEmpty);
+    });
+
+    test('skips non-map entries in the experience list', () async {
+      final _FakeAssetBundle bundle = _FakeAssetBundle(<String, String>{
+        'fake/experience.json': jsonEncode(<dynamic>[
+          1,
+          'not-an-entry',
+          null,
+          validExperienceJson(),
+          <String, dynamic>{'role': 'Second Role'},
+        ]),
+      });
+
+      final List<ExperienceEntry> entries = await ExperienceRepository(
+        bundle: bundle,
+        assetPath: 'fake/experience.json',
+      ).fetchExperiences();
+
+      expect(entries, hasLength(2));
+      expect(entries[0].role, 'Flutter Developer');
+      expect(entries[1].role, 'Second Role');
+    });
+  });
+}
