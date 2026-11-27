@@ -346,9 +346,9 @@ class _ProjectCardState extends State<ProjectCard> {
             .clamp(160.0, 420.0)
             .toDouble();
         final double contentHeight =
-            (widget.compact ? 218 : 224) + (textScale - 1) * 160;
+            (widget.compact ? 218 : 224) + (textScale - 1) * 220;
         final double height =
-            wide ? 380 + (textScale - 1) * 160 : coverHeight + contentHeight;
+            wide ? 380 + (textScale - 1) * 220 : coverHeight + contentHeight;
         final double coverWidth = wide ? width * 0.46 : width;
         final int coverCacheWidth =
             (coverWidth * MediaQuery.devicePixelRatioOf(context))
