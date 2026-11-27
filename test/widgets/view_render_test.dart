@@ -79,7 +79,7 @@ void main() {
         tester,
         const ContactView(),
         size,
-        verify: () => expect(find.text(ksContactTitle), findsWidgets),
+        verify: () => expect(find.text(ksWorkingTogether), findsWidgets),
       );
     });
 

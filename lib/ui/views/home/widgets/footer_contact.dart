@@ -4,85 +4,121 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
 
 class FooterContact extends StatelessWidget {
-  const FooterContact({
-    super.key,
-  });
+  const FooterContact({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final kFooterTextStyle = TextStyle(
-      fontFamily: "JetBrainsMono",
-      color: kInkMuted,
-    );
+    final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return DefaultTextStyle(
-      style: kFooterTextStyle,
-      child: <Widget>[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
         const SectionLabel(text: ksContactInfo),
-        _buildContactRow(
-          icon: Icons.mail_outline,
-          text: ksEmail,
-          onTap: ksEmail.launchEmail,
-          theme: theme,
-          context: context,
-        ),
-        _buildContactRow(
-          icon: Icons.phone_outlined,
-          text: ksPhone,
-          onTap: null,
-          theme: theme,
-          context: context,
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8.0),
-          child: Wrap(
-            spacing: 12,
-            children: ksSocialMedia.map((media) {
-              return IconButton(
+        const SizedBox(height: s12),
+        const _EmailRow(),
+        const SizedBox(height: s4),
+        _PhoneRow(textTheme: textTheme),
+        const SizedBox(height: s8),
+        Wrap(
+          spacing: 0,
+          runSpacing: 0,
+          children: <Widget>[
+            for (final media in ksSocialMedia)
+              IconButton(
                 onPressed: media.link.launchWebsite,
                 icon: media.icon,
-                color: kInk,
-                splashRadius: 20,
+                color: kInkMuted,
                 hoverColor: kGold.withValues(alpha: 0.12),
+                focusColor: kGold.withValues(alpha: 0.16),
                 tooltip: media.label,
-              );
-            }).toList(),
-          ),
+              ),
+          ],
         ),
-      ].addColumn(
-          crossAxisAlignment: context.adaptive(
-              CrossAxisAlignment.start, CrossAxisAlignment.start),
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min),
+      ],
     );
   }
+}
 
-  Widget _buildContactRow({
-    required IconData icon,
-    required String text,
-    void Function()? onTap,
-    required TextTheme theme,
-    required BuildContext context,
-  }) {
-    final row = <Widget>[
-      Icon(icon, color: kGold, size: 18),
-      horizontalSpaceSmall,
-      // Flexible so long values (email/phone) wrap instead of overflowing on
-      // very narrow screens or with large text scaling.
-      Flexible(
-        child: SelectableText(
-          text,
-          style: theme.bodyMedium!.copyWith(
-            color: kInkMuted,
-            fontFamily: 'JetBrainsMono',
+class _EmailRow extends StatefulWidget {
+  const _EmailRow();
+
+  @override
+  State<_EmailRow> createState() => _EmailRowState();
+}
+
+class _EmailRowState extends State<_EmailRow> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool active = _hovered || _focused;
+
+    return Semantics(
+      link: true,
+      label: 'Email $ksEmail',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: ksEmail.launchEmail,
+          onHover: (bool hovered) => setState(() => _hovered = hovered),
+          onFocusChange: (bool focused) => setState(() => _focused = focused),
+          borderRadius: BorderRadius.circular(4),
+          mouseCursor: SystemMouseCursors.click,
+          focusColor: kGold.withValues(alpha: 0.12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: s44),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.mail_outline,
+                  color: active ? kGold : kInkMuted,
+                  size: s18,
+                ),
+                const SizedBox(width: s10),
+                Flexible(
+                  child: Text(
+                    ksEmail,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          color: active ? kGold : kInk,
+                          decoration: active ? TextDecoration.underline : null,
+                          decorationColor: kGold,
+                        ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ].addRow(
-      mainAxisSize: MainAxisSize.min,
     );
+  }
+}
 
-    return onTap != null ? row.addInkWell(onTap: onTap) : row;
+class _PhoneRow extends StatelessWidget {
+  const _PhoneRow({required this.textTheme});
+
+  final TextTheme textTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: s44),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(Icons.phone_outlined, color: kInkMuted, size: s18),
+          const SizedBox(width: s10),
+          Flexible(
+            child: SelectableText(
+              ksPhone,
+              style: textTheme.bodyMedium!.copyWith(color: kInkMuted),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

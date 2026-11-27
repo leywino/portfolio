@@ -86,7 +86,7 @@ extension StringEx on String {
       scheme: 'mailto',
       path: value,
       query: _encodeQueryParameters(<String, String>{
-        'subject': 'I have a freelance job offer!',
+        'subject': 'Project inquiry from your portfolio',
       }),
     );
     return _launch(emailLaunchUri, mode: LaunchMode.externalApplication);

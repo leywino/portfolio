@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/views/contact/widgets/contact_content.dart';
 import 'package:stacked/stacked.dart';
 
@@ -10,10 +9,6 @@ class ContactViewMobile extends ViewModelWidget<ContactViewModel> {
 
   @override
   Widget build(BuildContext context, ContactViewModel viewModel) {
-    return ContactContent(
-      viewModel: viewModel,
-      horizontalPadding: screenWidth(context) * 0.05,
-      topPadding: s120,
-    );
+    return ContactContent(viewModel: viewModel);
   }
 }

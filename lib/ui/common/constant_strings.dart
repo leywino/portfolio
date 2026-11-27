@@ -138,7 +138,7 @@ const String ksSlash = "/";
 const String ksVerticalBar = "|";
 const String ksViewProjects = "View Projects";
 const String ksMadeWith = "Made with Flutter";
-const String ksCC = "© 2025 Muhammad Arshad";
+const String ksCC = "© 2026 Muhammad Arshad";
 
 const String ksDiscordLink = "https://discordapp.com/users/876696369094598676";
 const String ksLinkedInLink = "https://www.linkedin.com/in/muhammadarshadk";
