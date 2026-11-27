@@ -31,8 +31,9 @@ final Color kInk = '#F5EFE6'.toColor();
 /// Secondary, still-accessible muted ink.
 final Color kInkMuted = '#A79E92'.toColor();
 
-/// Low-emphasis metadata ink (large text / decorative only).
-final Color kInkSubtle = '#7C7468'.toColor();
+/// Low-emphasis metadata ink. Contrast on [kGround] is 5.96:1 and on
+/// [kSurfaceElevated] 4.88:1, so it remains AA-readable for small labels.
+final Color kInkSubtle = '#9A9184'.toColor();
 
 /// Primary accent — warm amber/gold.
 final Color kGold = '#E8B04B'.toColor();

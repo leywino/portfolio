@@ -47,4 +47,10 @@ extension ContextEx on BuildContext {
     double val = (width / 1400) * maxTextScaleFactor;
     return max(1, min(val, maxTextScaleFactor));
   }
+
+  /// Motion preference from both the OS animation setting and the accessibility
+  /// "reduce motion" hint. Every animation should settle immediately when true.
+  bool get reduceMotion =>
+      (MediaQuery.maybeDisableAnimationsOf(this) ?? false) ||
+      (MediaQuery.maybeAccessibleNavigationOf(this) ?? false);
 }

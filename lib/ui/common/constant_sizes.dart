@@ -103,6 +103,30 @@ const SizedBox verticalSpaceEnormous = SizedBox(height: _enormous);
 const double kdDesktopMaxContentWidth = 1150;
 const double kdDesktopMaxContentHeight = 750;
 
+/// One content measure for every page. Narrower than a 1440px canvas so lines
+/// stay readable and the layout keeps deliberate margins on large displays.
+const double kContentMaxWidth = 1180;
+
+const double kGutterMobile = s20;
+const double kGutterTablet = s40;
+const double kGutterDesktop = s64;
+
+double pageGutter(double width) {
+  if (width >= 950) return kGutterDesktop;
+  if (width >= 600) return kGutterTablet;
+  return kGutterMobile;
+}
+
+// Interaction and motion timing. Hover is quick, reveals are calm, and no
+// transition should make navigation feel slow.
+const Duration durationHover = Duration(milliseconds: 160);
+const Duration durationFocus = Duration(milliseconds: 120);
+const Duration durationReveal = Duration(milliseconds: 420);
+const Duration durationTransition = Duration(milliseconds: 300);
+const Duration durationExit = Duration(milliseconds: 180);
+
+const Curve kStandardCurve = Curves.easeOutCubic;
+
 SizedBox customSpace({double? w, double? h}) => SizedBox(
       width: w ?? 0,
       height: h ?? 0,
