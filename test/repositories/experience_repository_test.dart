@@ -48,6 +48,21 @@ void main() {
       expect(entries.first.tags, isNotEmpty);
     });
 
+    test('bundled entries have the fields the timeline renders', () async {
+      final List<ExperienceEntry> entries =
+          await ExperienceRepository().fetchExperiences();
+
+      expect(entries, isNotEmpty);
+      for (final ExperienceEntry entry in entries) {
+        expect(entry.role.trim(), isNotEmpty, reason: entry.role);
+        expect(entry.organization.trim(), isNotEmpty, reason: entry.role);
+        expect(entry.period.trim(), isNotEmpty, reason: entry.role);
+        expect(entry.summary.trim(), isNotEmpty, reason: entry.role);
+        expect(entry.highlights, isNotEmpty, reason: entry.role);
+        expect(entry.tags, isNotEmpty, reason: entry.role);
+      }
+    });
+
     test('parses entries from an injected asset bundle', () async {
       final _FakeAssetBundle bundle = _FakeAssetBundle(<String, String>{
         'fake/experience.json': jsonEncode(<dynamic>[validExperienceJson()]),
