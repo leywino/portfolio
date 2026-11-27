@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/views/experience/widgets/experience_content.dart';
 import 'package:stacked/stacked.dart';
 
@@ -10,10 +9,6 @@ class ExperienceViewTablet extends ViewModelWidget<ExperienceViewModel> {
 
   @override
   Widget build(BuildContext context, ExperienceViewModel viewModel) {
-    return ExperienceContent(
-      experiences: viewModel.experiences,
-      horizontalPadding: screenWidth(context) * 0.1,
-      topPadding: s120,
-    );
+    return ExperienceContent(experiences: viewModel.experiences);
   }
 }

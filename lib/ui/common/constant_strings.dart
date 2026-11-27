@@ -60,12 +60,24 @@ const List<String> ksAboutSkills = <String>[
   "Linux / Tooling",
   "Git & CI",
 ];
+
+/// Grouped presentation of [ksAboutSkills]. Everything here is already claimed
+/// by the flat list; the grouping only makes the stack easier to scan.
+const Map<String, List<String>> ksAboutSkillGroups = <String, List<String>>{
+  "Languages": <String>["Dart", "Kotlin", "Python"],
+  "Framework": <String>["Flutter"],
+  "Platform & tooling": <String>["Android", "Linux", "Git & CI"],
+};
 const String ksAboutCtaTitle = "Let's build something";
 const String ksAboutCtaBody =
     "Take a look at the work I've shipped, or reach out to talk about your next app.";
 const String ksGetInTouch = "Get in Touch";
 
 const String ksExperienceTitle = "Experience";
+const String ksExperienceNextLabel = "Next";
+const String ksExperienceCtaTitle = "See the work behind the timeline";
+const String ksExperienceCtaBody =
+    "The projects page has the shipped apps and case studies. If you would rather talk about building one together, contact is open for freelance work.";
 const String ksExperienceIntro =
     "A timeline of the work, study and community contributions that shape how I build software today.";
 
