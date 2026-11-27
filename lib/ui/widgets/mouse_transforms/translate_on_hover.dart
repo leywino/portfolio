@@ -4,7 +4,7 @@ class TranslateOnHover extends StatefulWidget {
   final Widget child;
   final double? x;
   final double? y;
-  // You can also pass the translation in here if you want to
+
   const TranslateOnHover({super.key, required this.child, this.x, this.y});
 
   @override
@@ -12,27 +12,50 @@ class TranslateOnHover extends StatefulWidget {
 }
 
 class _TranslateOnHoverState extends State<TranslateOnHover> {
+  static const Duration _duration = Duration(milliseconds: 200);
+
+  late Matrix4 _hoverTransform;
+  final Matrix4 _restTransform = Matrix4.identity();
   bool _hovering = false;
 
   @override
-  Widget build(BuildContext context) {
-    final nonHoverTransform = Matrix4.identity();
-    final hoverTransform = Matrix4.identity()
+  void initState() {
+    super.initState();
+    _buildTransform();
+  }
+
+  @override
+  void didUpdateWidget(covariant TranslateOnHover oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.x != widget.x || oldWidget.y != widget.y) {
+      _buildTransform();
+    }
+  }
+
+  void _buildTransform() {
+    _hoverTransform = Matrix4.identity()
       ..translateByDouble(widget.x ?? 0, widget.y ?? 0, 0, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
     return MouseRegion(
-      onEnter: (e) => _mouseEnter(true),
-      onExit: (e) => _mouseEnter(false),
+      onEnter: (_) => _setHovering(true),
+      onExit: (_) => _setHovering(false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        transform: _hovering ? hoverTransform : nonHoverTransform,
+        duration: reduceMotion ? Duration.zero : _duration,
+        transform:
+            _hovering && !reduceMotion ? _hoverTransform : _restTransform,
         child: widget.child,
       ),
     );
   }
 
-  void _mouseEnter(bool hover) {
-    setState(() {
-      _hovering = hover;
-    });
+  void _setHovering(bool hover) {
+    if (_hovering == hover || !mounted) return;
+    setState(() => _hovering = hover);
   }
 }

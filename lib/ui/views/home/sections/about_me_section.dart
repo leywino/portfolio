@@ -12,34 +12,40 @@ class AboutMeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deviceType = getDeviceType(MediaQuery.of(context).size);
+    final DeviceScreenType deviceType =
+        getDeviceType(MediaQuery.sizeOf(context));
+    final TextTheme textTheme = Theme.of(context).textTheme;
 
     return <Widget>[
       Text(
         ksAboutMe,
         style: getValueForScreenType<TextStyle?>(
             context: context,
-            mobile: Theme.of(context).textTheme.displaySmall,
-            desktop: Theme.of(context).textTheme.displayMedium),
+            mobile: textTheme.displaySmall,
+            desktop: textTheme.displayMedium),
         textAlign: deviceType == DeviceScreenType.desktop
             ? TextAlign.start
             : TextAlign.center,
       ),
       verticalSpaceMedium,
-      Text(
-        ksAboutMeDescription,
-        style: getValueForScreenType<TextStyle?>(
-            context: context,
-            mobile:
-                Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 13),
-            tablet: Theme.of(context).textTheme.bodyLarge,
-            desktop: Theme.of(context).textTheme.bodyLarge),
-        textAlign: TextAlign.start,
+      // Long-form copy reads better with a bounded measure on wide screens.
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Text(
+          ksAboutMeDescription,
+          // Never inject hyphen glyphs into prose; long words wrap whole.
+          hyphens: Hyphens.hidden,
+          style: getValueForScreenType<TextStyle?>(
+              context: context,
+              mobile: textTheme.bodyMedium!.copyWith(fontSize: 13),
+              tablet: textTheme.bodyLarge,
+              desktop: textTheme.bodyLarge),
+          textAlign: TextAlign.start,
+        ),
       ),
       verticalSpaceLarge,
       CustomButton(
-        onTap: () =>
-            PortfolioNavigation.to(context, Routes.projectsView),
+        onTap: () => PortfolioNavigation.to(context, Routes.projectsView),
         text: ksViewProjects,
         defaultBorderColor: kWhite,
         defaultBoxShadowColor: kWhite,
@@ -59,12 +65,12 @@ class AboutMeSection extends StatelessWidget {
         )
         .addConstrainedBox(minHeight: screenHeight(context))
         .addPadding(
-          edgeInsets: EdgeInsetsGeometry.all(
+          edgeInsets: EdgeInsets.all(
             getValueForScreenType<double>(
               context: context,
               mobile: screenWidth(context) * 0.05,
               tablet: screenWidth(context) * 0.1,
-              desktop: 0,
+              desktop: s32,
             ),
           ),
         );

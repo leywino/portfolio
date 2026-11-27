@@ -1,7 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'animated_slide_box.dart';
 
+/// Reveals [text] with a sliding cover box, then slides the text into place.
+///
+/// Measurement is deferred to [didChangeDependencies] so the rendered text
+/// matches the active [TextScaler]. Only inputs that affect the glyph layout
+/// trigger a new [TextPainter] pass; animation ticks never do.
 class AnimatedTextSlideBoxTransition extends StatefulWidget {
   const AnimatedTextSlideBoxTransition({
     super.key,
@@ -46,22 +53,42 @@ class AnimatedTextSlideBoxTransition extends StatefulWidget {
 }
 
 class _AnimatedTextSlideBoxTransitionState
-    extends State<AnimatedTextSlideBoxTransition>
-    with SingleTickerProviderStateMixin {
+    extends State<AnimatedTextSlideBoxTransition> {
   late AnimationController controller;
   late Animation<double> visibleAnimation;
   late Animation<double> invisibleAnimation;
   late Animation<RelativeRect> textPositionAnimation;
-  late Size size;
-  late double textWidth;
-  late double textHeight;
+  TextScaler _textScaler = TextScaler.noScaling;
+  bool _hasMeasured = false;
+  final List<CurvedAnimation> _curves = <CurvedAnimation>[];
+  double textWidth = 0;
+  double textHeight = 0;
 
   @override
   void initState() {
     super.initState();
     controller = widget.controller;
-    setTextWidthAndHeight();
     _buildAnimations();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    if (!_hasMeasured || scaler != _textScaler) {
+      _hasMeasured = true;
+      _textScaler = scaler;
+      _measureText();
+      _buildAnimations();
+    }
+
+    // Reduced motion: jump shared controllers to their final state so the
+    // reveal never starts and dependent widgets can show their end frame.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      if (controller.isAnimating) controller.stop();
+      if (controller.value < 1) controller.value = 1;
+    }
   }
 
   @override
@@ -84,16 +111,47 @@ class _AnimatedTextSlideBoxTransitionState
     controller = widget.controller;
     // Only re-run the expensive TextPainter measurement when inputs that
     // affect text layout actually changed.
-    if (measurementChanged) setTextWidthAndHeight();
+    if (measurementChanged) _measureText();
     _buildAnimations();
   }
 
+  @override
+  void dispose() {
+    _disposeOwnedCurves();
+    super.dispose();
+  }
+
+  CurvedAnimation _curve(Animation<double> parent, Curve curve) {
+    final CurvedAnimation animation =
+        CurvedAnimation(parent: parent, curve: curve);
+    _curves.add(animation);
+    return animation;
+  }
+
+  void _disposeOwnedCurves() {
+    for (final CurvedAnimation curve in _curves) {
+      curve.dispose();
+    }
+    _curves.clear();
+  }
+
   void _buildAnimations() {
+    // Any previously-built curves are replaced below; dispose them so a
+    // re-measure or controller swap never leaks listeners.
+    _disposeOwnedCurves();
+
+    // Clamp so very short labels (or heavy text scaling with a narrow box)
+    // never produce a negative cover extent.
+    final double visibleEnd =
+        math.max(0, textWidth - (hiddenFactor * 2)).toDouble();
+    final double invisibleEnd =
+        math.max(0, textWidth + hiddenFactor).toDouble();
+
     visibleAnimation = widget.visibleBoxAnimation ??
-        Tween<double>(begin: 0, end: textWidth - (hiddenFactor * 2)).animate(
-          CurvedAnimation(
-            parent: controller,
-            curve: Interval(
+        Tween<double>(begin: 0, end: visibleEnd).animate(
+          _curve(
+            controller,
+            Interval(
               0,
               0.35,
               curve: widget.visibleAnimationCurve,
@@ -107,10 +165,10 @@ class _AnimatedTextSlideBoxTransitionState
     // the stray vertical line seen next to labels like "GitHub" or
     // "Made with Flutter".
     invisibleAnimation = widget.invisibleBoxAnimation ??
-        Tween<double>(begin: 0, end: textWidth + hiddenFactor).animate(
-          CurvedAnimation(
-            parent: controller,
-            curve: Interval(
+        Tween<double>(begin: 0, end: invisibleEnd).animate(
+          _curve(
+            controller,
+            Interval(
               0.35,
               0.7,
               curve: widget.invisibleAnimationCurve,
@@ -128,18 +186,19 @@ class _AnimatedTextSlideBoxTransitionState
         Size(textWidth, textHeight),
       ),
     ).animate(
-      CurvedAnimation(
-        parent: controller,
-        curve: Interval(0.7, 1.0, curve: widget.invisibleAnimationCurve),
+      _curve(
+        controller,
+        Interval(0.7, 1.0, curve: widget.invisibleAnimationCurve),
       ),
     );
   }
 
-  void setTextWidthAndHeight() {
-    size = widget.text.textSize(
+  void _measureText() {
+    final Size size = widget.text.textSize(
       style: widget.textStyle,
       maxWidth: widget.width,
       maxLines: widget.maxLines,
+      textScaler: _textScaler,
     );
     textWidth = size.width * widget.widthFactor;
     textHeight = size.height * widget.heightFactor;
@@ -147,27 +206,52 @@ class _AnimatedTextSlideBoxTransitionState
 
   @override
   Widget build(BuildContext context) {
-    return <Widget>[
-      AnimatedSlideBox(
-        controller: widget.controller,
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    // Skip the cover entirely under reduced motion: the text is already at its
+    // final position and a half-painted box would only add noise.
+    if (reduceMotion) {
+      return SizedBox(
         height: textHeight,
-        width: textWidth,
-        coverColor: widget.coverColor,
-        boxColor: widget.boxColor,
-        visibleBoxAnimation: visibleAnimation,
-        invisibleBoxAnimation: invisibleAnimation,
-      ),
-      PositionedTransition(
-        rect: textPositionAnimation,
-        child: Text(
-          widget.text,
-          style: widget.textStyle,
-          textAlign: widget.textAlign,
-          maxLines: widget.maxLines,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          child: Text(
+            widget.text,
+            style: widget.textStyle,
+            textAlign: widget.textAlign,
+            maxLines: widget.maxLines,
+          ),
         ),
+      );
+    }
+
+    return SizedBox(
+      height: textHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          AnimatedSlideBox(
+            controller: widget.controller,
+            height: textHeight,
+            width: textWidth,
+            coverColor: widget.coverColor,
+            boxColor: widget.boxColor,
+            visibleBoxAnimation: visibleAnimation,
+            invisibleBoxAnimation: invisibleAnimation,
+          ),
+          PositionedTransition(
+            rect: textPositionAnimation,
+            child: Text(
+              widget.text,
+              style: widget.textStyle,
+              textAlign: widget.textAlign,
+              maxLines: widget.maxLines,
+            ),
+          ),
+        ],
       ),
-    ].addStack().addSizedBox(
-          height: textHeight,
-        );
+    );
   }
 }

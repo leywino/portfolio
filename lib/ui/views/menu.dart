@@ -3,27 +3,19 @@ import 'dart:math';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
+import 'package:personal_portfolio/model/route_model.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/menu_item.dart';
 import 'package:personal_portfolio/ui/widgets/vangogh_image.dart';
 
 class MenuPage extends StatefulWidget {
-  MenuPage({
+  const MenuPage({
     super.key,
     required this.onMenuItemTapped,
     required this.animation,
-  }) : _slideDownAnimation = Tween<Offset>(
-          begin: const Offset(0.0, -1),
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutQuad,
-          ),
-        );
+  });
   final Function(int) onMenuItemTapped;
   final Animation<double> animation;
-  final Animation<Offset> _slideDownAnimation;
 
   @override
   State<MenuPage> createState() => _MenuPageState();
@@ -32,6 +24,10 @@ class MenuPage extends StatefulWidget {
 class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   late AnimationController _boxController;
   late AnimationController _colorBoxController;
+  // Created once in [initState]: building a CurvedAnimation inside the widget
+  // constructor leaked a new curve object on every parent rebuild.
+  late CurvedAnimation _slideCurve;
+  late Animation<Offset> _slideDownAnimation;
 
   List<bool> _menuItemHover = List.filled(ksMenu.length, false);
   final List<double> _menuItemListPositionY = List.filled(ksMenu.length, 0.0);
@@ -39,21 +35,24 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   late EdgeInsets _padding;
   late double _menuItemHeight;
   // Providers only: no Image widgets are built just to precache assets.
-  final List<ImageProvider> _vanGoghImages = kaMenu
-      .map<ImageProvider>((String path) => AssetImage(path))
-      .toList(growable: false);
+  List<ImageProvider> _vanGoghImages = const <ImageProvider>[];
   bool _imagesPrecached = false;
   Size? _lastSize;
   int currentHoverIndex = -2;
 
   void _addSizeConfig() {
-    _padding = context.symmetricPercentPadding(
-      hPercent: context.adaptive<double>(s2, s10),
-      vPercent: context.adaptive<double>(s20, s12),
-    );
+    final double screenHeight = context.screenHeight;
+    // Short landscape windows get tighter padding so each menu row keeps a
+    // comfortable touch target instead of shrinking to a sliver.
+    _padding = screenHeight < 480
+        ? const EdgeInsets.symmetric(horizontal: s16, vertical: s8)
+        : context.symmetricPercentPadding(
+            hPercent: context.adaptive<double>(s2, s10),
+            vPercent: context.adaptive<double>(s20, s12),
+          );
     double top = _padding.top;
     double bottom = _padding.bottom;
-    double menuHeight = max(context.screenHeight - (top + bottom), 0);
+    double menuHeight = max(screenHeight - (top + bottom), 0);
     _menuItemHeight = menuHeight / ksMenu.length;
     for (int i = 0; i < ksMenu.length; i++) {
       _menuItemListPositionY[i] = top + (_menuItemHeight * i);
@@ -65,21 +64,45 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     super.didChangeDependencies();
     // Layout metrics only depend on the viewport, so recompute them on resize
     // instead of on every hover-driven rebuild of the menu.
-    final Size size = MediaQuery.of(context).size;
+    final Size size = MediaQuery.sizeOf(context);
     if (_lastSize != size) {
       _lastSize = size;
       _addSizeConfig();
+      // Match the decoded raster to the space the artwork actually occupies
+      // (up to 60% width) instead of decoding full-resolution wallpapers.
+      final int cacheWidth =
+          (context.percentWidth(s60) * MediaQuery.devicePixelRatioOf(context))
+              .round()
+              .clamp(240, 1600);
+      _vanGoghImages = kaMenu
+          .map<ImageProvider>((String path) => ResizeImage(
+                AssetImage(path),
+                width: cacheWidth,
+                allowUpscaling: false,
+              ))
+          .toList(growable: false);
+      _imagesPrecached = false;
     }
     if (_imagesPrecached) return;
     _imagesPrecached = true;
     for (final ImageProvider image in _vanGoghImages) {
-      precacheImage(image, context);
+      // Missing art must never surface as an unhandled async error; the menu
+      // simply renders without that panel.
+      precacheImage(image, context, onError: (_, __) {});
     }
   }
 
   @override
   void initState() {
     super.initState();
+    _slideCurve = CurvedAnimation(
+      parent: widget.animation,
+      curve: Curves.easeOutQuad,
+    );
+    _slideDownAnimation = Tween<Offset>(
+      begin: const Offset(0.0, -1),
+      end: Offset.zero,
+    ).animate(_slideCurve);
 
     _boxController = AnimationController(
       duration: duration100,
@@ -90,6 +113,23 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
       vsync: this,
     );
     widget.animation.addStatusListener(_handleMenuAnimationStatus);
+  }
+
+  @override
+  void didUpdateWidget(covariant MenuPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation == widget.animation) return;
+    oldWidget.animation.removeStatusListener(_handleMenuAnimationStatus);
+    widget.animation.addStatusListener(_handleMenuAnimationStatus);
+    _slideCurve.dispose();
+    _slideCurve = CurvedAnimation(
+      parent: widget.animation,
+      curve: Curves.easeOutQuad,
+    );
+    _slideDownAnimation = Tween<Offset>(
+      begin: const Offset(0.0, -1),
+      end: Offset.zero,
+    ).animate(_slideCurve);
   }
 
   /// Clears hover state when the menu closes so a previously hovered item is
@@ -115,6 +155,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   @override
   void dispose() {
     widget.animation.removeStatusListener(_handleMenuAnimationStatus);
+    _slideCurve.dispose();
     _boxController.dispose();
     _colorBoxController.dispose();
     super.dispose();
@@ -134,7 +175,9 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   }
 
   void onExit(PointerExitEvent event) {
+    if (currentHoverIndex == -2 && !_menuItemHover.contains(true)) return;
     _menuItemHover = List.filled(ksMenu.length, false);
+    currentHoverIndex = -2;
     dismissSlideContainerAnimation();
     setState(() {});
   }
@@ -150,7 +193,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return SlideTransition(
-      position: widget._slideDownAnimation,
+      position: _slideDownAnimation,
       child: MouseRegion(
         onHover: onHover,
         onExit: onExit,
@@ -158,11 +201,13 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
           Visibility(
             visible:
                 currentHoverIndex > -1 && currentHoverIndex < ksMenu.length,
-            child: VanGoghImage(
-              hoveredIndex: currentHoverIndex,
-              animation: _boxController.view,
-              coloredBoxAnimation: _colorBoxController.view,
-              images: _vanGoghImages,
+            child: RepaintBoundary(
+              child: VanGoghImage(
+                hoveredIndex: currentHoverIndex,
+                animation: _boxController,
+                coloredBoxAnimation: _colorBoxController,
+                images: _vanGoghImages,
+              ),
             ),
           ).addAlign(
             alignment: Alignment.centerRight,
@@ -184,8 +229,8 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   }
 
   List<Widget> createMenuItems(BuildContext context) {
-    return ksMenu.map((menuItem) {
-      int index = ksMenu.indexOf(menuItem);
+    return List<Widget>.generate(ksMenu.length, (int index) {
+      final RouteModel menuItem = ksMenu[index];
       return MenuItem(
         label: menuItem.label,
         index: index,
@@ -193,6 +238,6 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
         isHovered: _menuItemHover[index],
         onTap: () => widget.onMenuItemTapped(index),
       ).addExpanded();
-    }).toList();
+    }, growable: false);
   }
 }

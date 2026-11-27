@@ -28,14 +28,25 @@ class _IntroSectionState extends State<IntroSection>
   bool _isDisposed = false;
 
   void goToAboutMe(BuildContext context) {
+    final ScrollController? controller = widget._viewModel.scrollController;
+    if (controller == null || !controller.hasClients) return;
+
     // Scroll past this section using its actual rendered height (it grows
     // beyond the viewport when the content does not fit).
     final double sectionHeight = context.size?.height ?? screenHeight(context);
-    widget._viewModel.scrollController!.animateTo(
-      sectionHeight,
-      duration: duration500,
-      curve: Curves.easeInOut,
-    );
+    final double target =
+        sectionHeight.clamp(0.0, controller.position.maxScrollExtent);
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion) {
+      controller.jumpTo(target);
+    } else {
+      controller.animateTo(
+        target,
+        duration: duration500,
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   @override
@@ -48,6 +59,16 @@ class _IntroSectionState extends State<IntroSection>
     // The hero must reveal itself on first paint; do not wait for the socials
     // (which sit lower on mobile) to become visible before typing starts.
     _animationController.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduceMotion && _animationController.value < 1) {
+      _animationController.value = 1;
+    }
   }
 
   @override
@@ -64,7 +85,7 @@ class _IntroSectionState extends State<IntroSection>
       onTap: () => goToAboutMe(context),
       text: ksKnowMore,
     );
-    var deviceType = getDeviceType(MediaQuery.of(context).size);
+    var deviceType = getDeviceType(MediaQuery.sizeOf(context));
     bool isLessThan1300() {
       return screenWidth(context) < 1300;
     }

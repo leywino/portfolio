@@ -4,6 +4,7 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_slide_box.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 class PageHeader extends StatefulWidget {
   const PageHeader({
@@ -20,14 +21,32 @@ class PageHeader extends StatefulWidget {
 class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
   late AnimationController _titleController;
   late AnimationController _stickController;
+  bool _reduceMotion = false;
+  bool _hasAppliedMotion = false;
+  bool _isVisible = true;
 
   @override
   void initState() {
     super.initState();
     _titleController = AnimationController(vsync: this, duration: duration2000)
       ..forward();
-    _stickController = AnimationController(vsync: this, duration: duration2000)
-      ..repeat();
+    _stickController = AnimationController(vsync: this, duration: duration2000);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_hasAppliedMotion && reduceMotion == _reduceMotion) return;
+    _hasAppliedMotion = true;
+    _reduceMotion = reduceMotion;
+
+    if (_reduceMotion) {
+      _stickController.stop();
+    } else if (_isVisible) {
+      _stickController.repeat();
+    }
   }
 
   @override
@@ -37,6 +56,20 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  void _handleVisibility(VisibilityInfo info) {
+    if (!mounted) return;
+    final bool isVisible = info.visibleFraction > 0.01;
+    if (isVisible == _isVisible) return;
+    _isVisible = isVisible;
+
+    if (_reduceMotion) return;
+    if (isVisible) {
+      if (!_stickController.isAnimating) _stickController.repeat();
+    } else if (_stickController.isAnimating) {
+      _stickController.stop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // A full-viewport title pushes the actual portfolio content below the fold.
@@ -44,52 +77,50 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
     final double headerHeight =
         (screenHeight(context) * 0.6).clamp(340.0, 620.0).toDouble();
 
-    return SizedBox(
-      width: screenWidth(context),
-      height: headerHeight,
-      child: Stack(
-        children: [
-          // Align(
-          //   alignment: Alignment.center,
-          //   child: Image.asset(
-          //     ImagePath.WORKS,
-          //     fit: BoxFit.cover,
-          //   ),
-          // ),
-          Align(
-            alignment: Alignment.center,
-            child: AnimatedTextSlideBoxTransition(
-              boxColor: kWhite,
-              coverColor: Theme.of(context).scaffoldBackgroundColor,
-              textStyle: getValueForScreenType<TextStyle>(
-                  context: context,
-                  desktop: Theme.of(context)
-                      .textTheme
-                      .displayMedium!
-                      .copyWith(fontWeight: FontWeight.bold, color: kWhite),
-                  mobile: Theme.of(context)
-                      .textTheme
-                      .displaySmall!
-                      .copyWith(fontWeight: FontWeight.bold, color: kWhite),
-                  tablet: Theme.of(context).textTheme.displaySmall!.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: kCoralPink,
-                        fontSize: screenWidth(context) * 0.044,
-                      )),
-              controller: _titleController,
-              text: widget.headingText,
+    return VisibilityDetector(
+      key: const ValueKey('page_header'),
+      onVisibilityChanged: _handleVisibility,
+      child: SizedBox(
+        width: screenWidth(context),
+        height: headerHeight,
+        child: Stack(
+          children: <Widget>[
+            Align(
+              alignment: Alignment.center,
+              child: AnimatedTextSlideBoxTransition(
+                boxColor: kWhite,
+                coverColor: Theme.of(context).scaffoldBackgroundColor,
+                textStyle: getValueForScreenType<TextStyle>(
+                    context: context,
+                    desktop: Theme.of(context)
+                        .textTheme
+                        .displayMedium!
+                        .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                    mobile: Theme.of(context)
+                        .textTheme
+                        .displaySmall!
+                        .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                    tablet: Theme.of(context).textTheme.displaySmall!.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: kCoralPink,
+                          fontSize: screenWidth(context) * 0.044,
+                        )),
+                controller: _titleController,
+                text: widget.headingText,
+              ),
             ),
-          ),
-          AnimatedSlideBox(
-            controller: _stickController,
-            height: headerHeight * 0.3,
-            isVertical: true,
-            coverColor: kGold,
-            boxColor: kPrimary,
-            visibleBoxCurve: Curves.fastLinearToSlowEaseIn,
-            width: s6,
-          ).addAlign(alignment: Alignment.bottomCenter),
-        ],
+            if (!_reduceMotion)
+              AnimatedSlideBox(
+                controller: _stickController,
+                height: headerHeight * 0.3,
+                isVertical: true,
+                coverColor: kGold,
+                boxColor: kPrimary,
+                visibleBoxCurve: Curves.fastLinearToSlowEaseIn,
+                width: s6,
+              ).addAlign(alignment: Alignment.bottomCenter),
+          ],
+        ),
       ),
     );
   }

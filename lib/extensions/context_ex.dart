@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 extension ContextEx on BuildContext {
-  double get screenWidth => MediaQuery.of(this).size.width;
-  double get screenHeight => MediaQuery.of(this).size.height;
+  double get screenWidth => MediaQuery.sizeOf(this).width;
+  double get screenHeight => MediaQuery.sizeOf(this).height;
   double percentWidth(double percent) => screenWidth * (percent / 100);
   double percentHeight(double percent) => screenHeight * (percent / 100);
   SizedBox percentSizedBox({double? pWidth, double? pHeight}) => SizedBox(
@@ -43,7 +43,7 @@ extension ContextEx on BuildContext {
       );
 
   double textScaleFactor({double maxTextScaleFactor = 1}) {
-    final width = MediaQuery.of(this).size.width;
+    final width = MediaQuery.sizeOf(this).width;
     double val = (width / 1400) * maxTextScaleFactor;
     return max(1, min(val, maxTextScaleFactor));
   }

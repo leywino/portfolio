@@ -56,6 +56,7 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
   late AnimationController _controller;
   late Animation<Offset> _offsetAnimation;
   late bool _ownsController;
+  CurvedAnimation? _curve;
 
   @override
   void initState() {
@@ -72,11 +73,24 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
   /// The offset animation is consumed by [SlideTransition], which repaints on
   /// its own; no per-tick [setState] is needed here.
   void _buildOffsetAnimation() {
-    _offsetAnimation = widget.offsetAnimation ??
-        Tween<Offset>(
-          begin: widget.startOffset,
-          end: widget.targetOffset,
-        ).animate(CurvedAnimation(parent: _controller, curve: widget.curve));
+    _disposeCurve();
+    final Animation<Offset>? provided = widget.offsetAnimation;
+    if (provided != null) {
+      _offsetAnimation = provided;
+      return;
+    }
+    final CurvedAnimation curve =
+        CurvedAnimation(parent: _controller, curve: widget.curve);
+    _curve = curve;
+    _offsetAnimation = Tween<Offset>(
+      begin: widget.startOffset,
+      end: widget.targetOffset,
+    ).animate(curve);
+  }
+
+  void _disposeCurve() {
+    _curve?.dispose();
+    _curve = null;
   }
 
   @override
@@ -84,6 +98,8 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
     super.didUpdateWidget(oldWidget);
     final bool controllerChanged = widget.controller != oldWidget.controller;
     if (controllerChanged) {
+      // Detach from the old controller before it is disposed.
+      _disposeCurve();
       if (_ownsController) _controller.dispose();
       _ownsController = widget.controller == null;
       _controller = widget.controller ??
@@ -106,6 +122,7 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
 
   @override
   void dispose() {
+    _disposeCurve();
     if (_ownsController) {
       _controller.dispose();
     }
@@ -194,9 +211,9 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
                               kaRightArrow,
                               color: widget.imageColor,
                               width: 20,
-                              cacheWidth: (20 *
-                                      MediaQuery.devicePixelRatioOf(context))
-                                  .round(),
+                              cacheWidth:
+                                  (20 * MediaQuery.devicePixelRatioOf(context))
+                                      .round(),
                             ),
                           ],
                         ),

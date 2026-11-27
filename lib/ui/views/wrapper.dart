@@ -66,6 +66,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     );
     _appBarController = AnimationController(vsync: this, duration: duration300);
     _loadingController.addStatusListener(_handleLoadingStatus);
+    _menuController.addStatusListener(_handleMenuStatus);
   }
 
   @override
@@ -81,20 +82,36 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   @override
   void dispose() {
     _loadingController.removeStatusListener(_handleLoadingStatus);
+    _menuController.removeStatusListener(_handleMenuStatus);
     _menuController.dispose();
     _loadingController.dispose();
     _appBarController.dispose();
     super.dispose();
   }
 
+  /// Removes the closed menu from the paint/layout tree once its slide-out has
+  /// finished (it stays mounted offstage while hidden to keep precached art).
+  void _handleMenuStatus(AnimationStatus status) {
+    if (!mounted) return;
+    if (status == AnimationStatus.dismissed && !_isDrawerOpen) {
+      setState(() {});
+    }
+  }
+
+  bool get _reduceMotion =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
   void onMenuTapped() {
     // The wipe is already covering the screen; opening the menu underneath it
     // would flash and be discarded by the route swap.
     if (_pendingRouteName != null || _loadingController.isAnimating) return;
+    final bool opening = !_isDrawerOpen;
     setState(() {
-      _isDrawerOpen = !_isDrawerOpen;
+      _isDrawerOpen = opening;
     });
-    if (_isDrawerOpen) {
+    if (_reduceMotion) {
+      _menuController.value = opening ? 1 : 0;
+    } else if (opening) {
       _menuController.forward();
     } else {
       _menuController.reverse();
@@ -106,7 +123,11 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   void _closeMenu() {
     if (!_isDrawerOpen) return;
     setState(() => _isDrawerOpen = false);
-    _menuController.reverse();
+    if (_reduceMotion) {
+      _menuController.value = 0;
+    } else {
+      _menuController.reverse();
+    }
   }
 
   /// Starts the shared transition to [routeName] from the current page.
@@ -190,9 +211,13 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
         ),
         body: <Widget>[
           widget.page,
-          MenuPage(
-            onMenuItemTapped: (index) => navigate(ksMenu[index].route),
-            animation: _menuController.view,
+          Visibility(
+            visible: _isDrawerOpen || _menuController.value > 0,
+            maintainState: true,
+            child: MenuPage(
+              onMenuItemTapped: (index) => navigate(ksMenu[index].route),
+              animation: _menuController.view,
+            ),
           ),
           // Gold leading edge, then the page ground fills it. Ending the wipe
           // on the ground colour means the route swap is invisible instead of

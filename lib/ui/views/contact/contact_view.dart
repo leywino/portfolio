@@ -27,5 +27,8 @@ class ContactView extends StackedView<ContactViewModel> {
   }
 
   @override
+  bool get reactive => true;
+
+  @override
   ContactViewModel viewModelBuilder(BuildContext context) => ContactViewModel();
 }

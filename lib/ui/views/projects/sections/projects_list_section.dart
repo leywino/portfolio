@@ -29,7 +29,8 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   static const Duration _tailDuration = Duration(milliseconds: 120);
 
   late final AnimationController _controller;
-  List<Interval> _itemIntervals = const <Interval>[];
+  List<Animation<double>> _itemFadeAnimations = const <Animation<double>>[];
+  List<Animation<Offset>> _itemSlideAnimations = const <Animation<Offset>>[];
   bool _isDisposed = false;
   int _lastCount = -1;
 
@@ -63,12 +64,12 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     if (count == _lastCount) return;
     _lastCount = count;
 
-    final Duration total = _staggerDuration * count +
-        _itemSlideDuration +
-        _tailDuration;
+    final Duration total =
+        _staggerDuration * count + _itemSlideDuration + _tailDuration;
     _controller.duration = total;
 
-    _itemIntervals = List<Interval>.generate(count, (int index) {
+    final List<Interval> intervals =
+        List<Interval>.generate(count, (int index) {
       final Duration start = _staggerDuration + (_staggerDuration * index);
       final Duration end = start + _itemSlideDuration;
       return Interval(
@@ -77,8 +78,24 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       );
     }, growable: false);
 
-    final bool wasStarted =
-        _controller.value > 0 || _controller.isCompleted;
+    // Precompute the per-item animations once per project-count change. The
+    // previous build-time construction allocated a CurveTween, CurvedAnimation
+    // and Tween for every card on every parent rebuild.
+    _itemFadeAnimations = List<Animation<double>>.generate(
+      count,
+      (int index) => _controller.drive(CurveTween(curve: intervals[index])),
+      growable: false,
+    );
+    _itemSlideAnimations = List<Animation<Offset>>.generate(
+      count,
+      (int index) => Tween<Offset>(
+        begin: const Offset(0, 0.05),
+        end: Offset.zero,
+      ).animate(_itemFadeAnimations[index]),
+      growable: false,
+    );
+
+    final bool wasStarted = _controller.value > 0 || _controller.isCompleted;
     _controller.reset();
     if (wasStarted) _controller.forward();
   }
@@ -150,10 +167,10 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     final TextTheme textTheme = Theme.of(context).textTheme;
     final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
       color: kCoralPink,
-      fontSize: getDeviceType(MediaQuery.sizeOf(context)) ==
-              DeviceScreenType.mobile
-          ? 28
-          : 38,
+      fontSize:
+          getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile
+              ? 28
+              : 38,
       height: 1.1,
     );
 
@@ -303,10 +320,9 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     required bool reduceMotion,
   }) {
     final String projectNumber = (index + 1).toString().padLeft(2, '0');
-    final VoidCallback? onLiveDemo =
-        project.isLive && project.webUrl.isNotEmpty
-            ? () => project.webUrl.launchWebsite()
-            : null;
+    final VoidCallback? onLiveDemo = project.isLive && project.webUrl.isNotEmpty
+        ? () => project.webUrl.launchWebsite()
+        : null;
     final VoidCallback? onSource =
         project.isPublic && project.gitHubUrl.isNotEmpty
             ? () => project.gitHubUrl.launchWebsite()
@@ -356,21 +372,16 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   }) {
     if (reduceMotion) return child;
 
-    final Interval interval = index < _itemIntervals.length
-        ? _itemIntervals[index]
-        : const Interval(0, 1);
-    final Animation<double> animation = CurvedAnimation(
-      parent: _controller,
-      curve: interval,
-    );
+    if (index < 0 ||
+        index >= _itemFadeAnimations.length ||
+        index >= _itemSlideAnimations.length) {
+      return child;
+    }
 
     return FadeTransition(
-      opacity: animation,
+      opacity: _itemFadeAnimations[index],
       child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.05),
-          end: Offset.zero,
-        ).animate(animation),
+        position: _itemSlideAnimations[index],
         child: child,
       ),
     );
@@ -398,77 +409,87 @@ class _StatusPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(s24),
-      decoration: BoxDecoration(
-        color: kDarkSlate,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: kBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(icon, color: kCoralPink, size: 20),
-              const SizedBox(width: s10),
-              Expanded(
-                child: Text(
-                  title,
-                  style: textTheme.bodyLarge!.copyWith(
-                    color: kWhite,
-                    fontWeight: FontWeight.w600,
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(s24),
+        decoration: BoxDecoration(
+          color: kDarkSlate,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: kBorder),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(icon, color: kCoralPink, size: 20),
+                const SizedBox(width: s10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: textTheme.bodyLarge!.copyWith(
+                      color: kWhite,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (message != null) ...<Widget>[
+              const SizedBox(height: s10),
+              Text(
+                message!,
+                style: textTheme.bodyMedium!.copyWith(
+                  color: kLightGray,
+                  height: 1.6,
+                ),
+              ),
+            ],
+            if (showProgress) ...<Widget>[
+              const SizedBox(height: s16),
+              SizedBox(
+                width: 120,
+                child: LinearProgressIndicator(
+                  minHeight: 2,
+                  color: kCoralPink,
+                  backgroundColor: kBlack26,
+                  semanticsLabel: title,
+                ),
+              ),
+            ],
+            if (actionLabel != null && onAction != null) ...<Widget>[
+              const SizedBox(height: s16),
+              InkWell(
+                onTap: onAction,
+                borderRadius: BorderRadius.circular(4),
+                mouseCursor: SystemMouseCursors.click,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: s44),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: s16,
+                    vertical: s10,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: kCoralPink),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    actionLabel!,
+                    style: textTheme.bodySmall!.copyWith(
+                      color: kCoralPink,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
               ),
             ],
-          ),
-          if (message != null) ...<Widget>[
-            const SizedBox(height: s10),
-            Text(
-              message!,
-              style: textTheme.bodyMedium!.copyWith(
-                color: kLightGray,
-                height: 1.6,
-              ),
-            ),
           ],
-          if (showProgress) ...<Widget>[
-            const SizedBox(height: s16),
-            SizedBox(
-              width: 120,
-              child: LinearProgressIndicator(
-                minHeight: 2,
-                color: kCoralPink,
-                backgroundColor: kBlack26,
-              ),
-            ),
-          ],
-          if (actionLabel != null && onAction != null) ...<Widget>[
-            const SizedBox(height: s16),
-            InkWell(
-              onTap: onAction,
-              borderRadius: BorderRadius.circular(4),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: s12, vertical: s8),
-                decoration: BoxDecoration(
-                  border: Border.all(color: kCoralPink),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  actionLabel!,
-                  style: textTheme.bodySmall!.copyWith(
-                    color: kCoralPink,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

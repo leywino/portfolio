@@ -19,15 +19,21 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ResponsiveApp(
-      builder: (_) => MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        routerDelegate: stackedRouter.delegate(),
-        routeInformationParser: stackedRouter.defaultRouteParser(),
-        theme: context.theme(),
-      ),
-    ).animate().fadeIn(
-          delay: const Duration(milliseconds: 50),
-          duration: const Duration(milliseconds: 400),
+      builder: (_) {
+        final Widget app = MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerDelegate: stackedRouter.delegate(),
+          routeInformationParser: stackedRouter.defaultRouteParser(),
+          theme: context.theme(),
         );
+        final bool reduceMotion = WidgetsBinding.instance.platformDispatcher
+            .accessibilityFeatures.disableAnimations;
+        if (reduceMotion) return app;
+        return app.animate().fadeIn(
+              delay: const Duration(milliseconds: 50),
+              duration: const Duration(milliseconds: 400),
+            );
+      },
+    );
   }
 }

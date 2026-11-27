@@ -47,58 +47,61 @@ class _ExperienceContentState extends State<ExperienceContent>
   @override
   Widget build(BuildContext context) {
     final DeviceScreenType deviceType =
-        getDeviceType(MediaQuery.of(context).size);
+        getDeviceType(MediaQuery.sizeOf(context));
     final bool isMobile = deviceType == DeviceScreenType.mobile;
     final bool isDesktop = deviceType == DeviceScreenType.desktop;
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       backgroundColor: kPrimary,
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Center(
-          child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(maxWidth: kdDesktopMaxContentWidth),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                widget.horizontalPadding,
-                widget.topPadding,
-                widget.horizontalPadding,
-                s64,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  AnimatedTextSlideBoxTransition(
-                    controller: _headingController,
-                    text: ksExperienceTitle,
-                    boxColor: kWhite,
-                    coverColor: kPrimary,
-                    textStyle: (isDesktop
-                            ? textTheme.titleLarge
-                            : textTheme.titleSmall)
-                        ?.copyWith(color: kWhite),
-                  ),
-                  verticalSpaceMedium,
-                  Text(
-                    ksExperienceIntro,
-                    style: _bodyStyle(textTheme, isMobile)?.copyWith(
-                      color: kWhite,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: kdDesktopMaxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  widget.horizontalPadding,
+                  widget.topPadding,
+                  widget.horizontalPadding,
+                  s64,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    AnimatedTextSlideBoxTransition(
+                      controller: _headingController,
+                      text: ksExperienceTitle,
+                      boxColor: kWhite,
+                      coverColor: kPrimary,
+                      textStyle: (isDesktop
+                              ? textTheme.titleLarge
+                              : textTheme.titleSmall)
+                          ?.copyWith(color: kWhite),
                     ),
-                  ),
-                  verticalSpaceMassive,
-                  for (int index = 0;
-                      index < widget.experiences.length;
-                      index++)
-                    _buildEntry(
-                      widget.experiences[index],
-                      isLast: index == widget.experiences.length - 1,
-                      isMobile: isMobile,
+                    verticalSpaceMedium,
+                    Text(
+                      ksExperienceIntro,
+                      hyphens: Hyphens.hidden,
+                      style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                        color: kWhite,
+                      ),
                     ),
-                  verticalSpaceMassive,
-                  _buildCta(),
-                ],
+                    verticalSpaceMassive,
+                    for (int index = 0;
+                        index < widget.experiences.length;
+                        index++)
+                      _buildEntry(
+                        widget.experiences[index],
+                        isLast: index == widget.experiences.length - 1,
+                        isMobile: isMobile,
+                      ),
+                    verticalSpaceMassive,
+                    _buildCta(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -211,6 +214,7 @@ class _ExperienceContentState extends State<ExperienceContent>
           verticalSpaceMedium,
           Text(
             entry.summary,
+            hyphens: Hyphens.hidden,
             style: _bodyStyle(textTheme, isMobile),
           ),
           if (entry.highlights.isNotEmpty) ...<Widget>[
@@ -255,6 +259,7 @@ class _ExperienceContentState extends State<ExperienceContent>
           Expanded(
             child: Text(
               text,
+              hyphens: Hyphens.hidden,
               style: _bodyStyle(textTheme, isMobile),
             ),
           ),
@@ -287,8 +292,7 @@ class _ExperienceContentState extends State<ExperienceContent>
       runSpacing: s16,
       children: <Widget>[
         CustomButton(
-          onTap: () =>
-              PortfolioNavigation.to(context, Routes.projectsView),
+          onTap: () => PortfolioNavigation.to(context, Routes.projectsView),
           text: ksViewProjects,
           defaultBorderColor: kWhite,
           defaultBoxShadowColor: kWhite,
@@ -297,8 +301,7 @@ class _ExperienceContentState extends State<ExperienceContent>
           hoverTextColor: kPrimary,
         ),
         CustomButton(
-          onTap: () =>
-              PortfolioNavigation.to(context, Routes.contactView),
+          onTap: () => PortfolioNavigation.to(context, Routes.contactView),
           text: ksGetInTouch,
         ),
       ],

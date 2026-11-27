@@ -218,4 +218,6 @@ const String ksScreens = "Screens";
 const String ksNoDescription =
     "A detailed write-up for this project is coming soon.";
 const String ksClose = "Close";
+const String ksBackHome = "Back to home";
+const String ksBackToTop = "Back to top";
 const String ksProjectCountSuffix = "PROJECTS";

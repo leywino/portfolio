@@ -17,6 +17,8 @@ class ProjectDetailDialog extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       barrierColor: kDeepBlack.withValues(alpha: 0.82),
+      barrierLabel: ksClose,
+      useSafeArea: true,
       builder: (_) => ProjectDetailDialog(project: project),
     );
   }
@@ -123,7 +125,6 @@ class ProjectDetailDialog extends StatelessWidget {
             icon: const Icon(Icons.close_rounded),
             color: kWhite,
             tooltip: ksClose,
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -155,13 +156,15 @@ class ProjectDetailDialog extends StatelessWidget {
           const SizedBox(height: s8),
           Text(
             project.subtitle,
+            hyphens: Hyphens.hidden,
             style: textTheme.bodyMedium!.copyWith(
               color: kLightGray,
               height: 1.5,
             ),
           ),
         ],
-        if (project.platform.isNotEmpty || project.designer != null) ...<Widget>[
+        if (project.platform.isNotEmpty ||
+            project.designer != null) ...<Widget>[
           const SizedBox(height: s16),
           Wrap(
             spacing: s24,
@@ -190,6 +193,7 @@ class ProjectDetailDialog extends StatelessWidget {
           project.portfolioDescription.isEmpty
               ? ksNoDescription
               : project.portfolioDescription,
+          hyphens: Hyphens.hidden,
           style: textTheme.bodyMedium!.copyWith(
             color: kWhite.withValues(alpha: 0.9),
             height: 1.75,

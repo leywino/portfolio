@@ -18,14 +18,19 @@ class MenuItem extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration duration = reduceMotion ? Duration.zero : duration100;
+
     TextStyle? menuLabelStyle = context.adaptive<TextStyle?>(
-      Theme.of(context).textTheme.bodyLarge,
-      Theme.of(context).textTheme.titleMedium,
+      textTheme.bodyLarge,
+      textTheme.titleMedium,
       // md: Theme.of(context).textTheme.titleSmall,
     );
     TextStyle? hoverMenuLabelStyle = context.adaptive<TextStyle?>(
-      Theme.of(context).textTheme.titleSmall,
-      Theme.of(context).textTheme.headlineSmall,
+      textTheme.titleSmall,
+      textTheme.headlineSmall,
       // md: Theme.of(context).textTheme.titleMedium,
     );
     double stickWidth = context.adaptive<double>(
@@ -35,7 +40,8 @@ class MenuItem extends StatelessWidget {
     );
     return <Widget>[
       AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration:
+            reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         width: isHovered ? stickWidth : s0,
         height: s3,
@@ -47,11 +53,11 @@ class MenuItem extends StatelessWidget {
       horizontalSpaceMedium,
       AnimatedDefaultTextStyle(
         style: isHovered
-            ? Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.bold,
-                )
-            : Theme.of(context).textTheme.bodySmall!,
-        duration: duration100,
+            ? textTheme.bodyLarge!.copyWith(
+                fontWeight: FontWeight.bold,
+              )
+            : textTheme.bodySmall!,
+        duration: duration,
         child: Text('${index + 1}'.prefixZero())
             .addOpacity(opacity: isHovered ? s1 : 0.6),
       ),
@@ -59,7 +65,7 @@ class MenuItem extends StatelessWidget {
       Flexible(
         child: AnimatedDefaultTextStyle(
           style: isHovered ? hoverMenuLabelStyle! : menuLabelStyle!,
-          duration: duration100,
+          duration: duration,
           child: Text(
             label,
             maxLines: 1,
@@ -76,6 +82,9 @@ class MenuItem extends StatelessWidget {
           ),
         )
         .addSizedBox(width: double.infinity, height: height)
-        .addInkWell(onTap: onTap);
+        .addInkWell(
+          onTap: onTap,
+          cursor: SystemMouseCursors.click,
+        );
   }
 }

@@ -314,7 +314,12 @@ class _ProjectCardState extends State<ProjectCard> {
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final Duration duration = reduceMotion ? Duration.zero : _hoverDuration;
-    final double height = widget.compact ? 500 : 560;
+    // Grow the card with accessibility text scaling so the fixed-height card
+    // cannot clip its title, subtitle, tags and actions.
+    final double textScale =
+        (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.4);
+    final double height = (widget.compact ? 500 : 560) +
+        (textScale - 1) * (widget.compact ? 180 : 140);
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return LayoutBuilder(
@@ -347,6 +352,7 @@ class _ProjectCardState extends State<ProjectCard> {
         return Semantics(
           button: true,
           label: '${widget.title}. $ksCaseStudy',
+          onTap: widget.onTap,
           child: AnimatedSlide(
             offset: _isHovered && !reduceMotion
                 ? const Offset(0, -0.007)
@@ -434,6 +440,7 @@ class _ProjectCardState extends State<ProjectCard> {
                                   const SizedBox(height: s6),
                                   Text(
                                     widget.subtitle,
+                                    hyphens: Hyphens.hidden,
                                     style: subtitleStyle,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -479,7 +486,7 @@ class _ProjectCardState extends State<ProjectCard> {
   }
 }
 
-class _ProjectCover extends StatelessWidget {
+class _ProjectCover extends StatefulWidget {
   const _ProjectCover({
     required this.source,
     required this.title,
@@ -502,29 +509,60 @@ class _ProjectCover extends StatelessWidget {
   final bool reduceMotion;
   final int cacheWidth;
 
-  ImageProvider<Object> _provider(int cacheWidth) {
-    final ImageProvider<Object> provider = source.startsWith('http')
-        ? NetworkImage(source) as ImageProvider<Object>
-        : AssetImage(source) as ImageProvider<Object>;
-    return ResizeImage(provider, width: cacheWidth);
+  @override
+  State<_ProjectCover> createState() => _ProjectCoverState();
+}
+
+class _ProjectCoverState extends State<_ProjectCover> {
+  ImageProvider<Object>? _provider;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncProvider();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ProjectCover oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.source != widget.source ||
+        oldWidget.cacheWidth != widget.cacheWidth) {
+      _syncProvider();
+    }
+  }
+
+  /// Hover rebuilds used to allocate a fresh [AssetImage] + [ResizeImage] on
+  /// every frame; the decoded provider is stable for a source/width pair.
+  void _syncProvider() {
+    if (widget.source.isEmpty) {
+      _provider = null;
+      return;
+    }
+    final ImageProvider<Object> provider = widget.source.startsWith('http')
+        ? NetworkImage(widget.source) as ImageProvider<Object>
+        : AssetImage(widget.source) as ImageProvider<Object>;
+    _provider = ResizeImage(provider, width: widget.cacheWidth);
   }
 
   @override
   Widget build(BuildContext context) {
+    final String source = widget.source;
+    final Color accent = widget.accent;
+
     return RepaintBoundary(
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
           ColoredBox(color: accent.withValues(alpha: 0.18)),
-          if (source.isEmpty)
+          if (source.isEmpty || _provider == null)
             _CoverFallback(accent: accent)
           else
             AnimatedScale(
-              scale: hovered && !reduceMotion ? 1.035 : 1,
+              scale: widget.hovered && !widget.reduceMotion ? 1.035 : 1,
               duration: const Duration(milliseconds: 360),
               curve: Curves.easeOutCubic,
               child: Image(
-                image: _provider(cacheWidth),
+                image: _provider!,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 errorBuilder: (BuildContext context, Object error,
@@ -553,15 +591,18 @@ class _ProjectCover extends StatelessWidget {
             top: s12,
             left: s12,
             child: _CoverBadge(
-              text: projectNumber,
+              text: widget.projectNumber,
               accent: accent,
             ),
           ),
-          if (category != null && category!.isNotEmpty)
+          if (widget.category != null && widget.category!.isNotEmpty)
             Positioned(
               top: s12,
               right: s12,
-              child: _CoverBadge(text: category!.toUpperCase(), accent: accent),
+              child: _CoverBadge(
+                text: widget.category!.toUpperCase(),
+                accent: accent,
+              ),
             ),
           Positioned(
             left: s16,
@@ -569,7 +610,7 @@ class _ProjectCover extends StatelessWidget {
             bottom: s12,
             child: ExcludeSemantics(
               child: Text(
-                compact ? title.toUpperCase() : '',
+                widget.compact ? widget.title.toUpperCase() : '',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -745,34 +786,43 @@ class _CardActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        InkWell(
-          onTap: onDetails,
-          borderRadius: BorderRadius.circular(4),
-          excludeFromSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: s4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  ksCaseStudy,
-                  style: TextStyle(
-                    color: kWhite,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
+        // Flexible so a large accessibility text scale ellipsizes the label
+        // instead of overflowing the card's action row.
+        Flexible(
+          child: InkWell(
+            onTap: onDetails,
+            borderRadius: BorderRadius.circular(4),
+            mouseCursor: SystemMouseCursors.click,
+            excludeFromSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: s4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      ksCaseStudy,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: kWhite,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: s6),
-                AnimatedSlide(
-                  offset: hovered && !reduceMotion
-                      ? const Offset(0.25, 0)
-                      : Offset.zero,
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  child: Icon(Icons.arrow_forward, size: 15, color: accent),
-                ),
-              ],
+                  const SizedBox(width: s6),
+                  AnimatedSlide(
+                    offset: hovered && !reduceMotion
+                        ? const Offset(0.25, 0)
+                        : Offset.zero,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: Icon(Icons.arrow_forward, size: 15, color: accent),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

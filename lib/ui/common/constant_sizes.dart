@@ -2,8 +2,6 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-
-
 const double s0 = 0.0;
 const double s05 = 0.5;
 const double s08 = 0.8;
@@ -17,7 +15,7 @@ const double s8 = 8.0;
 const double s10 = 10.0;
 const double s12 = 12.0;
 const double s14 = 14.0;
-const double s16 = 14.0;
+const double s16 = 16.0;
 const double s18 = 18.0;
 const double s20 = 20.0;
 const double s24 = 24.0;
@@ -29,6 +27,7 @@ const double s36 = 36.0;
 const double s38 = 38.0;
 const double s40 = 40.0;
 const double s42 = 42.0;
+const double s44 = 44.0;
 const double s48 = 48.0;
 const double s50 = 50.0;
 const double s60 = 60.0;
@@ -119,8 +118,8 @@ Widget spacedDivider = const Column(
 
 Widget verticalSpace(double height) => SizedBox(height: height);
 
-double screenWidth(BuildContext context) => MediaQuery.of(context).size.width;
-double screenHeight(BuildContext context) => MediaQuery.of(context).size.height;
+double screenWidth(BuildContext context) => MediaQuery.sizeOf(context).width;
+double screenHeight(BuildContext context) => MediaQuery.sizeOf(context).height;
 
 double screenHeightFraction(
   BuildContext context, {

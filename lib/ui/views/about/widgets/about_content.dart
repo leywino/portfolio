@@ -44,7 +44,7 @@ class _AboutContentState extends State<AboutContent>
   @override
   Widget build(BuildContext context) {
     final DeviceScreenType deviceType =
-        getDeviceType(MediaQuery.of(context).size);
+        getDeviceType(MediaQuery.sizeOf(context));
     final bool isDesktop = deviceType == DeviceScreenType.desktop;
     final bool isMobile = deviceType == DeviceScreenType.mobile;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -55,73 +55,76 @@ class _AboutContentState extends State<AboutContent>
 
     return Scaffold(
       backgroundColor: kPrimary,
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Center(
-          child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(maxWidth: kdDesktopMaxContentWidth),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                widget.horizontalPadding,
-                widget.topPadding,
-                widget.horizontalPadding,
-                s64,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  AnimatedTextSlideBoxTransition(
-                    controller: _headingController,
-                    text: ksAboutMe,
-                    boxColor: kWhite,
-                    coverColor: kPrimary,
-                    textStyle: (isDesktop
-                            ? textTheme.titleLarge
-                            : textTheme.titleSmall)
-                        ?.copyWith(color: kWhite),
-                  ),
-                  verticalSpaceMedium,
-                  Text(
-                    ksAboutIntro,
-                    style: _bodyStyle(textTheme, isMobile)?.copyWith(
-                      color: kWhite,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: kdDesktopMaxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  widget.horizontalPadding,
+                  widget.topPadding,
+                  widget.horizontalPadding,
+                  s64,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    AnimatedTextSlideBoxTransition(
+                      controller: _headingController,
+                      text: ksAboutMe,
+                      boxColor: kWhite,
+                      coverColor: kPrimary,
+                      textStyle: (isDesktop
+                              ? textTheme.titleLarge
+                              : textTheme.titleSmall)
+                          ?.copyWith(color: kWhite),
                     ),
-                  ),
-                  verticalSpaceLarge,
-                  Divider(color: kBorder, height: s2),
-                  verticalSpaceLarge,
-                  if (isDesktop)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Expanded(flex: 3, child: approach),
-                        const SizedBox(width: s48),
-                        Expanded(
-                          flex: 2,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              skills,
-                              verticalSpaceLarge,
-                              cta,
-                            ],
+                    verticalSpaceMedium,
+                    Text(
+                      ksAboutIntro,
+                      hyphens: Hyphens.hidden,
+                      style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                        color: kWhite,
+                      ),
+                    ),
+                    verticalSpaceLarge,
+                    Divider(color: kBorder, height: s2),
+                    verticalSpaceLarge,
+                    if (isDesktop)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(flex: 3, child: approach),
+                          const SizedBox(width: s48),
+                          Expanded(
+                            flex: 2,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                skills,
+                                verticalSpaceLarge,
+                                cta,
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    )
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        approach,
-                        verticalSpaceLarge,
-                        skills,
-                        verticalSpaceLarge,
-                        cta,
-                      ],
-                    ),
-                ],
+                        ],
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          approach,
+                          verticalSpaceLarge,
+                          skills,
+                          verticalSpaceLarge,
+                          cta,
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -161,6 +164,7 @@ class _AboutContentState extends State<AboutContent>
         verticalSpaceMedium,
         Text(
           ksAboutApproachBody,
+          hyphens: Hyphens.hidden,
           // Directly on the page background: use the brighter body color for
           // readable contrast rather than the muted card color.
           style: _bodyStyle(textTheme, isMobile)?.copyWith(color: kWhite),
@@ -200,6 +204,7 @@ class _AboutContentState extends State<AboutContent>
           verticalSpaceSmall,
           Text(
             ksAboutCtaBody,
+            hyphens: Hyphens.hidden,
             style: _bodyStyle(textTheme, isMobile),
           ),
           verticalSpaceLarge,

@@ -48,9 +48,12 @@ class TypewriterText extends StatefulWidget {
 class _TypewriterTextState extends State<TypewriterText>
     with SingleTickerProviderStateMixin {
   late AnimationController _blinkController;
+  late CurvedAnimation _blinkCurve;
   late Animation<double> _blinkAnimation;
   bool _cursorVisible = false;
   bool _reduceMotion = false;
+  Color? _caretColor;
+  double _caretHeight = 28;
 
   @override
   void initState() {
@@ -60,9 +63,11 @@ class _TypewriterTextState extends State<TypewriterText>
       duration: widget.blinkDuration,
       value: 1,
     );
-    _blinkAnimation = Tween<double>(begin: 1, end: 0).animate(
-      CurvedAnimation(parent: _blinkController, curve: Curves.easeInOut),
+    _blinkCurve = CurvedAnimation(
+      parent: _blinkController,
+      curve: Curves.easeInOut,
     );
+    _blinkAnimation = Tween<double>(begin: 1, end: 0).animate(_blinkCurve);
     widget.controller.addStatusListener(_handleStatus);
     widget.controller.addListener(_handleTick);
     _cursorVisible = _shouldAnimateCursor;
@@ -72,6 +77,8 @@ class _TypewriterTextState extends State<TypewriterText>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _syncTextMetrics();
+
     final bool reduceMotion =
         (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
             (MediaQuery.maybeOf(context)?.accessibleNavigation ?? false);
@@ -80,12 +87,18 @@ class _TypewriterTextState extends State<TypewriterText>
     if (_reduceMotion) {
       _blinkController.stop();
       _cursorVisible = false;
+    } else {
+      _syncCursor();
     }
   }
 
   @override
   void didUpdateWidget(covariant TypewriterText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.style != widget.style ||
+        oldWidget.cursorColor != widget.cursorColor) {
+      _syncTextMetrics();
+    }
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeStatusListener(_handleStatus);
       oldWidget.controller.removeListener(_handleTick);
@@ -93,6 +106,18 @@ class _TypewriterTextState extends State<TypewriterText>
       widget.controller.addListener(_handleTick);
       _syncCursor();
     }
+  }
+
+  /// Resolves the caret colour and height once per dependency change instead
+  /// of once per animation tick.
+  void _syncTextMetrics() {
+    final TextStyle style = widget.style ?? const TextStyle();
+    final double fontSize =
+        MediaQuery.textScalerOf(context).scale(style.fontSize ?? 24);
+    _caretHeight = fontSize * 1.12;
+    _caretColor = widget.cursorColor ??
+        style.color ??
+        Theme.of(context).colorScheme.primary;
   }
 
   bool get _shouldAnimateCursor =>
@@ -150,6 +175,7 @@ class _TypewriterTextState extends State<TypewriterText>
   void dispose() {
     widget.controller.removeStatusListener(_handleStatus);
     widget.controller.removeListener(_handleTick);
+    _blinkCurve.dispose();
     _blinkController.dispose();
     super.dispose();
   }
@@ -165,32 +191,36 @@ class _TypewriterTextState extends State<TypewriterText>
       );
     }
 
-    return AnimatedBuilder(
-      animation: widget.controller,
-      builder: (BuildContext context, Widget? child) {
-        final double progress =
-            (widget.controller.value / widget.typingFraction).clamp(0.0, 1.0);
-        final int typedLength = (widget.text.length * progress).round();
-        final String typedText = widget.text.substring(0, typedLength);
-        final TextStyle style = widget.style ?? const TextStyle();
-        final double caretHeight = (style.fontSize ?? 24) * 1.12;
+    // The hidden full-text copy only reserves the final footprint; it never
+    // changes while typing, so it is supplied as the builder's cached child.
+    final Widget footprint = ExcludeSemantics(
+      child: Opacity(
+        opacity: 0,
+        child: Text(
+          widget.text,
+          style: widget.style,
+          textAlign: widget.textAlign,
+          maxLines: widget.maxLines,
+        ),
+      ),
+    );
 
-        return Semantics(
-          label: widget.text,
-          child: ExcludeSemantics(
-            child: Stack(
+    return Semantics(
+      label: widget.text,
+      child: ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: widget.controller,
+          child: footprint,
+          builder: (BuildContext context, Widget? child) {
+            final double progress =
+                (widget.controller.value / widget.typingFraction)
+                    .clamp(0.0, 1.0);
+            final int typedLength = (widget.text.length * progress).round();
+            final String typedText = widget.text.substring(0, typedLength);
+
+            return Stack(
               children: <Widget>[
-                // Reserves the final footprint so the hero layout never shifts
-                // while the text is being typed.
-                Opacity(
-                  opacity: 0,
-                  child: Text(
-                    widget.text,
-                    style: widget.style,
-                    textAlign: widget.textAlign,
-                    maxLines: widget.maxLines,
-                  ),
-                ),
+                child!,
                 Positioned(
                   top: 0,
                   left: 0,
@@ -203,10 +233,9 @@ class _TypewriterTextState extends State<TypewriterText>
                           alignment: PlaceholderAlignment.middle,
                           child: _Caret(
                             visible: _cursorVisible,
-                            height: caretHeight,
+                            height: _caretHeight,
                             width: widget.cursorWidth,
-                            color: widget.cursorColor ??
-                                style.color ??
+                            color: _caretColor ??
                                 Theme.of(context).colorScheme.primary,
                             fadeDuration: widget.cursorFadeDuration,
                             blink: _blinkAnimation,
@@ -219,10 +248,10 @@ class _TypewriterTextState extends State<TypewriterText>
                   ),
                 ),
               ],
-            ),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
     );
   }
 }

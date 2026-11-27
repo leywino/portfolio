@@ -26,8 +26,16 @@ class _FooterSectionState extends State<FooterSection>
   late AnimationController _textController;
   final List<Interval> _sliderIntervals = [];
   double _footerHeight = 250;
+  Size? _lastSize;
   bool _isDisposed = false;
   bool _hasStartedAnimation = false;
+  bool _reduceMotion = false;
+
+  static final TextStyle _footerTextStyle = TextStyle(
+    color: kLightGray,
+    fontFamily: 'JetBrainsMono',
+    fontFamilyFallback: const <String>['NotoSans', 'NotoColorEmoji'],
+  );
 
   @override
   void initState() {
@@ -55,6 +63,28 @@ class _FooterSectionState extends State<FooterSection>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final Size size = MediaQuery.sizeOf(context);
+    if (_lastSize != size) {
+      _lastSize = size;
+      final DeviceScreenType deviceType = getDeviceType(size);
+      if (deviceType == DeviceScreenType.tablet) {
+        _footerHeight = size.height * 0.3;
+      } else if (deviceType == DeviceScreenType.mobile) {
+        _footerHeight = 270;
+      } else {
+        _footerHeight = 250;
+      }
+    }
+
+    _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_reduceMotion) {
+      _revealInstantly();
+    }
+  }
+
+  @override
   void dispose() {
     if (_isDisposed) return;
     _isDisposed = true;
@@ -66,14 +96,32 @@ class _FooterSectionState extends State<FooterSection>
   void _startAnimation() async {
     if (_isDisposed || _hasStartedAnimation) return;
     _hasStartedAnimation = true;
+    if (_reduceMotion) {
+      _revealInstantly();
+      return;
+    }
     _sliderController.forward();
-    await Future.delayed(duration1000);
-    if (_isDisposed) return;
+    await Future<void>.delayed(duration1000);
+    if (_isDisposed || !mounted) return;
     _textController.forward();
   }
 
+  /// Reduced motion: show the finished footer immediately without running the
+  /// sweeping sliders or the text reveal.
+  void _revealInstantly() {
+    _hasStartedAnimation = true;
+    if (_sliderController.value < 1) _sliderController.value = 1;
+    if (_textController.value < 1) _textController.value = 1;
+  }
+
   void _scrollToUp() {
-    widget._viewModel.scrollController!.animateTo(
+    final ScrollController? controller = widget._viewModel.scrollController;
+    if (controller == null || !controller.hasClients) return;
+    if (_reduceMotion) {
+      controller.jumpTo(0);
+      return;
+    }
+    controller.animateTo(
       0,
       duration: duration500,
       curve: Curves.easeInOut,
@@ -174,37 +222,25 @@ class _FooterSectionState extends State<FooterSection>
   @override
   Widget build(BuildContext context) {
     final DeviceScreenType currentDeviceType =
-        getDeviceType(MediaQuery.of(context).size);
-
-    if (currentDeviceType == DeviceScreenType.tablet) {
-      _footerHeight = screenHeight(context) * 0.3;
-    } else if (currentDeviceType == DeviceScreenType.mobile) {
-      _footerHeight = 270;
-    } else {
-      _footerHeight = 250;
-    }
+        getDeviceType(MediaQuery.sizeOf(context));
 
     return VisibilityDetector(
       key: const ValueKey("footer_section"),
-      onVisibilityChanged: (info) {
-        if (!context.mounted) return;
+      onVisibilityChanged: (VisibilityInfo info) {
+        if (!mounted || _isDisposed) return;
         if (info.visibleFraction > 0.5) {
           _startAnimation();
-        } else {
-          if (_sliderController.isCompleted || _sliderController.value == 1.0) {
-            _resetControllers();
-          }
+        } else if (!_reduceMotion &&
+            (_sliderController.isCompleted || _sliderController.value == 1.0)) {
+          _resetControllers();
         }
       },
       child: DefaultTextStyle(
-        style: TextStyle(
-            color: kLightGray,
-            fontFamily: "NotoSans",
-            fontFamilyFallback: const ["NotoSans", "NotoColorEmoji"]),
+        style: _footerTextStyle,
         child: <Widget>[
-          ...List.generate(
+          ...List<Widget>.generate(
             5,
-            (index) => CustomSlider(
+            (int index) => CustomSlider(
               width: screenWidth(context),
               height: _footerHeight,
               animation: _sliderController,
@@ -216,14 +252,13 @@ class _FooterSectionState extends State<FooterSection>
           _buildChildren(currentDeviceType)
               .addSizedBox(width: screenWidth(context)),
         ].addStack(),
-      ).addContainer(
-        height: _footerHeight,
-        width: screenWidth(context),
-        decoration: BoxDecoration(
-          color: kSurface,
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
-      ),
+      ).addConstrainedBox(minHeight: _footerHeight).addContainer(
+            width: screenWidth(context),
+            decoration: BoxDecoration(
+              color: kSurface,
+              border: Border(top: BorderSide(color: kBorder)),
+            ),
+          ),
     );
   }
 }

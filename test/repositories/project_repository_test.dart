@@ -32,16 +32,32 @@ void main() {
       final List<ProjectItemData> projects =
           await ProjectRepository().fetchProjects();
 
-      expect(projects, hasLength(4));
+      expect(projects, hasLength(3));
       expect(
         projects.map((ProjectItemData p) => p.title),
         containsAll(<String>[
-          'Leywino Portfolio',
-          'Led Zeppelin Wallpapers',
+          'AnimeTint',
+          'WakePoint',
+          'Almanac',
         ]),
       );
       expect(projects.first.image, isNotEmpty);
       expect(projects.first.projectAssets, isNotEmpty);
+    });
+
+    test('every bundled project artwork exists in the asset bundle', () async {
+      final List<ProjectItemData> projects =
+          await ProjectRepository().fetchProjects();
+
+      for (final ProjectItemData project in projects) {
+        expect(project.image, isNotEmpty, reason: project.title);
+        // Throws if the file is missing or its directory is not declared in
+        // pubspec.yaml, which is how the previous broken artwork slipped in.
+        await rootBundle.load(project.image);
+        for (final String asset in project.projectAssets) {
+          await rootBundle.load(asset);
+        }
+      }
     });
 
     test('parses projects from an injected asset bundle', () async {

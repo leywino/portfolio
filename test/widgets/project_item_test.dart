@@ -123,6 +123,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('ProjectItemSm survives large accessibility text at 320px',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.4),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProjectItemSm(
+              projectNumber: '01',
+              title: 'A very long project title that wraps',
+              subtitle: 'FLUTTER WEB / ANDROID / TOOLING',
+              imageUrl: _image,
+              containerColor: kPrimary,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('A very long project title that wraps'), findsOneWidget);
+  });
+
+  testWidgets('ProjectDetailDialog survives large text at 320px',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(320, 720);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.4),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: Scaffold(
+          body: ProjectDetailDialog(project: buildProjectItem()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Test Project'), findsOneWidget);
+  });
+
   testWidgets('ProjectDetailDialog renders at a mobile size',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);

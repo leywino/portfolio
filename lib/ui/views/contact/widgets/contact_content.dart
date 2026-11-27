@@ -47,7 +47,7 @@ class _ContactContentState extends State<ContactContent>
   @override
   Widget build(BuildContext context) {
     final DeviceScreenType deviceType =
-        getDeviceType(MediaQuery.of(context).size);
+        getDeviceType(MediaQuery.sizeOf(context));
     final bool isDesktop = deviceType == DeviceScreenType.desktop;
     final bool isMobile = deviceType == DeviceScreenType.mobile;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -57,79 +57,83 @@ class _ContactContentState extends State<ContactContent>
 
     return Scaffold(
       backgroundColor: kPrimary,
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Center(
-          child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(maxWidth: kdDesktopMaxContentWidth),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                widget.horizontalPadding,
-                widget.topPadding,
-                widget.horizontalPadding,
-                s64,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  AnimatedTextSlideBoxTransition(
-                    controller: _headingController,
-                    text: ksContactTitle,
-                    boxColor: kWhite,
-                    coverColor: kPrimary,
-                    textStyle: (isDesktop
-                            ? textTheme.titleLarge
-                            : textTheme.titleSmall)
-                        ?.copyWith(color: kWhite),
-                  ),
-                  verticalSpaceMedium,
-                  Text(
-                    ksWorkingTogether,
-                    style:
-                        (isMobile ? textTheme.bodyLarge : textTheme.labelLarge)
-                            ?.copyWith(
-                      color: kWhite,
-                      fontFamily: 'JetBrainsMono',
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: kdDesktopMaxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  widget.horizontalPadding,
+                  widget.topPadding,
+                  widget.horizontalPadding,
+                  s64,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    AnimatedTextSlideBoxTransition(
+                      controller: _headingController,
+                      text: ksContactTitle,
+                      boxColor: kWhite,
+                      coverColor: kPrimary,
+                      textStyle: (isDesktop
+                              ? textTheme.titleLarge
+                              : textTheme.titleSmall)
+                          ?.copyWith(color: kWhite),
                     ),
-                  ),
-                  verticalSpaceSmall,
-                  Text(
-                    ksOpenToWork,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: kCoralPink,
-                      fontFamily: 'JetBrainsMono',
+                    verticalSpaceMedium,
+                    Text(
+                      ksWorkingTogether,
+                      style: (isMobile
+                              ? textTheme.bodyLarge
+                              : textTheme.labelLarge)
+                          ?.copyWith(
+                        color: kWhite,
+                        fontFamily: 'JetBrainsMono',
+                      ),
                     ),
-                  ),
-                  verticalSpaceSmall,
-                  Text(
-                    ksContactSupporting,
-                    // On the page background, so use the higher-contrast body
-                    // color instead of the muted card text color.
-                    style: _bodyStyle(textTheme, isMobile)?.copyWith(
-                      color: kWhite,
+                    verticalSpaceSmall,
+                    Text(
+                      ksOpenToWork,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kCoralPink,
+                        fontFamily: 'JetBrainsMono',
+                      ),
                     ),
-                  ),
-                  verticalSpaceMassive,
-                  if (isDesktop)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Expanded(flex: 5, child: details),
-                        const SizedBox(width: s32),
-                        Expanded(flex: 4, child: socials),
-                      ],
-                    )
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        details,
-                        verticalSpaceLarge,
-                        socials,
-                      ],
+                    verticalSpaceSmall,
+                    Text(
+                      ksContactSupporting,
+                      hyphens: Hyphens.hidden,
+                      // On the page background, so use the higher-contrast body
+                      // color instead of the muted card text color.
+                      style: _bodyStyle(textTheme, isMobile)?.copyWith(
+                        color: kWhite,
+                      ),
                     ),
-                ],
+                    verticalSpaceMassive,
+                    if (isDesktop)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(flex: 5, child: details),
+                          const SizedBox(width: s32),
+                          Expanded(flex: 4, child: socials),
+                        ],
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          details,
+                          verticalSpaceLarge,
+                          socials,
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -245,7 +249,6 @@ class _ContactContentState extends State<ContactContent>
           onPressed: () => _copyToClipboard(context, value, successMessage),
           icon: Icon(copied ? Icons.check : Icons.copy, size: s18),
           color: copied ? kSecondary : kLightGray,
-          visualDensity: VisualDensity.compact,
           tooltip: copied ? ksCopied : ksCopy,
         ),
       ],

@@ -1,56 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constant_colors.dart';
 
+/// A single footer "wipe" bar driven by the shared footer controller.
+///
+/// Values are derived from [animation] during build instead of pre-building
+/// tweens and [CurvedAnimation]s, which allocated a new animation graph on
+/// every footer rebuild and could never be disposed.
 class CustomSlider extends AnimatedWidget {
-  CustomSlider({
+  const CustomSlider({
     super.key,
     required this.width,
     required this.height,
-    required this.animation,
     this.color = kBlack,
     this.isForward = true,
     required this.interval,
-  })  : forward = Tween<double>(begin: 0, end: width)
-            .chain(
-              CurveTween(
-                curve: interval,
-              ),
-            )
-            .animate(
-              CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeInOut,
-              ),
-            ),
-        backward = Tween<double>(begin: width, end: 0).animate(
-          CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeInOut,
-          ),
-        ),
-        super(listenable: animation);
+    required this.animation,
+  }) : super(listenable: animation);
+
   final Animation<double> animation;
-  final Interval interval;
   final double width;
   final double height;
   final Color color;
   final bool isForward;
-
-  final Animation<double> forward;
-  final Animation<double> backward;
+  final Interval interval;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: isForward ? forward.value : backward.value,
+    final double eased = Curves.easeInOut.transform(animation.value);
+    final double progress = isForward ? interval.transform(eased) : 1 - eased;
+
+    return SizedBox(
+      width: width * progress.clamp(0.0, 1.0),
       height: height,
-      decoration: BoxDecoration(
-        color: color,
-        border: Border.all(
-          color: color,
-          strokeAlign: BorderSide.strokeAlignOutside,
-        ),
-      ),
+      child: ColoredBox(color: color),
     );
   }
 }

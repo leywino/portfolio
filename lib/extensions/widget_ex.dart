@@ -102,9 +102,15 @@ extension WidgetEx on Widget {
     );
   }
 
-  Widget addInkWell({required VoidCallback onTap}) {
+  Widget addInkWell({
+    required VoidCallback onTap,
+    MouseCursor? cursor,
+    bool excludeFromSemantics = false,
+  }) {
     return InkWell(
       onTap: onTap,
+      mouseCursor: cursor,
+      excludeFromSemantics: excludeFromSemantics,
       child: this,
     );
   }
@@ -121,8 +127,10 @@ extension WidgetEx on Widget {
     Key? key,
     required Function(VisibilityInfo) onDetectVisibility,
   }) {
+    // A generated [UniqueKey] here would recreate the detector's state on every
+    // rebuild, resetting visibility thresholds and re-firing callbacks.
     return VisibilityDetector(
-      key: key ?? UniqueKey(),
+      key: key ?? const ValueKey<String>('visibility_detector'),
       onVisibilityChanged: onDetectVisibility,
       child: this,
     );

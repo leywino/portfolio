@@ -1,12 +1,13 @@
 {
-    "name": "personal_portfolio",
-    "short_name": "personal_portfolio",
+    "name": "Muhammad Arshad — Flutter Developer",
+    "short_name": "M. Arshad",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#16130F",
+    "theme_color": "#16130F",
+    "description": "Portfolio of Muhammad Arshad — Flutter developer building calm, high-craft mobile and web experiences.",
+    "lang": "en",
+    "dir": "ltr",
     "prefer_related_applications": false,
     "icons": [
         {

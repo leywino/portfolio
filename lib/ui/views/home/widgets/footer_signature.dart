@@ -18,7 +18,7 @@ class FooterSignature extends StatelessWidget {
     return <Widget>[
       IconButton(
         onPressed: scrollToUp,
-        tooltip: 'Back to top',
+        tooltip: ksBackToTop,
         icon: Icon(
           Icons.keyboard_arrow_up,
           color: kLightGray,

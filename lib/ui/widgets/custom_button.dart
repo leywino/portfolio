@@ -34,71 +34,91 @@ class CustomButton extends StatefulWidget {
 }
 
 class _CustomButtonState extends State<CustomButton> {
+  static const TextStyle _desktopTextStyle = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.bold,
+  );
+  static const TextStyle _mobileTextStyle = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
+  );
+  static const EdgeInsets _desktopPadding =
+      EdgeInsets.symmetric(horizontal: 40, vertical: 8);
+  static const EdgeInsets _tabletPadding =
+      EdgeInsets.symmetric(horizontal: 24, vertical: 10);
+  static const EdgeInsets _mobilePadding =
+      EdgeInsets.symmetric(horizontal: 18, vertical: 11);
+  static const Duration _hoverDuration = Duration(milliseconds: 200);
+
   bool _isHovering = false;
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = getValueForScreenType<TextStyle>(
+    final TextStyle textStyle = getValueForScreenType<TextStyle>(
       context: context,
-      desktop: const TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
-      mobile: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-      ),
+      desktop: _desktopTextStyle,
+      mobile: _mobileTextStyle,
     );
 
-    final padding = getValueForScreenType<EdgeInsets>(
+    final EdgeInsets padding = getValueForScreenType<EdgeInsets>(
       context: context,
-      desktop: const EdgeInsets.symmetric(horizontal: 40, vertical: 8),
-      tablet: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      mobile: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      desktop: _desktopPadding,
+      tablet: _tabletPadding,
+      mobile: _mobilePadding,
     );
+    final bool reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovering = true),
-      onExit: (_) => setState(() => _isHovering = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: TranslateOnHover(
-          y: widget.translateYOnHover,
-          child: ScaleOnHover(
-            scale: widget.scaleOnHover,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
-              padding: padding,
-              decoration: BoxDecoration(
-                color: _isHovering
-                    ? widget.hoverBackgroundColor
-                    : widget.defaultBackgroundColor,
-                // borderRadius: BorderRadius.circular(8),
-                border: Border.all(
+    return Semantics(
+      button: true,
+      label: widget.text,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => _setHovering(true),
+        onExit: (_) => _setHovering(false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: TranslateOnHover(
+            y: widget.translateYOnHover,
+            child: ScaleOnHover(
+              scale: widget.scaleOnHover,
+              child: AnimatedContainer(
+                duration: reduceMotion ? Duration.zero : _hoverDuration,
+                curve: Curves.easeInOut,
+                // Guarantees a comfortable touch target on phones while
+                // preserving the larger desktop proportions.
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                padding: padding,
+                decoration: BoxDecoration(
                   color: _isHovering
                       ? widget.hoverBackgroundColor
-                      : widget.defaultBorderColor,
-                  width: 2,
+                      : widget.defaultBackgroundColor,
+                  border: Border.all(
+                    color: _isHovering
+                        ? widget.hoverBackgroundColor
+                        : widget.defaultBorderColor,
+                    width: 2,
+                  ),
+                  boxShadow: _isHovering
+                      ? null
+                      : <BoxShadow>[
+                          BoxShadow(
+                            color: widget.defaultBoxShadowColor,
+                            offset: const Offset(-4, 4),
+                            blurRadius: 0,
+                            spreadRadius: 0,
+                          ),
+                        ],
                 ),
-                boxShadow: _isHovering
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: widget.defaultBoxShadowColor,
-                          offset: const Offset(-4, 4),
-                          blurRadius: 0,
-                          spreadRadius: 0,
-                        ),
-                      ],
-              ),
-              child: Text(
-                widget.text,
-                style: textStyle.copyWith(
-                  color: _isHovering
-                      ? widget.hoverTextColor
-                      : widget.defaultTextColor,
+                child: Text(
+                  widget.text,
+                  textAlign: TextAlign.center,
+                  style: textStyle.copyWith(
+                    color: _isHovering
+                        ? widget.hoverTextColor
+                        : widget.defaultTextColor,
+                  ),
                 ),
               ),
             ),
@@ -106,5 +126,10 @@ class _CustomButtonState extends State<CustomButton> {
         ),
       ),
     );
+  }
+
+  void _setHovering(bool hovering) {
+    if (_isHovering == hovering || !mounted) return;
+    setState(() => _isHovering = hovering);
   }
 }

@@ -34,19 +34,25 @@ class IntroSocials extends StatelessWidget {
         ).addInkWell(
           onTap: ksGithubLink.launchWebsite,
         ),
-        Text(
-          ksSlash,
-          style: TextStyle(color: kInkSubtle),
-        ).addCenter().addSizedBox(
-              width: s50,
-            ),
+        SizedBox(
+          width: s24,
+          child: Text(
+            ksSlash,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kInkSubtle),
+          ),
+        ),
         AnimatedHoverLink(
           label: ksLinkedIn,
           controller: _animationController,
         ).addInkWell(
           onTap: ksLinkedInLink.launchWebsite,
         ),
-      ].addRow(),
+      ].addWrap(
+        spacing: s8,
+        vSpacing: s4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+      ),
     );
   }
 }

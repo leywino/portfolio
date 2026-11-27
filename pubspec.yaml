@@ -47,4 +47,5 @@ flutter:
     - assets/images/led_zeppelin/
     - assets/images/
     - assets/images/tools/
+    - assets/images/projects/
     - assets/data/projects.json

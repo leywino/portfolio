@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 extension ContextResponsiveExtension on BuildContext {
   T adaptive<T>(T mobile, T desktop, [T? tablet]) {
-    final width = MediaQuery.of(this).size.width;
+    final width = MediaQuery.sizeOf(this).width;
 
     if (width < 600) {
       return mobile;
@@ -14,13 +14,12 @@ extension ContextResponsiveExtension on BuildContext {
   }
 }
 
-
 double widthOfScreen(BuildContext context) {
-  return MediaQuery.of(context).size.width;
+  return MediaQuery.sizeOf(context).width;
 }
 
 double heightOfScreen(BuildContext context) {
-  return MediaQuery.of(context).size.height;
+  return MediaQuery.sizeOf(context).height;
 }
 
 double assignHeight(
