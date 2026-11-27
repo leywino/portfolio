@@ -133,15 +133,20 @@ class _IntroSectionState extends State<IntroSection>
             )
           else
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                IntroSocials(animationController: _animationController),
+                Flexible(
+                  child: IntroSocials(
+                    animationController: _animationController,
+                  ),
+                ),
                 Container(
                   width: s1,
                   height: s20,
                   margin: const EdgeInsets.symmetric(horizontal: s24),
                   color: kBorder,
                 ),
-                const IntroTools(),
+                const Flexible(child: IntroTools()),
               ],
             ),
           const SizedBox(height: s40),
@@ -189,12 +194,14 @@ class _HeroLinkState extends State<_HeroLink> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Text(
-                    widget.label,
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          color: color,
-                          fontWeight: FontWeight.w600,
-                        ),
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
                   ),
                   const SizedBox(width: s8),
                   AnimatedSlide(

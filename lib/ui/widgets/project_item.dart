@@ -330,7 +330,7 @@ class _ProjectCardState extends State<ProjectCard> {
     // Grow the card content with accessibility text scaling so the card
     // cannot clip its title, subtitle, tags and actions.
     final double textScale =
-        (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.4);
+        (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool highlighted = _isHovered || _isFocused;
 

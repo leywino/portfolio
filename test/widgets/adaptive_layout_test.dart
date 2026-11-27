@@ -20,11 +20,22 @@ class _Scenario {
 const List<_Scenario> _scenarios = <_Scenario>[
   _Scenario(Size(320, 568), 1.0, 'narrow phone'),
   _Scenario(Size(320, 568), 1.3, 'narrow phone / large text'),
+  _Scenario(Size(320, 568), 2.0, 'narrow phone / 200% text'),
+  _Scenario(Size(360, 800), 1.0, 'small phone'),
+  _Scenario(Size(390, 844), 1.0, 'phone'),
   _Scenario(Size(390, 844), 1.3, 'phone / large text'),
+  _Scenario(Size(390, 844), 2.0, 'phone / 200% text'),
+  _Scenario(Size(430, 932), 1.0, 'large phone'),
+  _Scenario(Size(600, 960), 1.0, 'small tablet'),
+  _Scenario(Size(768, 1024), 1.0, 'tablet'),
   _Scenario(Size(820, 1180), 1.3, 'tablet / large text'),
+  _Scenario(Size(950, 900), 1.0, 'small desktop'),
   _Scenario(Size(1280, 800), 1.0, 'desktop'),
+  _Scenario(Size(1440, 900), 1.0, 'wide desktop'),
+  _Scenario(Size(1920, 1080), 1.0, 'large desktop'),
   _Scenario(Size(844, 390), 1.0, 'short landscape'),
   _Scenario(Size(844, 390), 1.3, 'short landscape / large text'),
+  _Scenario(Size(844, 390), 2.0, 'short landscape / 200% text'),
 ];
 
 const List<Widget> _views = <Widget>[

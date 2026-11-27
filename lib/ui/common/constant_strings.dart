@@ -131,7 +131,7 @@ const List<String> ksExperienceTagsCommunity = <String>[
   "Community",
 ];
 
-const String ksGithub = "Github";
+const String ksGithub = "GitHub";
 const String ksLinkedIn = "LinkedIn";
 const String ksDiscord = "Discord";
 const String ksSlash = "/";

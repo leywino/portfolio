@@ -26,14 +26,17 @@ class IntroName extends StatelessWidget {
       height: 1.02,
     );
 
-    return RepaintBoundary(
-      child: TypewriterText(
-        text: ksRealName,
-        controller: animationController,
-        style: nameStyle,
-        cursorColor: kGold,
-        cursorWidth: 3,
-        maxLines: 2,
+    return Semantics(
+      header: true,
+      child: RepaintBoundary(
+        child: TypewriterText(
+          text: ksRealName,
+          controller: animationController,
+          style: nameStyle,
+          cursorColor: kGold,
+          cursorWidth: 3,
+          maxLines: 2,
+        ),
       ),
     );
   }

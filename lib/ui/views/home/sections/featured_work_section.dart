@@ -180,7 +180,9 @@ class _FeaturedProjectState extends State<_FeaturedProject> {
 
     return Semantics(
       button: true,
+      excludeSemantics: true,
       label: '$ksCaseStudy: ${widget.project.title}',
+      onTap: widget.onTap,
       child: AnimatedContainer(
         duration: duration,
         curve: kStandardCurve,
@@ -503,43 +505,39 @@ class _ViewAllActionState extends State<_ViewAllAction> {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.centerLeft,
-      child: Semantics(
-        button: true,
-        label: ksAllProjects,
-        child: InkWell(
-          onTap: widget.onTap,
-          onHover: (bool value) => setState(() => _hovered = value),
-          borderRadius: BorderRadius.circular(s4),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: s44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: s10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      'View all projects',
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                            color: _hovered ? kGold : kInk,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
+      child: InkWell(
+        onTap: widget.onTap,
+        onHover: (bool value) => setState(() => _hovered = value),
+        borderRadius: BorderRadius.circular(s4),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: s44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: s10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Flexible(
+                  child: Text(
+                    'View all projects',
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                          color: _hovered ? kGold : kInk,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
-                  const SizedBox(width: s8),
-                  AnimatedSlide(
-                    offset: _hovered ? const Offset(0.2, 0) : Offset.zero,
-                    duration:
-                        context.reduceMotion ? Duration.zero : durationHover,
-                    curve: kStandardCurve,
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      size: s16,
-                      color: _hovered ? kGold : kInk,
-                    ),
+                ),
+                const SizedBox(width: s8),
+                AnimatedSlide(
+                  offset: _hovered ? const Offset(0.2, 0) : Offset.zero,
+                  duration:
+                      context.reduceMotion ? Duration.zero : durationHover,
+                  curve: kStandardCurve,
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: s16,
+                    color: _hovered ? kGold : kInk,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

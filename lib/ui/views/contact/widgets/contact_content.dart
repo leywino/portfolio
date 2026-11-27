@@ -61,17 +61,20 @@ class _ContactContentState extends State<ContactContent>
                 const SizedBox(height: s16),
                 LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
-                    return AnimatedTextSlideBoxTransition(
-                      controller: _headingController,
-                      text: ksWorkingTogether,
-                      boxColor: kGold,
-                      coverColor: kGround,
-                      textStyle: (isDesktop
-                              ? textTheme.displaySmall
-                              : textTheme.headlineMedium)
-                          ?.copyWith(color: kInk),
-                      maxLines: 2,
-                      width: constraints.maxWidth,
+                    return Semantics(
+                      header: true,
+                      child: AnimatedTextSlideBoxTransition(
+                        controller: _headingController,
+                        text: ksWorkingTogether,
+                        boxColor: kGold,
+                        coverColor: kGround,
+                        textStyle: (isDesktop
+                                ? textTheme.displaySmall
+                                : textTheme.headlineMedium)
+                            ?.copyWith(color: kInk),
+                        maxLines: 2,
+                        width: constraints.maxWidth,
+                      ),
                     );
                   },
                 ),

@@ -201,12 +201,14 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
               children: <Widget>[
                 Container(width: s16, height: s2, color: kGold),
                 const SizedBox(width: s8),
-                Text(
-                  ksSelectedWork,
-                  style: textTheme.bodySmall!.copyWith(
-                    color: kGold,
-                    letterSpacing: 3,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    ksSelectedWork,
+                    style: textTheme.bodySmall!.copyWith(
+                      color: kGold,
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -224,7 +226,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
           ],
         ),
         const SizedBox(height: s12),
-        title,
+        Semantics(header: true, child: title),
         const SizedBox(height: s10),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 660),

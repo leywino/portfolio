@@ -65,15 +65,18 @@ class _ExperienceContentState extends State<ExperienceContent>
               children: <Widget>[
                 const SectionLabel(text: 'Career'),
                 const SizedBox(height: s16),
-                AnimatedTextSlideBoxTransition(
-                  controller: _headingController,
-                  text: ksExperienceTitle,
-                  boxColor: kGold,
-                  coverColor: kGround,
-                  textStyle: (isDesktop
-                          ? textTheme.displaySmall
-                          : textTheme.headlineMedium)
-                      ?.copyWith(color: kInk),
+                Semantics(
+                  header: true,
+                  child: AnimatedTextSlideBoxTransition(
+                    controller: _headingController,
+                    text: ksExperienceTitle,
+                    boxColor: kGold,
+                    coverColor: kGround,
+                    textStyle: (isDesktop
+                            ? textTheme.displaySmall
+                            : textTheme.headlineMedium)
+                        ?.copyWith(color: kInk),
+                  ),
                 ),
                 const SizedBox(height: s20),
                 ConstrainedBox(

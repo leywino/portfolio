@@ -59,15 +59,18 @@ class _AboutContentState extends State<AboutContent>
               children: <Widget>[
                 const SectionLabel(text: 'Profile'),
                 const SizedBox(height: s16),
-                AnimatedTextSlideBoxTransition(
-                  controller: _headingController,
-                  text: ksAboutMe,
-                  boxColor: kGold,
-                  coverColor: kGround,
-                  textStyle: (isDesktop
-                          ? textTheme.displaySmall
-                          : textTheme.headlineMedium)
-                      ?.copyWith(color: kInk),
+                Semantics(
+                  header: true,
+                  child: AnimatedTextSlideBoxTransition(
+                    controller: _headingController,
+                    text: ksAboutMe,
+                    boxColor: kGold,
+                    coverColor: kGround,
+                    textStyle: (isDesktop
+                            ? textTheme.displaySmall
+                            : textTheme.headlineMedium)
+                        ?.copyWith(color: kInk),
+                  ),
                 ),
                 const SizedBox(height: s20),
                 ConstrainedBox(

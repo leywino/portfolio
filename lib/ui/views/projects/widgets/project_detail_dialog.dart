@@ -75,6 +75,8 @@ class _ProjectDetailDialogState extends State<ProjectDetailDialog> {
             _stepScreen(-1, screens.length),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
             _stepScreen(1, screens.length),
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).maybePop(),
       },
       child: Focus(
         autofocus: true,
@@ -206,13 +208,16 @@ class _ProjectDetailDialogState extends State<ProjectDetailDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          project.title.isEmpty ? ksUntitledProject : project.title,
-          style: textTheme.titleSmall!.copyWith(
-            color: kInk,
-            fontSize: isMobile ? 25 : 32,
-            height: 1.15,
-            letterSpacing: -0.5,
+        Semantics(
+          header: true,
+          child: Text(
+            project.title.isEmpty ? ksUntitledProject : project.title,
+            style: textTheme.titleSmall!.copyWith(
+              color: kInk,
+              fontSize: isMobile ? 25 : 32,
+              height: 1.15,
+              letterSpacing: -0.5,
+            ),
           ),
         ),
         if (project.subtitle.isNotEmpty) ...<Widget>[

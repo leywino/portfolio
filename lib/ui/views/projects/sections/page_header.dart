@@ -86,26 +86,30 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
           children: <Widget>[
             Align(
               alignment: Alignment.center,
-              child: AnimatedTextSlideBoxTransition(
-                boxColor: kWhite,
-                coverColor: Theme.of(context).scaffoldBackgroundColor,
-                textStyle: getValueForScreenType<TextStyle>(
-                    context: context,
-                    desktop: Theme.of(context)
-                        .textTheme
-                        .displayMedium!
-                        .copyWith(fontWeight: FontWeight.bold, color: kWhite),
-                    mobile: Theme.of(context)
-                        .textTheme
-                        .displaySmall!
-                        .copyWith(fontWeight: FontWeight.bold, color: kWhite),
-                    tablet: Theme.of(context).textTheme.displaySmall!.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: kCoralPink,
-                          fontSize: screenWidth(context) * 0.044,
-                        )),
-                controller: _titleController,
-                text: widget.headingText,
+              child: Semantics(
+                header: true,
+                child: AnimatedTextSlideBoxTransition(
+                  boxColor: kWhite,
+                  coverColor: Theme.of(context).scaffoldBackgroundColor,
+                  textStyle: getValueForScreenType<TextStyle>(
+                      context: context,
+                      desktop: Theme.of(context)
+                          .textTheme
+                          .displayMedium!
+                          .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                      mobile: Theme.of(context)
+                          .textTheme
+                          .displaySmall!
+                          .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                      tablet:
+                          Theme.of(context).textTheme.displaySmall!.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: kCoralPink,
+                                fontSize: screenWidth(context) * 0.044,
+                              )),
+                  controller: _titleController,
+                  text: widget.headingText,
+                ),
               ),
             ),
             if (!_reduceMotion)

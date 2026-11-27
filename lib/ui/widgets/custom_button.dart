@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/context_ex.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/scale_on_hover.dart';
 import 'package:personal_portfolio/ui/widgets/mouse_transforms/translate_on_hover.dart';
+import 'package:personal_portfolio/ui/common/constant_colors.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
 
 class CustomButton extends StatefulWidget {
@@ -38,10 +39,12 @@ class _CustomButtonState extends State<CustomButton> {
   static const TextStyle _desktopTextStyle = TextStyle(
     fontSize: 20,
     fontWeight: FontWeight.bold,
+    height: 1.1,
   );
   static const TextStyle _mobileTextStyle = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.bold,
+    height: 1.1,
   );
   static const EdgeInsets _desktopPadding =
       EdgeInsets.symmetric(horizontal: 40, vertical: 8);
@@ -52,6 +55,7 @@ class _CustomButtonState extends State<CustomButton> {
   static const Duration _hoverDuration = Duration(milliseconds: 200);
 
   bool _isHovering = false;
+  bool _isFocused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -69,56 +73,57 @@ class _CustomButtonState extends State<CustomButton> {
     );
     final bool reduceMotion = context.reduceMotion;
 
-    return Semantics(
-      button: true,
-      label: widget.text,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => _setHovering(true),
-        onExit: (_) => _setHovering(false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          behavior: HitTestBehavior.opaque,
-          child: TranslateOnHover(
-            y: widget.translateYOnHover,
-            child: ScaleOnHover(
-              scale: widget.scaleOnHover,
-              child: AnimatedContainer(
-                duration: reduceMotion ? Duration.zero : _hoverDuration,
-                curve: Curves.easeInOut,
-                // Guarantees a comfortable touch target on phones while
-                // preserving the larger desktop proportions.
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                padding: padding,
-                decoration: BoxDecoration(
-                  color: _isHovering
-                      ? widget.hoverBackgroundColor
-                      : widget.defaultBackgroundColor,
-                  border: Border.all(
-                    color: _isHovering
-                        ? widget.hoverBackgroundColor
-                        : widget.defaultBorderColor,
-                    width: 2,
-                  ),
-                  boxShadow: _isHovering
-                      ? null
-                      : <BoxShadow>[
-                          BoxShadow(
-                            color: widget.defaultBoxShadowColor,
-                            offset: const Offset(-4, 4),
-                            blurRadius: 0,
-                            spreadRadius: 0,
-                          ),
-                        ],
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: widget.onTap,
+        onHover: _setHovering,
+        onFocusChange: _setFocused,
+        focusColor: Colors.transparent,
+        splashColor: widget.hoverBackgroundColor.withValues(alpha: 0.16),
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        child: TranslateOnHover(
+          y: widget.translateYOnHover,
+          child: ScaleOnHover(
+            scale: widget.scaleOnHover,
+            child: AnimatedContainer(
+              duration: reduceMotion ? Duration.zero : _hoverDuration,
+              curve: Curves.easeInOut,
+              // Guarantees a comfortable touch target on phones while
+              // preserving the larger desktop proportions.
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              padding: padding,
+              decoration: BoxDecoration(
+                color: _isHovering
+                    ? widget.hoverBackgroundColor
+                    : widget.defaultBackgroundColor,
+                border: Border.all(
+                  color: _isFocused
+                      ? kInk
+                      : _isHovering
+                          ? widget.hoverBackgroundColor
+                          : widget.defaultBorderColor,
+                  width: 2,
                 ),
-                child: Text(
-                  widget.text,
-                  textAlign: TextAlign.center,
-                  style: textStyle.copyWith(
-                    color: _isHovering
-                        ? widget.hoverTextColor
-                        : widget.defaultTextColor,
-                  ),
+                boxShadow: _isHovering
+                    ? null
+                    : <BoxShadow>[
+                        BoxShadow(
+                          color: widget.defaultBoxShadowColor,
+                          offset: const Offset(-4, 4),
+                          blurRadius: 0,
+                          spreadRadius: 0,
+                        ),
+                      ],
+              ),
+              child: Text(
+                widget.text,
+                textAlign: TextAlign.center,
+                style: textStyle.copyWith(
+                  color: _isHovering
+                      ? widget.hoverTextColor
+                      : widget.defaultTextColor,
                 ),
               ),
             ),
@@ -131,5 +136,10 @@ class _CustomButtonState extends State<CustomButton> {
   void _setHovering(bool hovering) {
     if (_isHovering == hovering || !mounted) return;
     setState(() => _isHovering = hovering);
+  }
+
+  void _setFocused(bool focused) {
+    if (_isFocused == focused || !mounted) return;
+    setState(() => _isFocused = focused);
   }
 }
