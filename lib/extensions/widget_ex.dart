@@ -106,11 +106,13 @@ extension WidgetEx on Widget {
     required VoidCallback onTap,
     MouseCursor? cursor,
     bool excludeFromSemantics = false,
+    Color? focusColor,
   }) {
     return InkWell(
       onTap: onTap,
       mouseCursor: cursor,
       excludeFromSemantics: excludeFromSemantics,
+      focusColor: focusColor,
       child: this,
     );
   }

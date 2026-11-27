@@ -9,9 +9,11 @@ class MenuButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     this.hasMenuTapped = false,
+    this.focusNode,
   });
   final VoidCallback onPressed;
   final bool hasMenuTapped;
+  final FocusNode? focusNode;
   @override
   Widget build(BuildContext context) {
     double size = context.adaptive<double>(
@@ -32,7 +34,9 @@ class MenuButton extends StatelessWidget {
           transform: Matrix4.rotationY(pi),
           child: InkWell(
             onTap: onPressed,
+            focusNode: focusNode,
             borderRadius: BorderRadius.circular(s50),
+            focusColor: kGold.withValues(alpha: 0.22),
             child: Icon(
               hasMenuTapped ? Icons.close_outlined : Icons.menu_outlined,
               size: size - difference,

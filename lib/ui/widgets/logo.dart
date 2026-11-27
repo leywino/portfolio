@@ -18,14 +18,14 @@ class Logo extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Go to home',
-      onTap: onTap,
       child: Tooltip(
         message: 'Home',
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
             onTap: onTap,
+            borderRadius: BorderRadius.circular(s8),
+            focusColor: kGold.withValues(alpha: 0.22),
             child: SizedBox(
               width: touchSize,
               height: touchSize,

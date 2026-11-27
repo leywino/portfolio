@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
@@ -52,5 +53,29 @@ void main() {
 
     // Let the transition finish so no controller is left mid-flight.
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('Escape closes the menu and restores focus to its button', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: Wrapper(page: const SizedBox.expand())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu_outlined));
+    await tester.pumpAndSettle();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'Main menu');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.menu_outlined), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'Menu button');
   });
 }

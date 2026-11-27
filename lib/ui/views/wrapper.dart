@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.dart';
 import 'package:personal_portfolio/app/app.router.dart';
@@ -29,15 +30,17 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   late AnimationController _loadingController;
   late AnimationController _appBarController;
   final List<Interval> _itemSlideIntervals = [];
+  final FocusNode _menuButtonFocusNode = FocusNode(debugLabel: 'Menu button');
+  final FocusNode _menuFocusNode = FocusNode(debugLabel: 'Main menu');
   String? _pendingRouteName;
   Duration get staggeredDuration => duration50;
-  Duration get itemSlideDuration => duration1000;
+  Duration get itemSlideDuration => duration300;
   Duration get labelDuration => duration1000;
   Duration get slideDuration =>
       staggeredDuration +
       (staggeredDuration * sectors) +
       itemSlideDuration +
-      duration200;
+      duration100;
 
   void createStaggeredIntervals() {
     _itemSlideIntervals.clear();
@@ -86,6 +89,8 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     _menuController.dispose();
     _loadingController.dispose();
     _appBarController.dispose();
+    _menuButtonFocusNode.dispose();
+    _menuFocusNode.dispose();
     super.dispose();
   }
 
@@ -98,8 +103,19 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     }
   }
 
-  bool get _reduceMotion =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  bool get _reduceMotion => context.reduceMotion;
+
+  /// Closing with the keyboard (or the menu button) returns focus to the
+  /// control that opened the menu instead of dropping it on the body.
+  void _closeMenuAndRestoreFocus() {
+    if (!_isDrawerOpen) return;
+    _closeMenu();
+    _menuButtonFocusNode.requestFocus();
+  }
+
+  void _handleEscape() {
+    if (_isDrawerOpen) _closeMenuAndRestoreFocus();
+  }
 
   void onMenuTapped() {
     // The wipe is already covering the screen; opening the menu underneath it
@@ -115,6 +131,15 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       _menuController.forward();
     } else {
       _menuController.reverse();
+    }
+    if (opening) {
+      // Focus the menu after the frame that makes it visible, so keyboard
+      // users land inside the menu instead of tabbing through the page.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isDrawerOpen) _menuFocusNode.requestFocus();
+      });
+    } else {
+      _menuButtonFocusNode.requestFocus();
     }
   }
 
@@ -150,7 +175,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     _pendingRouteName = routeName;
 
     // Reduced-motion users get an immediate, flicker-free swap.
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (_reduceMotion) {
       _pendingRouteName = null;
       _menuController.value = 0;
       stackedRouter.replaceNamed(routeName);
@@ -190,77 +215,86 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return PortfolioNavigation(
       navigate: navigate,
-      child: Scaffold(
-        key: _globalKey,
-        extendBodyBehindAppBar: true,
-        appBar: AnimatedAppBar(
-          animation: _appBarController.view,
-          appBar: AppBar(
-            iconTheme: const IconThemeData(size: 25),
-            leadingWidth: context.adaptive(s40, s70),
-            automaticallyImplyLeading: false,
-            title: Logo(onTap: navigateToHomePage),
-            actions: [
-              MenuButton(
-                onPressed: onMenuTapped,
-                hasMenuTapped: _isDrawerOpen,
-              ),
-              horizontalSpaceLarge,
-            ],
+      child: CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.escape): _handleEscape,
+        },
+        child: Scaffold(
+          key: _globalKey,
+          extendBodyBehindAppBar: true,
+          appBar: AnimatedAppBar(
+            animation: _appBarController.view,
+            appBar: AppBar(
+              iconTheme: const IconThemeData(size: 25),
+              leadingWidth: context.adaptive(s40, s70),
+              automaticallyImplyLeading: false,
+              title: Logo(onTap: navigateToHomePage),
+              actions: [
+                MenuButton(
+                  onPressed: onMenuTapped,
+                  hasMenuTapped: _isDrawerOpen,
+                  focusNode: _menuButtonFocusNode,
+                ),
+                horizontalSpaceLarge,
+              ],
+            ),
           ),
-        ),
-        body: <Widget>[
-          widget.page,
-          // Keeps the logo/menu legible when long pages scroll underneath the
-          // transparent app bar, without painting a hard opaque bar over heroes.
-          Align(
-            alignment: Alignment.topCenter,
-            child: IgnorePointer(
-              child: Container(
-                height: s120,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      kGround,
-                      kGround.withValues(alpha: 0.94),
-                      kGround.withValues(alpha: 0),
-                    ],
-                    stops: const <double>[0, 0.45, 1],
+          body: <Widget>[
+            ExcludeFocus(excluding: _isDrawerOpen, child: widget.page),
+            // Keeps the logo/menu legible when long pages scroll underneath the
+            // transparent app bar, without painting a hard opaque bar over heroes.
+            Align(
+              alignment: Alignment.topCenter,
+              child: IgnorePointer(
+                child: Container(
+                  height: s120,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[
+                        kGround,
+                        kGround.withValues(alpha: 0.94),
+                        kGround.withValues(alpha: 0),
+                      ],
+                      stops: const <double>[0, 0.45, 1],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Visibility(
-            visible: _isDrawerOpen || _menuController.value > 0,
-            maintainState: true,
-            child: MenuPage(
-              onMenuItemTapped: (index) => navigate(ksMenu[index].route),
-              animation: _menuController.view,
-            ),
-          ),
-          // Gold leading edge, then the page ground fills it. Ending the wipe
-          // on the ground colour means the route swap is invisible instead of
-          // flashing a full accent screen before the new page appears.
-          <Widget>[
-            ...List.generate(
-              sectors,
-              (index) => CustomPageTransition(
-                startController: _loadingController,
-                height: context.screenHeight,
-                width: sectorWidth,
-                boxColor: kGold,
-                coverColor: kGround,
-                index: index,
-                slideInterval: _itemSlideIntervals[index],
+            Visibility(
+              visible: _isDrawerOpen || _menuController.value > 0,
+              maintainState: true,
+              child: MenuPage(
+                onMenuItemTapped: (index) => navigate(ksMenu[index].route),
+                animation: _menuController.view,
+                activeRoute: stackedRouter.currentPath,
+                focusNode: _menuFocusNode,
+                onDismiss: _closeMenuAndRestoreFocus,
               ),
             ),
-          ].addRow(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          ),
-        ].addStack(),
+            // Gold leading edge, then the page ground fills it. Ending the wipe
+            // on the ground colour means the route swap is invisible instead of
+            // flashing a full accent screen before the new page appears.
+            <Widget>[
+              ...List.generate(
+                sectors,
+                (index) => CustomPageTransition(
+                  startController: _loadingController,
+                  height: context.screenHeight,
+                  width: sectorWidth,
+                  boxColor: kGold,
+                  coverColor: kGround,
+                  index: index,
+                  slideInterval: _itemSlideIntervals[index],
+                ),
+              ),
+            ].addRow(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            ),
+          ].addStack(),
+        ),
       ),
     );
   }

@@ -7,20 +7,23 @@ class MenuItem extends StatelessWidget {
     super.key,
     required this.label,
     this.isHovered = false,
+    this.isActive = false,
     required this.index,
     required this.height,
     required this.onTap,
+    this.onHoverChanged,
   });
   final String label;
   final bool isHovered;
+  final bool isActive;
+  final ValueChanged<bool>? onHoverChanged;
   final int index;
   final double height;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool reduceMotion =
-        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final bool reduceMotion = context.reduceMotion;
     final Duration duration = reduceMotion ? Duration.zero : duration100;
 
     TextStyle? menuLabelStyle = context.adaptive<TextStyle?>(
@@ -38,12 +41,12 @@ class MenuItem extends StatelessWidget {
       s100,
       // md: s70,
     );
-    return <Widget>[
+    final Widget row = <Widget>[
       AnimatedContainer(
         duration:
             reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        width: isHovered ? stickWidth : s0,
+        width: isHovered ? stickWidth : (isActive ? s16 : s0),
         height: s3,
         decoration: BoxDecoration(
           color: kGold,
@@ -55,23 +58,27 @@ class MenuItem extends StatelessWidget {
         style: isHovered
             ? textTheme.bodyLarge!.copyWith(
                 fontWeight: FontWeight.bold,
+                color: isActive ? kGold : null,
               )
-            : textTheme.bodySmall!,
+            : textTheme.bodySmall!.copyWith(
+                color: isActive ? kGold : null,
+              ),
         duration: duration,
         child: Text('${index + 1}'.prefixZero())
-            .addOpacity(opacity: isHovered ? s1 : 0.6),
+            .addOpacity(opacity: isHovered || isActive ? s1 : 0.6),
       ),
       horizontalSpaceMedium,
       Flexible(
         child: AnimatedDefaultTextStyle(
-          style: isHovered ? hoverMenuLabelStyle! : menuLabelStyle!,
+          style: (isHovered ? hoverMenuLabelStyle! : menuLabelStyle!)
+              .copyWith(color: isActive ? kGold : null),
           duration: duration,
           child: Text(
             label,
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.ellipsis,
-          ).addOpacity(opacity: isHovered ? s1 : 0.75),
+          ).addOpacity(opacity: isHovered || isActive ? s1 : 0.75),
         ),
       ),
     ]
@@ -85,6 +92,16 @@ class MenuItem extends StatelessWidget {
         .addInkWell(
           onTap: onTap,
           cursor: SystemMouseCursors.click,
+          focusColor: kGold.withValues(alpha: 0.18),
         );
+
+    return Semantics(
+      selected: isActive,
+      child: MouseRegion(
+        onEnter: (_) => onHoverChanged?.call(true),
+        onExit: (_) => onHoverChanged?.call(false),
+        child: row,
+      ),
+    );
   }
 }

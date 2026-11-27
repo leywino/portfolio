@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/model/route_model.dart';
@@ -13,9 +13,15 @@ class MenuPage extends StatefulWidget {
     super.key,
     required this.onMenuItemTapped,
     required this.animation,
+    this.activeRoute,
+    this.focusNode,
+    this.onDismiss,
   });
   final Function(int) onMenuItemTapped;
   final Animation<double> animation;
+  final String? activeRoute;
+  final FocusNode? focusNode;
+  final VoidCallback? onDismiss;
 
   @override
   State<MenuPage> createState() => _MenuPageState();
@@ -30,7 +36,6 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   late Animation<Offset> _slideDownAnimation;
 
   List<bool> _menuItemHover = List.filled(ksMenu.length, false);
-  final List<double> _menuItemListPositionY = List.filled(ksMenu.length, 0.0);
 
   late EdgeInsets _padding;
   late double _menuItemHeight;
@@ -54,9 +59,6 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     double bottom = _padding.bottom;
     double menuHeight = max(screenHeight - (top + bottom), 0);
     _menuItemHeight = menuHeight / ksMenu.length;
-    for (int i = 0; i < ksMenu.length; i++) {
-      _menuItemListPositionY[i] = top + (_menuItemHeight * i);
-    }
   }
 
   @override
@@ -161,21 +163,19 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  void onHover(PointerHoverEvent event) {
-    double y = event.position.dy;
-    int index = _menuItemListPositionY.lastIndexWhere((itemY) => y >= itemY);
-    if (index == -1) return;
-    // Skip redundant rebuilds while the pointer stays on the same item.
-    if (index == currentHoverIndex && _menuItemHover[index]) return;
-    currentHoverIndex = index;
-    startSlideContainerAnimation();
-    _menuItemHover = List.filled(ksMenu.length, false);
-    _menuItemHover[index] = true;
-    setState(() {});
-  }
-
-  void onExit(PointerExitEvent event) {
-    if (currentHoverIndex == -2 && !_menuItemHover.contains(true)) return;
+  /// Each row reports its own hover state, so the highlight follows the real
+  /// render box instead of a pointer Y position guessed from the viewport.
+  void _setItemHover(int index, bool hovered) {
+    if (hovered) {
+      if (currentHoverIndex == index && _menuItemHover[index]) return;
+      currentHoverIndex = index;
+      startSlideContainerAnimation();
+      _menuItemHover = List.filled(ksMenu.length, false);
+      _menuItemHover[index] = true;
+      setState(() {});
+      return;
+    }
+    if (currentHoverIndex != index) return;
     _menuItemHover = List.filled(ksMenu.length, false);
     currentHoverIndex = -2;
     dismissSlideContainerAnimation();
@@ -192,39 +192,48 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return SlideTransition(
+    final menu = SlideTransition(
       position: _slideDownAnimation,
-      child: MouseRegion(
-        onHover: onHover,
-        onExit: onExit,
-        child: <Widget>[
-          Visibility(
-            visible:
-                currentHoverIndex > -1 && currentHoverIndex < ksMenu.length,
-            child: RepaintBoundary(
-              child: VanGoghImage(
-                hoveredIndex: currentHoverIndex,
-                animation: _boxController,
-                coloredBoxAnimation: _colorBoxController,
-                images: _vanGoghImages,
-              ),
+      child: <Widget>[
+        Visibility(
+          visible: currentHoverIndex > -1 && currentHoverIndex < ksMenu.length,
+          child: RepaintBoundary(
+            child: VanGoghImage(
+              hoveredIndex: currentHoverIndex,
+              animation: _boxController,
+              coloredBoxAnimation: _colorBoxController,
+              images: _vanGoghImages,
             ),
-          ).addAlign(
-            alignment: Alignment.centerRight,
           ),
-          <Widget>[
-            ...createMenuItems(context),
-          ].addColumn(),
-        ]
-            .addStack(
-              alignment: Alignment.center,
-            )
-            .addCenter(),
-      ).addContainer(
-        height: context.screenHeight,
-        padding: _padding,
-        color: kPrimary,
-      ),
+        ).addAlign(
+          alignment: Alignment.centerRight,
+        ),
+        <Widget>[
+          ...createMenuItems(context),
+        ].addColumn(),
+      ]
+          .addStack(
+            alignment: Alignment.center,
+          )
+          .addCenter(),
+    ).addContainer(
+      height: context.screenHeight,
+      padding: _padding,
+      color: kPrimary,
+    );
+
+    return Focus(
+      focusNode: widget.focusNode,
+      canRequestFocus: widget.focusNode != null,
+      onKeyEvent: (FocusNode node, KeyEvent event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.escape) {
+          widget.onDismiss?.call();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: menu,
     );
   }
 
@@ -236,6 +245,8 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
         index: index,
         height: _menuItemHeight,
         isHovered: _menuItemHover[index],
+        isActive: menuItem.route == widget.activeRoute,
+        onHoverChanged: (bool hovered) => _setItemHover(index, hovered),
         onTap: () => widget.onMenuItemTapped(index),
       ).addExpanded();
     }, growable: false);
