@@ -75,6 +75,7 @@ class _ProjectImageState extends State<ProjectImage> {
     return Image(
       image: primary,
       fit: widget.fit,
+      filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
       errorBuilder:
           (BuildContext context, Object error, StackTrace? stackTrace) {
@@ -85,6 +86,7 @@ class _ProjectImageState extends State<ProjectImage> {
         return Image(
           image: fallback,
           fit: widget.fit,
+          filterQuality: FilterQuality.medium,
           gaplessPlayback: true,
           errorBuilder:
               (BuildContext context, Object error, StackTrace? stackTrace) =>

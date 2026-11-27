@@ -230,6 +230,9 @@ const String ksProjectsIntro =
 const String ksNoProjects = "No projects to show yet.";
 const String ksNoProjectsBody =
     "New case studies are on the way. In the meantime, reach out to talk about recent work.";
+const String ksNoFilteredProjects = "No projects in this category";
+const String ksNoFilteredProjectsBody =
+    "Try another category, or show the full list.";
 const String ksProjectsErrorTitle = "Couldn't load projects";
 const String ksLoadingProjects = "Loading case studies…";
 const String ksRetry = "Try again";
@@ -245,6 +248,8 @@ const String ksPlatformLabel = "Platform";
 const String ksCategoryLabel = "Category";
 const String ksDesignerLabel = "Design";
 const String ksScreens = "Screens";
+const String ksPreviousScreenshot = "Previous screenshot";
+const String ksNextScreenshot = "Next screenshot";
 const String ksNoDescription =
     "A detailed write-up for this project is coming soon.";
 const String ksClose = "Close";

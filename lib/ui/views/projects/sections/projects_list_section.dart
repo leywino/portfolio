@@ -1,11 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/views/projects/projects_viewmodel.dart';
 import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dialog.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
+import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -131,40 +130,32 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   Widget build(BuildContext context) {
     final bool reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final double contentWidth =
-        math.min(screenWidth(context), kdDesktopMaxContentWidth);
     final bool isMobile =
         getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile;
 
     return VisibilityDetector(
       key: const ValueKey('projects_list'),
       onVisibilityChanged: _handleVisibility,
-      child: SizedBox(
-        width: contentWidth,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            isMobile ? s20 : s32,
-            s0,
-            isMobile ? s20 : s32,
-            s0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _buildHeader(
-                context,
-                reduceMotion: reduceMotion,
-              ),
-              verticalSpaceLarge,
-              _buildContent(
-                context,
-                reduceMotion: reduceMotion,
-              ),
-              verticalSpaceEnormous,
-            ],
-          ),
+      child: ContentContainer(
+        padding: EdgeInsets.only(
+          top: s0,
+          bottom: isMobile ? s56 : s80,
         ),
-      ).addCenter(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            _buildHeader(
+              context,
+              reduceMotion: reduceMotion,
+            ),
+            verticalSpaceLarge,
+            _buildContent(
+              context,
+              reduceMotion: reduceMotion,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -176,12 +167,9 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool isMobile =
         getDeviceType(MediaQuery.sizeOf(context)) == DeviceScreenType.mobile;
-    final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
-      color: kInk,
-      fontSize: isMobile ? 30 : 40,
-      height: 1.05,
-      letterSpacing: -0.6,
-    );
+    final TextStyle titleStyle =
+        (isMobile ? textTheme.headlineMedium : textTheme.displaySmall)!
+            .copyWith(color: kInk);
     final int visibleCount = viewModel.visibleProjects.length;
     final int totalCount = viewModel.projects.length;
     final String countLabel = viewModel.selectedCategory == null
@@ -247,7 +235,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             style: textTheme.bodyMedium!.copyWith(
               color: kInkMuted,
               height: 1.7,
-              fontSize: 13.5,
+              fontSize: isMobile ? 13.5 : 14.5,
             ),
           ),
         ),
@@ -316,6 +304,16 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       );
     }
 
+    if (viewModel.visibleProjects.isEmpty) {
+      return _StatusPanel(
+        icon: Icons.filter_alt_off_outlined,
+        title: ksNoFilteredProjects,
+        message: ksNoFilteredProjectsBody,
+        actionLabel: ksAllProjects,
+        onAction: () => viewModel.selectCategory(null),
+      );
+    }
+
     return _buildProjectsGrid(
       context,
       viewModel.visibleProjects,
@@ -332,8 +330,42 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth;
         final bool compact = width < 600;
+        final bool wideLead = !compact && projects.length > 2 && width >= 760;
         final double gap = s24;
         final double itemWidth = compact ? width : (width - gap) / 2;
+
+        if (wideLead) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SizedBox(
+                width: width,
+                child: _buildProjectItem(
+                  context,
+                  projects.first,
+                  0,
+                  isLarge: true,
+                  reduceMotion: reduceMotion,
+                  wide: true,
+                ),
+              ),
+              SizedBox(height: gap),
+              <Widget>[
+                for (int index = 1; index < projects.length; index++)
+                  SizedBox(
+                    width: itemWidth,
+                    child: _buildProjectItem(
+                      context,
+                      projects[index],
+                      index,
+                      isLarge: true,
+                      reduceMotion: reduceMotion,
+                    ),
+                  ),
+              ].addWrap(spacing: gap, vSpacing: gap),
+            ],
+          );
+        }
 
         final List<Widget> items = <Widget>[
           for (int index = 0; index < projects.length; index++)
@@ -372,6 +404,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     int index, {
     required bool isLarge,
     required bool reduceMotion,
+    bool wide = false,
   }) {
     final String projectNumber = (index + 1).toString().padLeft(2, '0');
     final VoidCallback? onLiveDemo = project.isLive && project.webUrl.isNotEmpty
@@ -387,6 +420,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             projectNumber: projectNumber,
             title: project.title,
             subtitle: project.subtitle,
+            description: project.portfolioDescription,
             imageUrl: project.image,
             containerColor: project.primaryColor,
             category: project.category,
@@ -394,11 +428,13 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             onLiveDemo: onLiveDemo,
             onSource: onSource,
             onTap: () => _handleProjectTap(project),
+            wide: wide,
           )
         : ProjectItemSm(
             projectNumber: projectNumber,
             title: project.title,
             subtitle: project.subtitle,
+            description: project.portfolioDescription,
             imageUrl: project.image,
             containerColor: project.primaryColor,
             category: project.category,
@@ -466,10 +502,11 @@ class _FilterChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         mouseCursor: SystemMouseCursors.click,
         canRequestFocus: true,
+        focusColor: kGold.withValues(alpha: 0.14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          constraints: const BoxConstraints(minHeight: s36),
+          constraints: const BoxConstraints(minHeight: s44),
           padding: const EdgeInsets.symmetric(horizontal: s14, vertical: s8),
           decoration: BoxDecoration(
             color: selected ? kGold : kSurfaceElevated,
@@ -571,6 +608,7 @@ class _StatusPanel extends StatelessWidget {
                 onTap: onAction,
                 borderRadius: BorderRadius.circular(4),
                 mouseCursor: SystemMouseCursors.click,
+                focusColor: kGold.withValues(alpha: 0.14),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: s44),
                   alignment: Alignment.center,

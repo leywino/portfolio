@@ -178,4 +178,34 @@ void main() {
 
     viewModel.dispose();
   });
+
+  testWidgets('gives the first of three projects a full-width lead card',
+      (WidgetTester tester) async {
+    final ProjectsViewModel viewModel = ProjectsViewModel(
+      repository: StubProjectRepository(
+        () async => <ProjectItemData>[
+          buildProjectItem(title: 'Alpha', category: 'Web'),
+          buildProjectItem(title: 'Beta', category: 'Mobile'),
+          buildProjectItem(title: 'Gamma', category: 'Personal'),
+        ],
+      ),
+    );
+    await viewModel.loadProjects();
+
+    await _pumpSection(
+      tester,
+      viewModel,
+      const Size(1200, 900),
+      verify: () async {
+        final Finder cards = find.byType(ProjectItemLg);
+        expect(cards, findsNWidgets(3));
+        expect(
+          tester.getSize(cards.first).width,
+          greaterThan(tester.getSize(cards.at(1)).width),
+        );
+      },
+    );
+
+    viewModel.dispose();
+  });
 }

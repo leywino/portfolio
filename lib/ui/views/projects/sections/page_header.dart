@@ -75,7 +75,7 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
     // A full-viewport title pushes the actual portfolio content below the fold.
     // Keep the hero moment, but leave the first project cards discoverable.
     final double headerHeight =
-        (screenHeight(context) * 0.6).clamp(340.0, 620.0).toDouble();
+        (screenHeight(context) * 0.48).clamp(300.0, 500.0).toDouble();
 
     return VisibilityDetector(
       key: const ValueKey('page_header'),

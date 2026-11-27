@@ -183,17 +183,20 @@ class ProjectItemLg extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.imageUrl,
+    this.description = '',
     required this.containerColor,
     this.category,
     this.technologies = const <String>[],
     this.onTap,
     this.onLiveDemo,
     this.onSource,
+    this.wide = false,
   });
 
   final String projectNumber;
   final String title;
   final String subtitle;
+  final String description;
   final String imageUrl;
   final Color containerColor;
   final String? category;
@@ -201,6 +204,7 @@ class ProjectItemLg extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLiveDemo;
   final VoidCallback? onSource;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -208,6 +212,7 @@ class ProjectItemLg extends StatelessWidget {
       projectNumber: projectNumber,
       title: title,
       subtitle: subtitle,
+      description: description,
       imageUrl: imageUrl,
       containerColor: containerColor,
       category: category,
@@ -216,6 +221,7 @@ class ProjectItemLg extends StatelessWidget {
       onLiveDemo: onLiveDemo,
       onSource: onSource,
       compact: false,
+      wide: wide,
     );
   }
 }
@@ -228,6 +234,7 @@ class ProjectItemSm extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.imageUrl,
+    this.description = '',
     required this.containerColor,
     this.category,
     this.technologies = const <String>[],
@@ -239,6 +246,7 @@ class ProjectItemSm extends StatelessWidget {
   final String projectNumber;
   final String title;
   final String subtitle;
+  final String description;
   final String imageUrl;
   final Color containerColor;
   final String? category;
@@ -253,6 +261,7 @@ class ProjectItemSm extends StatelessWidget {
       projectNumber: projectNumber,
       title: title,
       subtitle: subtitle,
+      description: description,
       imageUrl: imageUrl,
       containerColor: containerColor,
       category: category,
@@ -277,6 +286,7 @@ class ProjectCard extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.imageUrl,
+    this.description = '',
     required this.containerColor,
     required this.compact,
     this.category,
@@ -284,14 +294,17 @@ class ProjectCard extends StatefulWidget {
     this.onTap,
     this.onLiveDemo,
     this.onSource,
+    this.wide = false,
   });
 
   final String projectNumber;
   final String title;
   final String subtitle;
+  final String description;
   final String imageUrl;
   final Color containerColor;
   final bool compact;
+  final bool wide;
   final String? category;
   final List<String> technologies;
   final VoidCallback? onTap;
@@ -307,6 +320,7 @@ class _ProjectCardState extends State<ProjectCard> {
   static const Curve _hoverCurve = Curves.easeOutCubic;
 
   bool _isHovered = false;
+  bool _isFocused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -317,26 +331,34 @@ class _ProjectCardState extends State<ProjectCard> {
     // cannot clip its title, subtitle, tags and actions.
     final double textScale =
         (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.4);
-    final double contentHeight =
-        (widget.compact ? 218 : 224) + (textScale - 1) * 160;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool highlighted = _isHovered || _isFocused;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
+        final bool wide = widget.wide && width >= 720;
         // Cover aspect drives the card height: a fixed height left a large
         // empty gap in narrower two-column tablet cards.
         final double coverHeight = (width * (widget.compact ? 0.62 : 0.58))
             .clamp(160.0, 420.0)
             .toDouble();
-        final double height = coverHeight + contentHeight;
+        final double contentHeight =
+            (widget.compact ? 218 : 224) + (textScale - 1) * 160;
+        final double height =
+            wide ? 380 + (textScale - 1) * 160 : coverHeight + contentHeight;
+        final double coverWidth = wide ? width * 0.46 : width;
         final int coverCacheWidth =
-            (width * MediaQuery.devicePixelRatioOf(context))
+            (coverWidth * MediaQuery.devicePixelRatioOf(context))
                 .round()
-                .clamp(240, 1200);
-        final double titleSize = widget.compact ? 22 : 26;
+                .clamp(240, 1400);
+        final double titleSize = wide
+            ? 31
+            : widget.compact
+                ? 22
+                : 26;
         final TextStyle titleStyle = textTheme.titleSmall!.copyWith(
           color: kInk,
           fontSize: titleSize,
@@ -346,9 +368,92 @@ class _ProjectCardState extends State<ProjectCard> {
         );
         final TextStyle subtitleStyle = textTheme.bodyMedium!.copyWith(
           color: kInkMuted,
-          fontSize: widget.compact ? 12.5 : 13.5,
+          fontSize: wide ? 14.5 : (widget.compact ? 12.5 : 13.5),
           height: 1.5,
           letterSpacing: 0.1,
+        );
+
+        final Widget cover = _ProjectCover(
+          source: widget.imageUrl,
+          projectNumber: widget.projectNumber,
+          category: widget.category,
+          accent: widget.containerColor,
+          hovered: _isHovered,
+          reduceMotion: reduceMotion,
+          cacheWidth: coverCacheWidth,
+        );
+
+        final Widget content = Padding(
+          padding: EdgeInsets.fromLTRB(
+            wide ? s32 : s20,
+            wide ? s28 : s16,
+            wide ? s32 : s20,
+            wide ? s24 : s16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (wide) ...<Widget>[
+                Text(
+                  widget.category == null || widget.category!.isEmpty
+                      ? 'CASE STUDY'
+                      : widget.category!.toUpperCase(),
+                  style: textTheme.bodySmall!.copyWith(
+                    color: kGold,
+                    letterSpacing: 2,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: s16),
+              ],
+              Text(
+                widget.title.isEmpty ? ksUntitledProject : widget.title,
+                style: titleStyle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (widget.subtitle.isNotEmpty) ...<Widget>[
+                const SizedBox(height: s6),
+                Text(
+                  widget.subtitle,
+                  hyphens: Hyphens.hidden,
+                  style: subtitleStyle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              if (wide && widget.description.isNotEmpty) ...<Widget>[
+                const SizedBox(height: s12),
+                Text(
+                  widget.description,
+                  hyphens: Hyphens.hidden,
+                  style: textTheme.bodyMedium!.copyWith(
+                    color: kInkMuted,
+                    fontSize: 13,
+                    height: 1.55,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              if (widget.technologies.isNotEmpty) ...<Widget>[
+                const SizedBox(height: s10),
+                _TechTags(tags: widget.technologies),
+              ],
+              const Spacer(),
+              Divider(height: 1, thickness: 1, color: kBorder),
+              const SizedBox(height: s12),
+              _CardActions(
+                accent: kGold,
+                hovered: _isHovered,
+                reduceMotion: reduceMotion,
+                onDetails: widget.onTap,
+                onLiveDemo: widget.onLiveDemo,
+                onSource: widget.onSource,
+              ),
+            ],
+          ),
         );
 
         return Semantics(
@@ -370,7 +475,7 @@ class _ProjectCardState extends State<ProjectCard> {
                 color: kSurface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _isHovered ? kGold : kBorder,
+                  color: highlighted ? kGold : kBorder,
                   width: 1.5,
                 ),
                 boxShadow: _isHovered && !reduceMotion
@@ -398,84 +503,35 @@ class _ProjectCardState extends State<ProjectCard> {
                       if (_isHovered == hovering) return;
                       setState(() => _isHovered = hovering);
                     },
+                    onFocusChange: (bool focused) {
+                      if (_isFocused == focused) return;
+                      setState(() => _isFocused = focused);
+                    },
                     excludeFromSemantics: true,
                     mouseCursor: SystemMouseCursors.click,
                     splashColor: widget.containerColor.withValues(alpha: 0.08),
                     highlightColor: Colors.transparent,
                     hoverColor: Colors.transparent,
-                    focusColor: widget.containerColor.withValues(alpha: 0.08),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        SizedBox(
-                          height: coverHeight,
-                          width: double.infinity,
-                          child: _ProjectCover(
-                            source: widget.imageUrl,
-                            projectNumber: widget.projectNumber,
-                            category: widget.category,
-                            accent: widget.containerColor,
-                            hovered: _isHovered,
-                            reduceMotion: reduceMotion,
-                            cacheWidth: coverCacheWidth,
+                    focusColor: kGold.withValues(alpha: 0.1),
+                    child: wide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Expanded(flex: 11, child: cover),
+                              Expanded(flex: 12, child: content),
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              SizedBox(
+                                height: coverHeight,
+                                width: double.infinity,
+                                child: cover,
+                              ),
+                              Expanded(child: content),
+                            ],
                           ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              s20,
-                              s16,
-                              s20,
-                              s16,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  widget.title.isEmpty
-                                      ? ksUntitledProject
-                                      : widget.title,
-                                  style: titleStyle,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (widget.subtitle.isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: s6),
-                                  Text(
-                                    widget.subtitle,
-                                    hyphens: Hyphens.hidden,
-                                    style: subtitleStyle,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                                if (widget.technologies.isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: s10),
-                                  _TechTags(
-                                    tags: widget.technologies,
-                                  ),
-                                ],
-                                const Spacer(),
-                                Divider(
-                                  height: 1,
-                                  thickness: 1,
-                                  color: kBorder,
-                                ),
-                                const SizedBox(height: s12),
-                                _CardActions(
-                                  accent: kGold,
-                                  hovered: _isHovered,
-                                  reduceMotion: reduceMotion,
-                                  onDetails: widget.onTap,
-                                  onLiveDemo: widget.onLiveDemo,
-                                  onSource: widget.onSource,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),
@@ -561,6 +617,7 @@ class _ProjectCoverState extends State<_ProjectCover> {
               child: Image(
                 image: _provider!,
                 fit: BoxFit.cover,
+                filterQuality: FilterQuality.medium,
                 gaplessPlayback: true,
                 errorBuilder: (BuildContext context, Object error,
                         StackTrace? stackTrace) =>
@@ -754,47 +811,54 @@ class _CardActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        // Flexible so a large accessibility text scale ellipsizes the label
-        // instead of overflowing the card's action row.
-        Flexible(
-          child: InkWell(
-            onTap: onDetails,
-            borderRadius: BorderRadius.circular(4),
-            mouseCursor: SystemMouseCursors.click,
-            excludeFromSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: s4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      ksCaseStudy,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: kInk,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
+        // The details action owns the remaining width, so icon actions can
+        // never squeeze its label into an ellipsis at phone widths.
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: InkWell(
+              onTap: onDetails,
+              borderRadius: BorderRadius.circular(4),
+              mouseCursor: SystemMouseCursors.click,
+              excludeFromSemantics: true,
+              focusColor: kGold.withValues(alpha: 0.14),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: s44),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        ksCaseStudy,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: kInk,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: s6),
-                  AnimatedSlide(
-                    offset: hovered && !reduceMotion
-                        ? const Offset(0.25, 0)
-                        : Offset.zero,
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    child: Icon(Icons.arrow_forward, size: 15, color: kGold),
-                  ),
-                ],
+                    const SizedBox(width: s6),
+                    AnimatedSlide(
+                      offset: hovered && !reduceMotion
+                          ? const Offset(0.25, 0)
+                          : Offset.zero,
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      child: Icon(
+                        Icons.arrow_forward,
+                        size: 15,
+                        color: kGold,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-        const Spacer(),
         if (onLiveDemo != null)
           _CardIconAction(
             icon: Icons.open_in_new_rounded,
@@ -837,12 +901,16 @@ class _CardIconAction extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(4),
           excludeFromSemantics: true,
+          focusColor: kGold.withValues(alpha: 0.14),
           child: Semantics(
             button: true,
             label: tooltip,
-            child: Padding(
-              padding: const EdgeInsets.all(s6),
-              child: Icon(icon, size: 16, color: accent),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: s44,
+                minHeight: s44,
+              ),
+              child: Icon(icon, size: 17, color: accent),
             ),
           ),
         ),
