@@ -7,7 +7,9 @@ import 'package:personal_portfolio/model/experience_model.dart';
 
 import '../helpers/experience_fixtures.dart';
 
-class _FakeAssetBundle extends CachingAssetBundle {
+// Extends the base bundle rather than [CachingAssetBundle]: the latter caches
+// loadString results itself, which would hide the repository cache.
+class _FakeAssetBundle extends AssetBundle {
   _FakeAssetBundle(this.contents);
 
   final Map<String, String> contents;
@@ -122,6 +124,43 @@ void main() {
       expect(entries, hasLength(2));
       expect(entries[0].role, 'Flutter Developer');
       expect(entries[1].role, 'Second Role');
+    });
+
+    test('caches parsed entries for the same bundle and asset path', () async {
+      ExperienceRepository.clearCache();
+      final _FakeAssetBundle bundle = _FakeAssetBundle(<String, String>{
+        'fake/experience.json': jsonEncode(<dynamic>[validExperienceJson()]),
+      });
+      final ExperienceRepository repository = ExperienceRepository(
+        bundle: bundle,
+        assetPath: 'fake/experience.json',
+      );
+
+      final List<ExperienceEntry> first = await repository.fetchExperiences();
+      final List<ExperienceEntry> second = await repository.fetchExperiences();
+
+      expect(bundle.loadCount, 1);
+      expect(identical(first, second), isTrue);
+
+      ExperienceRepository.clearCache();
+      await repository.fetchExperiences();
+      expect(bundle.loadCount, 2);
+    });
+
+    test('does not cache failures', () async {
+      ExperienceRepository.clearCache();
+      final _FakeAssetBundle bundle = _FakeAssetBundle(<String, String>{
+        'fake/experience.json': '{broken',
+      });
+      final ExperienceRepository repository = ExperienceRepository(
+        bundle: bundle,
+        assetPath: 'fake/experience.json',
+      );
+
+      await expectLater(repository.fetchExperiences(), throwsFormatException);
+      await expectLater(repository.fetchExperiences(), throwsFormatException);
+
+      expect(bundle.loadCount, 2);
     });
   });
 }

@@ -18,8 +18,20 @@ class ExperienceRepository {
   final AssetBundle _bundle;
   final String _assetPath;
 
+  /// Parsed entries per bundle and asset path, so revisiting the page renders
+  /// the timeline without flashing a loading state. Failures are not cached.
+  static final Map<AssetBundle, Map<String, List<ExperienceEntry>>> _cache =
+      <AssetBundle, Map<String, List<ExperienceEntry>>>{};
+
+  /// Drops all cached entries. Intended for tests and hot-reload tooling.
+  static void clearCache() => _cache.clear();
+
   Future<List<ExperienceEntry>> fetchExperiences() async {
     final String? remoteUrl = _remoteUrl;
+    if (remoteUrl == null) {
+      final List<ExperienceEntry>? cached = _cache[_bundle]?[_assetPath];
+      if (cached != null) return cached;
+    }
     if (remoteUrl != null) {
       try {
         final http.Response response = await http.get(Uri.parse(remoteUrl));
@@ -62,6 +74,10 @@ class ExperienceRepository {
       final String s = await _bundle.loadString(_assetPath);
       final dynamic decoded = jsonDecode(s);
       final List<ExperienceEntry> result = _mapExperiences(decoded);
+      if (_remoteUrl == null) {
+        (_cache[_bundle] ??= <String, List<ExperienceEntry>>{})[_assetPath] =
+            result;
+      }
       log(
         'ExperienceRepository: loaded ${result.length} entries from '
         '$_assetPath',
@@ -100,6 +116,6 @@ class ExperienceRepository {
       }
       result.add(ExperienceEntry.fromJson(item));
     }
-    return result;
+    return List<ExperienceEntry>.unmodifiable(result);
   }
 }
