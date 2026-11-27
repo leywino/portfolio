@@ -69,18 +69,24 @@ class ExperienceRepository {
       );
       return result;
     } catch (e, st) {
+      // Surface failures so the view can show its error state instead of an
+      // empty timeline that hides a broken or missing asset.
       log(
         'ExperienceRepository: failed to load $_assetPath',
         name: 'ExperienceRepository',
         error: e,
         stackTrace: st,
       );
-      return [];
+      rethrow;
     }
   }
 
   List<ExperienceEntry> _mapExperiences(dynamic decoded) {
-    if (decoded is! List) return [];
+    if (decoded is! List) {
+      throw FormatException(
+        'Expected a JSON list in $_assetPath, got ${decoded.runtimeType}',
+      );
+    }
     final List<ExperienceEntry> result = <ExperienceEntry>[];
     for (int i = 0; i < decoded.length; i++) {
       final dynamic item = decoded[i];

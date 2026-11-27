@@ -98,6 +98,8 @@ const String ksNoExperience = "No experience entries to show yet.";
 const String ksNoExperienceBody =
     "The timeline is being updated. Check back soon, or reach out to talk about recent work.";
 const String ksExperienceErrorTitle = "Couldn't load experience";
+const String ksExperienceErrorBody =
+    "The timeline couldn't be loaded right now. Try again in a moment.";
 
 const String ksGithub = "GitHub";
 const String ksLinkedIn = "LinkedIn";

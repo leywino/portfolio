@@ -72,35 +72,35 @@ void main() {
       expect(entries, isEmpty);
     });
 
-    test('returns an empty list for malformed JSON', () async {
-      final List<ExperienceEntry> entries = await ExperienceRepository(
+    test('throws for malformed JSON so the view can show an error', () {
+      final ExperienceRepository repository = ExperienceRepository(
         bundle: _FakeAssetBundle(<String, String>{
           'fake/experience.json': '{not valid json',
         }),
         assetPath: 'fake/experience.json',
-      ).fetchExperiences();
+      );
 
-      expect(entries, isEmpty);
+      expect(repository.fetchExperiences(), throwsFormatException);
     });
 
-    test('returns an empty list when the JSON root is not a list', () async {
-      final List<ExperienceEntry> entries = await ExperienceRepository(
+    test('throws when the JSON root is not a list', () {
+      final ExperienceRepository repository = ExperienceRepository(
         bundle: _FakeAssetBundle(<String, String>{
           'fake/experience.json': '{"experience": []}',
         }),
         assetPath: 'fake/experience.json',
-      ).fetchExperiences();
+      );
 
-      expect(entries, isEmpty);
+      expect(repository.fetchExperiences(), throwsFormatException);
     });
 
-    test('returns an empty list when the asset is missing', () async {
-      final List<ExperienceEntry> entries = await ExperienceRepository(
+    test('throws when the asset is missing', () {
+      final ExperienceRepository repository = ExperienceRepository(
         bundle: _FakeAssetBundle(const <String, String>{}),
         assetPath: 'fake/missing.json',
-      ).fetchExperiences();
+      );
 
-      expect(entries, isEmpty);
+      expect(repository.fetchExperiences(), throwsA(isA<StateError>()));
     });
 
     test('skips non-map entries in the experience list', () async {

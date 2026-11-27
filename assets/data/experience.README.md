@@ -27,5 +27,6 @@ back to an empty string, and `highlights` / `tags` fall back to an empty list.
   style (e.g. `"Resolute India · Aluva, Kerala"`).
 - The asset is registered in `pubspec.yaml` and loaded by
   `ExperienceRepository`; no Dart changes are needed for copy edits.
-- Invalid or unavailable data logs a message in debug builds and the page
-  shows its empty/error state instead of crashing.
+- A malformed or missing file logs the error in debug builds and the page
+  shows its error state with a retry action instead of crashing. An empty
+  array shows the empty state.

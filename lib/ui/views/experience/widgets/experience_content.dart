@@ -118,7 +118,7 @@ class _ExperienceContentState extends State<ExperienceContent>
                     title: ksNoExperience,
                     message: ksNoExperienceBody,
                   )
-                else ...<Widget>[
+                else
                   for (int index = 0;
                       index < widget.experiences.length;
                       index++)
@@ -129,9 +129,10 @@ class _ExperienceContentState extends State<ExperienceContent>
                       isDesktop: isDesktop,
                       textTheme: textTheme,
                     ),
-                  const SizedBox(height: s16),
-                  _buildCta(textTheme, isMobile, isDesktop),
-                ],
+                // The CTA stays visible in every state so a failed or empty
+                // timeline still offers a way forward.
+                const SizedBox(height: s16),
+                _buildCta(textTheme, isMobile, isDesktop),
               ],
             ),
           ),

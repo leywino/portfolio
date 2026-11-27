@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:personal_portfolio/data/experience_repository.dart';
 import 'package:personal_portfolio/model/experience_model.dart';
+import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:stacked/stacked.dart';
 
 class ExperienceViewModel extends BaseViewModel {
@@ -50,7 +51,7 @@ class ExperienceViewModel extends BaseViewModel {
         error: e,
         stackTrace: st,
       );
-      _errorMessage = e.toString();
+      _errorMessage = ksExperienceErrorBody;
     } finally {
       if (!_isDisposed) {
         _isBusy = false;

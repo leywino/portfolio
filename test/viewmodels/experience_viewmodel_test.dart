@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_portfolio/model/experience_model.dart';
+import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/views/experience/experience_viewmodel.dart';
 
 import '../helpers/experience_fixtures.dart';
@@ -72,7 +73,7 @@ void main() {
 
       expect(viewModel.isBusy, isFalse);
       expect(viewModel.experiences, isEmpty);
-      expect(viewModel.errorMessage, contains('boom'));
+      expect(viewModel.errorMessage, ksExperienceErrorBody);
 
       viewModel.dispose();
     });
@@ -87,7 +88,7 @@ void main() {
       );
 
       await viewModel.loadExperiences();
-      expect(viewModel.errorMessage, contains('temporary failure'));
+      expect(viewModel.errorMessage, ksExperienceErrorBody);
 
       shouldFail = false;
       await viewModel.loadExperiences();
