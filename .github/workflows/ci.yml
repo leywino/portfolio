@@ -43,6 +43,16 @@ jobs:
       - name: Static analysis
         run: flutter analyze
 
+      # Deployment metadata is data, not Dart: validate the sitemap itself so a
+      # malformed file cannot reach the host.
+      - name: Validate sitemap XML
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.parse('web/sitemap.xml')
+          print('web/sitemap.xml is well formed')
+          PY
+
       # Goldens are tagged so visual results stay separate from logic results.
       - name: Unit and widget tests
         run: flutter test --coverage --exclude-tags golden
