@@ -153,7 +153,12 @@ checkpoint. Nothing was pushed.
 | 5 | Cleanup | `1de28f7` | removed `logger`, `path_ex.dart`, `AboutViewModel`; real package description |
 | 6 | Goldens | `2b1c85e` | 7 new baselines (desktop + phone for four pages) |
 | 7 | Copy consistency | `55038aa` | projects intro no longer names Groovy/TorrentSearch, which the grid does not show |
-| 8 | Documentation | this commit | README, `docs/portfolio-audit.md` and this record updated with verified numbers |
+| 8 | Documentation | `68c8993` | README, `docs/portfolio-audit.md` and this record updated with verified numbers |
+| 9 | Unused model fields | `cc4b39c` | five never-rendered fields removed; unknown JSON keys stay ignored |
+| 10 | Failed-reload facets | `318797a` | categories and selection cleared with the list on error |
+| 11 | Origin helper + no-JS fallback | `286d235` | one command sets the origin in all four files; `<noscript>` contact details |
+| 12 | Comment trim | `2209d26` | 339 comment lines removed across 37 files, plus a dead sample block |
+| 13 | Docs refresh | this commit | final measurements and remaining items |
 
 ## Problems fixed
 
@@ -174,27 +179,33 @@ checkpoint. Nothing was pushed.
    scheme instead of handing a relative path to the platform.
 8. **Copy/content mismatch** — the projects intro named two projects the grid
    never shows.
-9. **Maintenance** — unused `logger` dependency, unused `path_ex.dart`, empty
-   `AboutViewModel`, boilerplate package description and a stale audit removed
-   or corrected.
+9. **Stale filter state** — a failed reload kept the previous categories and
+   selected filter, leaving chips above the error panel; both are cleared now.
+10. **Dead model fields** — `imageSize`, the three nav/app-logo colours and
+    `hasBeenReleased` were parsed and re-serialized but read by no widget. They
+    are removed; unknown JSON keys are still ignored and covered by a test.
+11. **Manual origin editing** — the canonical host lived in four files;
+    `tool/set_site_origin.dart` validates and rewrites all of them together.
+12. **Maintenance** — unused `logger` dependency, unused `path_ex.dart`, empty
+    `AboutViewModel`, boilerplate package description and a stale audit removed
+    or corrected, and 339 lines of over-written comments trimmed.
 
 ## Additional issues discovered
 
 - The projects header runs a continuous, visibility-gated animation. It is
   intentional (scroll affordance) and reduced-motion aware, but it makes
   `pumpAndSettle` unusable on that page; the golden helper pumps a fixed frame.
-- Five `ProjectItemData` fields (`imageSize`, `navTitleColor`,
-  `navSelectedTitleColor`, `appLogoColor`, `hasBeenReleased`) are parsed and
-  round-tripped but read by no widget. Left in place for data compatibility and
-  recorded in `docs/portfolio-audit.md`.
+- Five `ProjectItemData` fields were parsed and round-tripped but read by no
+  widget. They are gone from the model now, and the content JSON keeps them
+  harmlessly because unknown keys are ignored.
 
 ## Measurements
 
 | Metric | Before | After |
 | --- | --- | --- |
-| Tests | 121 | 175 |
+| Tests | 121 | 183 |
 | Golden tests | 1 | 9 |
-| Coverage (lines) | 87.7% | 89.74% |
+| Coverage (lines) | 87.7% | 89.72% |
 | `project_repository.dart` | 60.6% | 100% |
 | `string_ex.dart` | 22.7% | 100% |
 | `contact_viewmodel.dart` | 71.4% | 100% |
@@ -219,10 +230,10 @@ private services are referenced.
 ## Remaining limitations
 
 - The canonical origin is a placeholder: the repository contains no deployment
-domain, so `https://portfolio.example.com` must be replaced in `web/index.html`,
-`web/robots.txt`, `web/sitemap.xml` and `test/web/web_metadata_test.dart`
-before release. Absolute social-preview URLs therefore cannot be verified
-against a live host from here.
+domain, so `https://portfolio.example.com` must be replaced before release
+(`dart run tool/set_site_origin.dart <origin>` rewrites all four files).
+Absolute social-preview URLs therefore cannot be verified against a live host
+from here.
 - Golden baselines were generated on Linux; a different Skia version on another
   OS may shift antialiasing.
 - The CI workflow was validated locally (commands, YAML structure, tag

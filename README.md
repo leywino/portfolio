@@ -87,14 +87,15 @@ The app uses path-based URLs (`setPathUrlStrategy`), so the host must serve
 `index.html` for unknown paths (for example a `/*` → `/index.html` rewrite with
 status 200) or direct links and refreshes will 404 before Flutter starts.
 
-Before deploying, replace the placeholder origin
-`https://portfolio.example.com` everywhere it appears:
+Before deploying, set the real origin in one step:
 
-- `web/index.html` (canonical, `og:url`, `og:image`, `twitter:image`)
-- `web/robots.txt` (`Sitemap:`)
-- `web/sitemap.xml` (all five `<loc>` entries)
-- `test/web/web_metadata_test.dart` (`kSiteOrigin`)
+```bash
+dart run tool/set_site_origin.dart https://your-domain.example
+```
 
-The repository defines no production domain, so the origin is a documented
-placeholder rather than an invented one. Build output goes to `build/web`
-(~45 MB, including the CanvasKit runtime).
+The helper validates the input and rewrites all four files that carry it
+(`web/index.html`, `web/robots.txt`, `web/sitemap.xml` and
+`test/web/web_metadata_test.dart`). The repository defines no production
+domain, so `https://portfolio.example.com` is a documented placeholder rather
+than an invented one. Build output goes to `build/web` (~45 MB, including the
+CanvasKit runtime).

@@ -11,9 +11,9 @@ marked as such; everything else is current.
 | --- | --- |
 | `dart format --output=none --set-exit-if-changed lib test` | 131 files, 0 changed |
 | `dart analyze` | no issues |
-| `flutter test` | 175 tests passed |
+| `flutter test` | 183 tests passed |
 | `flutter test --tags golden` | 9 golden tests passed |
-| `flutter test --coverage` | 3464/3860 lines, 89.74% |
+| `flutter test --coverage` | 3455/3851 lines, 89.72% |
 | `flutter build web` | success (~60s) |
 | `flutter build web --wasm` | success (~60s) |
 | Web payload | `main.dart.js` 2.98 MB, 889 KB gzip; `build/web` ~45 MB with CanvasKit |
@@ -96,9 +96,12 @@ generated (`app.router.dart`), or thin wrapper code exercised indirectly
   `web/sitemap.xml`, which lists the five real routes.
 - `test/web/web_metadata_test.dart` keeps metadata, robots, sitemap and the
   router route constants in sync.
+- `web/index.html` also ships a `<noscript>` block with contact details, so a
+  crawler or a visitor without JavaScript does not stare at the splash forever.
 - Deployment origin is unresolved: the repository contains no domain
   configuration, so `https://portfolio.example.com` is used as a documented
-  placeholder. It is a release blocker, not a finished value.
+  placeholder and `tool/set_site_origin.dart` rewrites it in one step. It is a
+  release blocker, not a finished value.
 
 ## Test suite
 
@@ -115,19 +118,17 @@ generated (`app.router.dart`), or thin wrapper code exercised indirectly
 
 ## Known open items
 
-1. **Deployment origin** — replace the placeholder in the four files listed in
-   the README before release.
-2. **Unused schema fields** — `imageSize`, `navTitleColor`,
-   `navSelectedTitleColor`, `appLogoColor` and `hasBeenReleased` are parsed and
-   round-tripped but no longer read by any widget. They are kept for data
-   compatibility; removing them is a deliberate follow-up, not an oversight.
-3. **Golden portability** — baselines were generated on Linux. Different Skia
+1. **Deployment origin** — run
+   `dart run tool/set_site_origin.dart <origin>` before release; it rewrites the
+   four files that carry the placeholder.
+2. **Golden portability** — baselines were generated on Linux. Different Skia
    versions or font hinting can shift antialiasing on other platforms; CI runs
    the same Linux target so the gate is meaningful there.
-4. **Bundle size** — the web build ships the CanvasKit runtime (~37 MB in
+3. **Bundle size** — the web build ships the CanvasKit runtime (~37 MB in
    `build/web/canvaskit`). Serving CanvasKit from a CDN or enabling the wasm
    build in production would change first-load behaviour; neither is configured
    here.
-5. **No runtime error monitoring** — load failures are logged with
+4. **No runtime error monitoring** — load failures are logged with
    `dart:developer` only. Nothing reports unexpected exceptions from a deployed
    visitor session.
+5. **CI has not run remotely** — the workflow is validated locally only.
