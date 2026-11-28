@@ -1,0 +1,79 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+
+jobs:
+  verify:
+    name: Format, analyze, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Static analysis
+        run: flutter analyze
+
+      # Goldens are tagged so visual results stay separate from logic results.
+      - name: Unit and widget tests
+        run: flutter test --coverage --exclude-tags golden
+
+      - name: Golden tests
+        run: flutter test --tags golden
+
+      # Golden failures are written next to the baseline directory; keep them so
+      # a reviewer can see the rendered difference without rerunning locally.
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: |
+            test/golden/failures/
+            test/**/failures/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Build web (default renderer)
+        run: flutter build web
+
+      - name: Build web (WebAssembly)
+        run: flutter build web --wasm

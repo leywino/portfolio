@@ -1,0 +1,5 @@
+# Tags used by the test suite. Declared here so `flutter test` does not warn
+# about unknown tags and so CI can split logic tests from visual baselines.
+tags:
+  golden:
+    description: Golden (screenshot) regression tests
