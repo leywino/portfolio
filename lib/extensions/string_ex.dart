@@ -64,9 +64,11 @@ extension StringEx on String {
     if (value.isEmpty) return false;
 
     final Uri? url = Uri.tryParse(value);
-    if (url == null) {
+    // A relative string parses as a URI ("example.com" becomes a path), and
+    // handing that to the platform silently fails, so require a scheme.
+    if (url == null || !url.hasScheme) {
       developer.log(
-        'launchWebsite: invalid URL "$value"',
+        'launchWebsite: invalid or relative URL "$value"',
         name: 'StringEx',
       );
       return false;
