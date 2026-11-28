@@ -182,8 +182,10 @@ const String ksView = "View";
 const String ksFeaturedProjects = "Featured Projects";
 const String ksSelectedWork = "SELECTED WORK";
 const String ksAllProjects = "All";
+// Names only projects that exist in assets/data/projects.json: the previous
+// copy listed Groovy and TorrentSearch, which the grid never showed.
 const String ksProjectsIntro =
-    "Shipped apps, open-source plugins and Android utilities, including WakePoint, AnimeTint, Groovy and TorrentSearch. Open a card for the full case study.";
+    "Shipped apps, open-source plugins and Android utilities, including WakePoint, AnimeTint and Almanac. Open a card for the full case study.";
 const String ksNoProjects = "No projects to show yet.";
 const String ksNoProjectsBody =
     "New case studies are on the way. In the meantime, reach out to talk about recent work.";
