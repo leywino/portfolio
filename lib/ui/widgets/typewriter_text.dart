@@ -1,14 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/context_ex.dart';
 
-/// Reveals [text] character by character as [controller] advances and renders a
-/// decorative trailing caret.
-///
-/// The caret is purely visual: it is excluded from semantics and text
-/// selection, ignores pointers, and fades out as soon as the full text has been
-/// typed. No timers are used, and every owned animation is disposed with the
-/// widget. When the platform asks for reduced motion the full text is shown
-/// immediately without a caret.
+/// Types [text] out as [controller] advances, with a decorative caret.
 class TypewriterText extends StatefulWidget {
   const TypewriterText({
     super.key,
@@ -37,9 +30,7 @@ class TypewriterText extends StatefulWidget {
   final Duration blinkDuration;
   final Duration cursorFadeDuration;
 
-  /// The fraction of [controller] spent typing. The remaining time holds the
-  /// fully typed text, which keeps the reveal in step with the rest of the hero
-  /// animation.
+  // Remaining time holds the finished text so the reveal matches the hero.
   final double typingFraction;
 
   @override
@@ -107,8 +98,7 @@ class _TypewriterTextState extends State<TypewriterText>
     }
   }
 
-  /// Resolves the caret colour and height once per dependency change instead
-  /// of once per animation tick.
+  // Resolve the caret per dependency change, not per tick.
   void _syncTextMetrics() {
     final TextStyle style = widget.style ?? const TextStyle();
     final double fontSize =
@@ -191,8 +181,7 @@ class _TypewriterTextState extends State<TypewriterText>
       );
     }
 
-    // The hidden full-text copy only reserves the final footprint; it never
-    // changes while typing, so it is supplied as the builder's cached child.
+    // Reserves the final footprint; it never changes while typing.
     final Widget footprint = ExcludeSemantics(
       child: Opacity(
         opacity: 0,

@@ -49,8 +49,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // If the OS reduced-motion setting flips on while mounted, finish the
-    // reveal immediately instead of leaving zero-opacity cards behind.
+    // Finish the reveal if reduced motion turns on while mounted.
     if (context.reduceMotion && !_controller.isCompleted) {
       _controller.value = 1;
     }
@@ -70,8 +69,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     super.dispose();
   }
 
-  /// Keeps interval math out of [build]; projects load asynchronously, so the
-  /// count can change after the first frame.
+  // Keeps interval math out of build; the project count can change.
   void _syncIntervals(int count) {
     if (count == _lastCount) return;
     _lastCount = count;
@@ -90,9 +88,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       );
     }, growable: false);
 
-    // Precompute the per-item animations once per project-count change. The
-    // previous build-time construction allocated a CurveTween, CurvedAnimation
-    // and Tween for every card on every parent rebuild.
+    // Precompute per-item animations once per count change, not per rebuild.
     _itemFadeAnimations = List<Animation<double>>.generate(
       count,
       (int index) => _controller.drive(CurveTween(curve: intervals[index])),
@@ -107,9 +103,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
       growable: false,
     );
 
-    // Never rewind a completed reveal: hiding part of the list while scrolling
-    // used to reset the controller and replay the whole stagger on the way
-    // back. Filtering keeps the finished state, so results swap instantly.
+    // Never rewind a finished reveal: filtering keeps the final state.
     if (!_isVisible || _controller.isCompleted) return;
     _controller.forward(from: 0);
   }
@@ -118,9 +112,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     if (!mounted || _isDisposed) return;
     if (context.reduceMotion) return;
 
-    // The section is intentionally taller than the viewport on mobile, so a
-    // large fraction can never be visible at once. Start as soon as a
-    // meaningful slice enters the screen, once.
+    // Mobile sections are taller than the viewport; a small slice is enough.
     if (info.visibleFraction > 0.15 && !_controller.isAnimating) {
       _isVisible = true;
       if (!_controller.isCompleted) _controller.forward();
@@ -190,8 +182,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        // Wrap instead of Row: on very narrow screens the eyebrow and the
-        // count stack instead of overflowing.
+        // Wrap so the eyebrow and count stack instead of overflowing.
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,

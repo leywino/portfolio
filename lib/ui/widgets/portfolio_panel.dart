@@ -2,9 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 /// Shared content surface for About, Experience and Contact.
-///
-/// Keeps cards on the same radius, border and padding scale so the pages read
-/// as one product instead of three independently styled screens.
 class PortfolioPanel extends StatelessWidget {
   const PortfolioPanel({
     super.key,

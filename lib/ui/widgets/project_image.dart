@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
-/// Caches the decoded image provider for a source and target width.
-///
-/// The previous dialog code built a fresh `ResizeImage` for every image on
-/// every parent rebuild, which defeated Flutter's image cache.
+/// Caches the decoded provider for a source and width so rebuilds reuse the
+/// image cache.
 class ProjectImage extends StatefulWidget {
   const ProjectImage({
     super.key,
@@ -72,9 +70,7 @@ class _ProjectImageState extends State<ProjectImage> {
     final ImageProvider<Object>? primary = _primary;
     if (primary == null) return widget.placeholder;
 
-    // The decoded raster is cached in its own layer: hover scales, dialog
-    // switches and clipping can then repaint the parent without re-rasterizing
-    // the image.
+    // Own layer: hover and clipping repaint without re-rasterizing.
     return RepaintBoundary(
       child: Image(
         image: primary,

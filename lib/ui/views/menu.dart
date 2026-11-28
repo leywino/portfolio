@@ -31,8 +31,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
   late AnimationController _boxController;
   late AnimationController _colorBoxController;
   bool _reduceMotion = false;
-  // Created once in [initState]: building a CurvedAnimation inside the widget
-  // constructor leaked a new curve object on every parent rebuild.
+  // Created once in initState so rebuilds don't leak curves.
   late CurvedAnimation _slideCurve;
   late Animation<Offset> _slideDownAnimation;
 
@@ -48,8 +47,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
 
   void _addSizeConfig() {
     final double screenHeight = context.screenHeight;
-    // Short landscape windows get tighter padding so each menu row keeps a
-    // comfortable touch target instead of shrinking to a sliver.
+    // Tighter padding on short windows keeps a comfortable touch target.
     _padding = screenHeight < 480
         ? const EdgeInsets.symmetric(horizontal: s16, vertical: s8)
         : context.symmetricPercentPadding(
@@ -82,14 +80,12 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
         _colorBoxController.value = 0;
       }
     }
-    // Layout metrics only depend on the viewport, so recompute them on resize
-    // instead of on every hover-driven rebuild of the menu.
+    // Metrics depend only on the viewport, so recompute on resize.
     final Size size = MediaQuery.sizeOf(context);
     if (_lastSize != size) {
       _lastSize = size;
       _addSizeConfig();
-      // Match the decoded raster to the space the artwork actually occupies
-      // (up to 60% width) instead of decoding full-resolution wallpapers.
+      // Decode to the space the artwork occupies, not full resolution.
       final int cacheWidth =
           (context.percentWidth(s60) * MediaQuery.devicePixelRatioOf(context))
               .round()
@@ -106,8 +102,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     if (_imagesPrecached) return;
     _imagesPrecached = true;
     for (final ImageProvider image in _vanGoghImages) {
-      // Missing art must never surface as an unhandled async error; the menu
-      // simply renders without that panel.
+      // Missing art renders without the panel instead of erroring.
       precacheImage(image, context, onError: (_, __) {});
     }
   }
@@ -152,8 +147,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     ).animate(_slideCurve);
   }
 
-  /// Clears hover state when the menu closes so a previously hovered item is
-  /// not still highlighted the next time the menu opens.
+  // Clear hover on close so no item stays highlighted.
   void _handleMenuAnimationStatus(AnimationStatus status) {
     if (status != AnimationStatus.dismissed || !mounted) return;
     if (!_menuItemHover.contains(true) && currentHoverIndex == -2) return;
@@ -181,8 +175,7 @@ class _MenuPageState extends State<MenuPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  /// Each row reports its own hover state, so the highlight follows the real
-  /// render box instead of a pointer Y position guessed from the viewport.
+  // Rows report their own hover, so the highlight follows the real box.
   void _setItemHover(int index, bool hovered) {
     if (hovered) {
       if (currentHoverIndex == index && _menuItemHover[index]) return;

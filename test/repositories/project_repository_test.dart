@@ -10,8 +10,7 @@ import 'package:personal_portfolio/model/project_item_data.dart';
 
 import '../helpers/project_fixtures.dart';
 
-// Extends the base bundle rather than [CachingAssetBundle]: the latter caches
-// loadString results itself, which would hide the repository cache.
+// Base bundle, not CachingAssetBundle: caching would hide the repo cache.
 class _FakeAssetBundle extends AssetBundle {
   _FakeAssetBundle(this.contents);
 
@@ -59,8 +58,7 @@ void main() {
 
       for (final ProjectItemData project in projects) {
         expect(project.image, isNotEmpty, reason: project.title);
-        // Throws if the file is missing or its directory is not declared in
-        // pubspec.yaml, which is how the previous broken artwork slipped in.
+        // Throws if the file is missing or its directory is not declared.
         await rootBundle.load(project.image);
         for (final String asset in project.projectAssets) {
           await rootBundle.load(asset);

@@ -4,11 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 extension StringEx on String {
-  /// Measures [this] with the same scaler the framework will render it with.
-  ///
-  /// [TextScaler] matters for layout that is animated by hand (for example the
-  /// text reveal box): measuring with the unscaled font left the cover shorter
-  /// than the rendered glyphs for users with larger accessibility text.
+  /// Measures [this] with the [TextScaler] the framework renders with.
   Size textSize({
     required TextStyle? style,
     int maxLines = 1,
@@ -54,18 +50,14 @@ extension StringEx on String {
     return "“$this”";
   }
 
-  /// Opens [this] as a URL, returning whether the platform accepted it.
-  ///
-  /// Failures are logged instead of thrown: link taps are fire-and-forget UI
-  /// actions, and an unhandled async exception used to surface as a red screen
-  /// when the OS rejected a malformed or unsupported URL.
+  /// Opens [this] as a URL. Failures are logged, not thrown: link taps are
+  /// fire-and-forget UI actions.
   Future<bool> launchWebsite() async {
     final String value = trim();
     if (value.isEmpty) return false;
 
     final Uri? url = Uri.tryParse(value);
-    // A relative string parses as a URI ("example.com" becomes a path), and
-    // handing that to the platform silently fails, so require a scheme.
+    // A scheme-less string parses as a relative path, which fails silently.
     if (url == null || !url.hasScheme) {
       developer.log(
         'launchWebsite: invalid or relative URL "$value"',

@@ -31,8 +31,7 @@ Future<void> _pumpSection(
     MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          // Mirrors the reactive Stacked view used by the real page so filter
-          // taps rebuild the grid.
+          // Mirrors the reactive Stacked view so filter taps rebuild.
           child: ListenableBuilder(
             listenable: viewModel,
             builder: (BuildContext context, Widget? child) =>
@@ -176,8 +175,7 @@ void main() {
       viewModel,
       const Size(390, 844),
       verify: () async {
-        // The error panel shows friendly copy and a retry, never the raw
-        // exception text from the repository.
+        // Friendly copy and a retry, never the raw exception text.
         expect(find.text(ksProjectsErrorBody), findsOneWidget);
         expect(find.textContaining('projects unavailable'), findsNothing);
         expect(find.text(ksRetry), findsOneWidget);

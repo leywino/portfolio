@@ -1,13 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.router.dart';
 
-/// Gives any descendant of [Wrapper] a way to start the shared sector-wipe
-/// transition instead of calling `stackedRouter.replaceNamed` directly.
-///
-/// Direct route replacements swap the page instantly and skip the wipe, which
-/// reads as a hard cut next to menu navigation. [PortfolioNavigation.to]
-/// therefore prefers the wrapper transition and only falls back to a plain
-/// replacement when it is used outside a [Wrapper] (tests, previews).
+/// Starts the shared wipe from any descendant of [Wrapper], falling back to a
+/// plain route replacement outside it (tests, previews).
 class PortfolioNavigation extends InheritedWidget {
   const PortfolioNavigation({
     super.key,

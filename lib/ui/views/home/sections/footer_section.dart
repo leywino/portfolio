@@ -12,10 +12,6 @@ import 'package:personal_portfolio/ui/widgets/custom_slider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 /// Closing section of the long-form pages.
-///
-/// The wipe is decorative and deliberately confined to a hairline at the top
-/// of the surface; the old version painted five full-height bars behind the
-/// contact copy, which made the text flicker through the reveal.
 class FooterSection extends StatefulWidget {
   const FooterSection({super.key, required HomeViewModel viewModel})
       : _viewModel = viewModel;
@@ -83,15 +79,12 @@ class _FooterSectionState extends State<FooterSection>
       _revealInstantly();
       return;
     }
-    // Both run from the same visibility event. There is no artificial delay
-    // between the wipe and the text; the text reveal is short enough to feel
-    // part of the same movement.
+    // Both run from one visibility event; no artificial delay.
     _sliderController.forward();
     _textController.forward();
   }
 
-  /// Reduced motion: show the finished footer immediately without running the
-  /// sweeping sliders or the text reveal.
+  // Reduced motion: show the finished footer immediately.
   void _revealInstantly() {
     _hasStartedAnimation = true;
     if (_sliderController.value < 1) _sliderController.value = 1;

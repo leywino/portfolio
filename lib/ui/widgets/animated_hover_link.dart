@@ -3,12 +3,7 @@ import 'package:personal_portfolio/extensions/layout_adapter_ex.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 
-/// Underlined text link whose weight/underline reacts to pointer hover.
-///
-/// The slide-box transition drives itself from [controller]; rebuilding this
-/// widget on every animation tick (as an [AnimatedWidget] would) only re-ran
-/// the hover style calculation, so state is used to rebuild on hover changes
-/// alone.
+/// Underlined link whose weight reacts to hover.
 class AnimatedHoverLink extends StatefulWidget {
   const AnimatedHoverLink({
     super.key,

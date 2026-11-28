@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Slides [child] from [beginOffset] to [targetOffset] with [controller].
-///
-/// The curve is built once per controller/curve pair instead of on every
-/// build, so rebuilds no longer allocate a listener that is never released.
 class AnimatedSlideTransition extends StatefulWidget {
   const AnimatedSlideTransition({
     super.key,

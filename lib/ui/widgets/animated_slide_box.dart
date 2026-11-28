@@ -6,11 +6,6 @@ import 'package:material_ui/material_ui.dart';
 const double hiddenFactor = 2.0;
 
 /// The two-way covering box used by the text reveal.
-///
-/// Values are derived from the controller during [build]; the previous
-/// implementation built a `Tween` plus two `CurvedAnimation`s in the widget
-/// constructor, so every parent rebuild allocated listeners that were never
-/// disposed.
 class AnimatedSlideBox extends AnimatedWidget {
   AnimatedSlideBox({
     super.key,
@@ -41,8 +36,7 @@ class AnimatedSlideBox extends AnimatedWidget {
   final Interval _visibleInterval;
   final Interval _invisibleInterval;
 
-  /// Extent of the visible bar. Clamped so a box narrower than
-  /// [hiddenFactor] * 2 can never go negative.
+  // Clamped so a box narrower than [hiddenFactor] * 2 stays positive.
   double get _visibleMax =>
       isVertical ? height : math.max(0, width - (hiddenFactor * 2)).toDouble();
 
@@ -62,8 +56,7 @@ class AnimatedSlideBox extends AnimatedWidget {
     final double invisibleValue = invisibleAnimation?.value ??
         _invisibleMax * _invisibleInterval.transform(progress);
 
-    // This build runs on every animation tick, so it returns the widget tree
-    // directly instead of allocating intermediate extension lists.
+    // Runs every tick: build the tree directly, no intermediate lists.
     return SizedBox(
       width: width,
       height: height,

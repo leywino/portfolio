@@ -1,11 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Width-driven responsive helpers.
-///
-/// `responsive_builder` 0.7.1 imports `dart:io` in its device-width helper.
-/// On Flutter web that throws `Unsupported operation:
-/// Platform._operatingSystem`, blanking the page before first paint. These
-/// local equivalents keep the same API surface while using only `MediaQuery`.
+/// Width-driven helpers. `responsive_builder` pulls in `dart:io`, which
+/// throws on web.
 ///
 /// Breakpoints: mobile < 600, tablet 600–949, desktop >= 950.
 enum DeviceScreenType { watch, mobile, tablet, desktop }

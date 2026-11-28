@@ -103,10 +103,6 @@ class ProjectItemSm extends StatelessWidget {
 }
 
 /// Shared, responsive project card.
-///
-/// The card has a fixed height per breakpoint so a wrap layout stays aligned,
-/// while the cover keeps a stable aspect ratio and the content column anchors
-/// its actions to the bottom. Hover motion is transform/opacity/colour only.
 class ProjectCard extends StatefulWidget {
   const ProjectCard({
     super.key,
@@ -154,8 +150,7 @@ class _ProjectCardState extends State<ProjectCard> {
   Widget build(BuildContext context) {
     final bool reduceMotion = context.reduceMotion;
     final Duration duration = reduceMotion ? Duration.zero : _hoverDuration;
-    // Grow the card content with accessibility text scaling so the card
-    // cannot clip its title, subtitle, tags and actions.
+    // Grow with text scaling so the card never clips its content.
     final double textScale =
         (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -167,8 +162,7 @@ class _ProjectCardState extends State<ProjectCard> {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final bool wide = widget.wide && width >= 720;
-        // Cover aspect drives the card height: a fixed height left a large
-        // empty gap in narrower two-column tablet cards.
+        // Cover aspect drives the height so narrower cards have no gap.
         final double coverHeight = (width * (widget.compact ? 0.62 : 0.58))
             .clamp(160.0, 420.0)
             .toDouble();
@@ -296,9 +290,7 @@ class _ProjectCardState extends State<ProjectCard> {
             child: AnimatedContainer(
               duration: duration,
               curve: _hoverCurve,
-              // The lead card sizes to its content: a fixed height clipped the
-              // description, tags and actions at 200% text on short landscape
-              // viewports. Two-column cards keep the fixed height so rows align.
+              // Lead card sizes to content; fixed height clipped it at 200%.
               height: wide ? null : height,
               width: double.infinity,
               decoration: BoxDecoration(
@@ -416,8 +408,7 @@ class _ProjectCoverState extends State<_ProjectCover> {
     }
   }
 
-  /// Hover rebuilds used to allocate a fresh [AssetImage] + [ResizeImage] on
-  /// every frame; the decoded provider is stable for a source/width pair.
+  // The decoded provider is stable for a source/width pair.
   void _syncProvider() {
     if (widget.source.isEmpty) {
       _provider = null;
@@ -583,8 +574,7 @@ class _TechTags extends StatelessWidget {
       spacing: s6,
       runSpacing: s6,
       children: <Widget>[
-        // Full labels wrap inside the pill row. Slicing the string to a fixed
-        // character count produced "Clean Architec…" at ordinary text scales.
+        // Full labels wrap instead of being sliced with an ellipsis.
         for (final String tag in tags) _TechPill(tag: tag, accent: kSage),
       ],
     );
@@ -643,8 +633,7 @@ class _CardActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        // The details action owns the remaining width, so icon actions can
-        // never squeeze its label into an ellipsis at phone widths.
+        // Details owns the remaining width so icon actions can't squeeze it.
         Expanded(
           child: Align(
             alignment: Alignment.centerLeft,

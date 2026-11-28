@@ -1,11 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 
-// ---------------------------------------------------------------------------
-// Core palette — warm obsidian ground, layered charcoal surfaces, amber accent.
-// Foreground tokens are intentionally high contrast so muted copy stays
-// readable on every surface.
-// ---------------------------------------------------------------------------
+// Core palette: obsidian ground, charcoal surfaces, amber accent.
 
 /// Page ground (deepest layer).
 final Color kGround = '#16130F'.toColor();
@@ -31,8 +27,7 @@ final Color kInk = '#F5EFE6'.toColor();
 /// Secondary, still-accessible muted ink.
 final Color kInkMuted = '#A79E92'.toColor();
 
-/// Low-emphasis metadata ink. Contrast on [kGround] is 5.96:1 and on
-/// [kSurfaceElevated] 4.88:1, so it remains AA-readable for small labels.
+/// Low-emphasis metadata ink, AA on every surface.
 final Color kInkSubtle = '#9A9184'.toColor();
 
 /// Primary accent — warm amber/gold.
@@ -44,10 +39,7 @@ final Color kCoral = '#E8836D'.toColor();
 /// Refined sage secondary accent.
 final Color kSage = '#A8C6A0'.toColor();
 
-// ---------------------------------------------------------------------------
-// Legacy aliases. Kept so existing widgets pick up the refreshed palette
-// without a sweeping rename; new code should prefer the semantic tokens above.
-// ---------------------------------------------------------------------------
+// Legacy aliases kept for existing widgets; prefer the tokens above.
 
 /// Page background.
 final Color kPrimary = kGround;

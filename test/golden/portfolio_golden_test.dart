@@ -16,8 +16,7 @@ import 'package:personal_portfolio/ui/views/home/home_view.dart';
 import 'package:personal_portfolio/ui/views/projects/projects_view.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-/// Phone and desktop widths taken from the responsive breakpoints used by
-/// `ScreenTypeLayout` (mobile < 600, desktop >= 1200).
+/// Widths from the responsive breakpoints (< 600 mobile, >= 1200 desktop).
 const Size _phone = Size(390, 844);
 const Size _desktop = Size(1440, 900);
 
@@ -34,8 +33,7 @@ Widget _app(Widget view, Size size) {
   );
 }
 
-/// Decodes the bundled project artwork before the screenshot so a baseline
-/// never captures a half-loaded image or an animated placeholder.
+/// Decodes project artwork so a baseline never captures a placeholder.
 Future<void> _precacheProjectArtwork(WidgetTester tester) async {
   final Element element = tester.element(find.byType(Scaffold).first);
   await tester.runAsync(() async {
@@ -50,8 +48,7 @@ Future<void> _precacheProjectArtwork(WidgetTester tester) async {
         try {
           await precacheImage(AssetImage(asset), element);
         } catch (_) {
-          // A missing artwork is covered by repository tests; the card shows
-          // its fallback here instead of failing the golden.
+          // Missing artwork falls back; repository tests cover it.
         }
       }
     }
@@ -77,9 +74,7 @@ Future<void> _expectMatchesGolden(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
 
-  // The projects page header runs a deliberately continuous scroll-affordance
-  // animation, so golden_toolkit's pumpAndSettle would never return. Pump one
-  // deterministic frame instead.
+  // The projects header animates forever, so pump one frame, not settle.
   await screenMatchesGolden(
     tester,
     goldenName,
@@ -92,8 +87,7 @@ Future<void> _expectMatchesGolden(
 void main() {
   setUpAll(() async {
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
-    // Warm the shared content cache so every page renders its data on the first
-    // frame instead of a loading panel.
+    // Warm the cache so pages render data, not loading panels.
     await ProjectRepository().fetchProjects();
     await ExperienceRepository().fetchExperiences();
     await setupLocator(stackedRouter: stackedRouter);

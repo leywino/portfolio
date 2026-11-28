@@ -2,9 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 /// Inline panel for loading, empty and error states.
-///
-/// Shared by the projects and experience pages so status copy keeps the same
-/// surface, border, icon and retry treatment everywhere.
 class StatusPanel extends StatelessWidget {
   const StatusPanel({
     super.key,

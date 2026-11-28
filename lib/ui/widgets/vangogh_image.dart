@@ -2,12 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
-/// Hover artwork for the menu: a tilted wallpaper plate with a colour block
-/// that grows behind it.
-///
-/// The slide and colour animations are built once in [State] rather than in
-/// the widget constructor, so hover rebuilds never leak a new
-/// [CurvedAnimation] listener.
+/// Hover artwork for the menu: a tilted plate over a growing colour block.
 class VanGoghImage extends StatefulWidget {
   const VanGoghImage({
     super.key,
@@ -145,9 +140,7 @@ class _VanGoghImageState extends State<VanGoghImage> {
                                   image: DecorationImage(
                                     image: _hoveredImage!,
                                     fit: BoxFit.cover,
-                                    // Missing art must not surface as an
-                                    // unhandled image error; the plate simply
-                                    // keeps its flat surface colour.
+                                    // Missing art keeps the flat colour.
                                     onError: (Object error,
                                         StackTrace? stackTrace) {},
                                   ),

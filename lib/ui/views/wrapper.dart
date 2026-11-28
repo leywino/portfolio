@@ -94,8 +94,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  /// Removes the closed menu from the paint/layout tree once its slide-out has
-  /// finished (it stays mounted offstage while hidden to keep precached art).
+  // Unmount the closed menu once its slide-out ends.
   void _handleMenuStatus(AnimationStatus status) {
     if (!mounted) return;
     if (status == AnimationStatus.dismissed && !_isDrawerOpen) {
@@ -105,8 +104,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
 
   bool get _reduceMotion => context.reduceMotion;
 
-  /// Closing with the keyboard (or the menu button) returns focus to the
-  /// control that opened the menu instead of dropping it on the body.
+  // Return focus to the menu button instead of dropping it on the body.
   void _closeMenuAndRestoreFocus() {
     if (!_isDrawerOpen) return;
     _closeMenu();
@@ -118,8 +116,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
   }
 
   void onMenuTapped() {
-    // The wipe is already covering the screen; opening the menu underneath it
-    // would flash and be discarded by the route swap.
+    // The wipe already covers the screen; opening the menu would flash.
     if (_pendingRouteName != null || _loadingController.isAnimating) return;
     final bool opening = !_isDrawerOpen;
     setState(() {
@@ -133,8 +130,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       _menuController.reverse();
     }
     if (opening) {
-      // Focus the menu after the frame that makes it visible, so keyboard
-      // users land inside the menu instead of tabbing through the page.
+      // Focus once visible so keyboard users land inside the menu.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _isDrawerOpen) _menuFocusNode.requestFocus();
       });
@@ -143,8 +139,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     }
   }
 
-  /// Closes the menu without waiting for it: the wipe runs over the closing
-  /// menu, so the outgoing page is never left exposed while it animates away.
+  // Don't wait for the close: the wipe covers it.
   void _closeMenu() {
     if (!_isDrawerOpen) return;
     setState(() => _isDrawerOpen = false);
@@ -155,10 +150,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     }
   }
 
-  /// Starts the shared transition to [routeName] from the current page.
-  ///
-  /// One transition runs at a time, so a second tap cannot queue another
-  /// replacement while the wipe or the menu close is in flight.
+  /// Starts the shared wipe to [routeName]. One transition at a time.
   void navigate(String routeName) {
     if (!mounted ||
         _pendingRouteName != null ||
@@ -182,20 +174,13 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
       return;
     }
 
-    // The wipe starts on the same frame as the tap. Waiting for
-    // `_menuController.reverse()` first left the current page fully visible for
-    // ~500ms, which read as snapping back to the previous page before the
-    // transition played.
+    // Start on the same frame as the tap; waiting read as a snap-back.
     _loadingController.forward(from: 0);
     _appBarController.forward(from: 0);
   }
 
-  /// Swaps the route while the loading overlay is still fully opaque.
-  ///
-  /// The overlay is deliberately *not* reset here: the widget that owns it is
-  /// disposed as soon as the replacement route is mounted. Resetting it (or
-  /// revealing [Wrapper.page] again) before that happens paints the old page
-  /// for a frame, which is the flash/snap-back this method prevents.
+  // Swap while the overlay is opaque. Never reset it here: resetting paints
+  // the old page for a frame.
   void _handleLoadingStatus(AnimationStatus status) {
     if (status != AnimationStatus.completed) return;
 
@@ -241,8 +226,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
           ),
           body: <Widget>[
             ExcludeFocus(excluding: _isDrawerOpen, child: widget.page),
-            // Keeps the logo/menu legible when long pages scroll underneath the
-            // transparent app bar, without painting a hard opaque bar over heroes.
+            // Keeps the app bar legible over long pages without a hard bar.
             Align(
               alignment: Alignment.topCenter,
               child: IgnorePointer(
@@ -274,9 +258,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
                 onDismiss: _closeMenuAndRestoreFocus,
               ),
             ),
-            // Gold leading edge, then the page ground fills it. Ending the wipe
-            // on the ground colour means the route swap is invisible instead of
-            // flashing a full accent screen before the new page appears.
+            // End the wipe on the ground colour so the swap is invisible.
             <Widget>[
               ...List.generate(
                 sectors,

@@ -23,8 +23,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1920, 1080));
     tester.view.devicePixelRatio = 1.0;
 
-    // Use the real app theme so the baseline renders the actual palette
-    // instead of Material's default light background.
+    // Real theme, so the baseline renders the actual palette.
     await tester.pumpWidget(
       Builder(
         builder: (BuildContext context) => MediaQuery(
@@ -41,8 +40,7 @@ void main() {
       ),
     );
 
-    // Capture the settled hero (including the completed typewriter) rather
-    // than an arbitrary mid-animation frame.
+    // Settled hero, including the finished typewriter.
     await tester.pump(const Duration(seconds: 3));
 
     await screenMatchesGolden(tester, 'home_view_default');

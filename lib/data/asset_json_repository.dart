@@ -4,10 +4,7 @@ import 'dart:developer';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-/// Why content could not be loaded from its JSON source.
-///
-/// Callers use this to log precisely and to test failures by category; the
-/// visitor-facing copy is owned by the view models, not by this layer.
+/// Why content could not be loaded. Visitor copy lives in the view models.
 enum ContentFailure {
   /// The asset (or the remote payload) could not be read at all.
   assetUnavailable,
@@ -46,12 +43,8 @@ class ContentLoadException implements Exception {
       '${cause == null ? '' : ': $cause'}';
 }
 
-/// Loads a JSON array of typed entries from an asset, optionally preferring a
-/// remote copy of the same payload.
-///
-/// Subclasses only provide [mapEntry]. Reading, optional remote fallback,
-/// decoding, shape validation, caching and failure classification are shared,
-/// so the projects and experience pages cannot drift apart again.
+/// Loads a JSON array of [T] from an asset, optionally preferring a remote
+/// copy. Subclasses only provide [mapEntry].
 abstract class AssetJsonRepository<T> {
   AssetJsonRepository({
     AssetBundle? bundle,
@@ -70,27 +63,21 @@ abstract class AssetJsonRepository<T> {
   final String? _remoteUrl;
   final http.Client? _httpClient;
 
-  /// Parsed entries per bundle and asset path. The bundle is used as the key
-  /// itself (identity semantics), so an injected test bundle never shares
-  /// results with the application bundle. Failures are never cached.
+  // Keyed by bundle identity, so test bundles never share app results.
   static final Map<AssetBundle, Map<String, Object>> _cache =
       <AssetBundle, Map<String, Object>>{};
 
   /// Drops every cached parse result. Intended for tests and hot-reload tools.
   static void clearAllCaches() => _cache.clear();
 
-  /// Drops the cached result for this repository's asset, so the next
-  /// [fetchAll] re-reads the source.
+  /// Drops this asset's cached result so the next [fetchAll] re-reads it.
   void invalidateCache() => _cache[_bundle]?.remove(assetPath);
 
   /// Converts one decoded JSON object into a typed entry.
   T mapEntry(Map<String, dynamic> json);
 
-  /// Loads every entry, using the shared cache when it has a result.
-  ///
-  /// A malformed, missing or wrongly shaped source throws
-  /// [ContentLoadException] instead of returning an empty list: only a
-  /// genuinely empty JSON array produces an empty result.
+  /// Loads every entry. Failures throw [ContentLoadException]; only an empty
+  /// JSON array returns an empty list.
   Future<List<T>> fetchAll() async {
     if (_remoteUrl == null) {
       final List<T>? cached = _cachedEntries();
@@ -159,8 +146,7 @@ abstract class AssetJsonRepository<T> {
     return _mapEntries(decoded);
   }
 
-  /// Best-effort remote copy. Any problem falls back to the bundled asset, so
-  /// a stale or unreachable URL can never take the page down.
+  /// Best-effort remote copy; any problem falls back to the bundled asset.
   Future<List<T>?> _fetchRemote(String url) async {
     final http.Client client = _httpClient ?? http.Client();
     try {
@@ -197,8 +183,7 @@ abstract class AssetJsonRepository<T> {
       );
       return null;
     } finally {
-      // Only close clients this repository created; injected clients belong to
-      // the caller.
+      // Only close clients we created; injected clients belong to the caller.
       if (_httpClient == null) client.close();
     }
   }

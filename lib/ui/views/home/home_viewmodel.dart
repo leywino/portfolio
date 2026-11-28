@@ -12,8 +12,7 @@ class HomeViewModel extends BaseViewModel {
 
   final ProjectRepository _projectRepository;
 
-  /// Anchor for the hero's "Know more" action. Owned once by the home page so
-  /// scrolling targets real rendered geometry.
+  /// Anchor for the hero's "Know more" action.
   final GlobalKey aboutSectionKey = GlobalKey();
 
   ScrollController? _scrollController;
@@ -29,8 +28,7 @@ class HomeViewModel extends BaseViewModel {
   bool _isInitialized = false;
   bool _featuredLoaded = false;
 
-  /// Creates the scroll controller and loads the curated work once. Safe to
-  /// call multiple times.
+  /// Loads once; safe to call repeatedly.
   void init() {
     if (_isDisposed || _isInitialized) return;
     _isInitialized = true;
@@ -38,8 +36,7 @@ class HomeViewModel extends BaseViewModel {
     unawaited(loadFeaturedProjects());
   }
 
-  /// Loads the same project source used by the Projects page. The home page
-  /// only keeps a curated slice; it never duplicates project content.
+  /// Loads the shared project source and keeps the first three.
   Future<void> loadFeaturedProjects() async {
     if (_isDisposed || _featuredLoaded) return;
     _featuredLoaded = true;

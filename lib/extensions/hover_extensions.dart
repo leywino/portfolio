@@ -10,9 +10,7 @@ extension HoverExtensions on Widget {
     );
   }
 
-  /// Moves the widget by x,y pixels on hover
-  ///
-  /// to move up use -y values, to move left use -x values
+  /// Moves the widget by x/y pixels on hover (negative = up/left).
   Widget moveOnHover({double? x, double? y}) {
     return _returnUnalteredOnMobile(TranslateOnHover(x: x, y: y, child: this));
   }
@@ -22,11 +20,7 @@ extension HoverExtensions on Widget {
     return _returnUnalteredOnMobile(ScaleOnHover(scale: scale, child: this));
   }
 
-  /// Takes in the alteredWidget and if we detect we're on Android or iOS
-  /// we return the unaltered widget.
-  ///
-  /// The reason we can do this is because all altered widgets require mouse
-  /// functionality to work.
+  /// Returns [alteredWidget] only on platforms with a mouse.
   Widget _returnUnalteredOnMobile(Widget alteredWidget) {
     if (kIsWeb) {
       return alteredWidget;

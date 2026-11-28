@@ -70,8 +70,7 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
     _buildOffsetAnimation();
   }
 
-  /// The offset animation is consumed by [SlideTransition], which repaints on
-  /// its own; no per-tick [setState] is needed here.
+  // SlideTransition repaints on its own; no per-tick setState here.
   void _buildOffsetAnimation() {
     _disposeCurve();
     final Animation<Offset>? provided = widget.offsetAnimation;
@@ -137,28 +136,6 @@ class _AnimatedBubbleButtonState extends State<AnimatedBubbleButton>
       fontSize: s16,
       fontWeight: FontWeight.w500,
     );
-    // return MouseRegion(
-    //   cursor: SystemMouseCursors.click,
-    //   child: Link(
-    //     uri: Uri.parse('https://creativemaybeno.dev'),
-    //     target: LinkTarget.blank,
-    //     builder: (context, followLink) {
-    //       return GestureDetector(
-    //         onTap: followLink,
-    //         child: const Text(
-    //           'my amazing link',
-    //           style: TextStyle(
-    //             decoration: TextDecoration.underline,
-    //             // The default link color according to the HTML living standard.
-    //             // See https://html.spec.whatwg.org/multipage/rendering.html#phrasing-content-3,
-    //             // which defines :link { color: #0000EE; }.
-    //             color: Color(0xff0000ee),
-    //           ),
-    //         ),
-    //       );
-    //     },
-    //   ),
-    // );
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: widget.controlsOwnAnimation ? (e) => _mouseEnter(true) : null,

@@ -10,8 +10,7 @@ import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
 import 'package:personal_portfolio/ui/widgets/status_panel.dart';
 
-/// Responsive Experience timeline body. Rendered inside the shared [Wrapper]
-/// chrome, so it offsets its content for the transparent app bar and scrolls.
+/// Responsive Experience timeline body, rendered inside [Wrapper].
 class ExperienceContent extends StatefulWidget {
   const ExperienceContent({
     super.key,
@@ -130,8 +129,7 @@ class _ExperienceContentState extends State<ExperienceContent>
                       isDesktop: isDesktop,
                       textTheme: textTheme,
                     ),
-                // The CTA stays visible in every state so a failed or empty
-                // timeline still offers a way forward.
+                // Keep the CTA visible in every state.
                 const SizedBox(height: s16),
                 _buildCta(textTheme, isMobile, isDesktop),
               ],

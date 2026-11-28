@@ -61,8 +61,7 @@ const List<String> ksAboutSkills = <String>[
   "Git",
 ];
 
-/// Grouped presentation of [ksAboutSkills]. Everything here is already claimed
-/// by the flat list; the grouping only makes the stack easier to scan.
+/// Same skills as [ksAboutSkills], grouped for scanning.
 const Map<String, List<String>> ksAboutSkillGroups = <String, List<String>>{
   "Languages": <String>["Dart", "Kotlin", "Java", "Python", "C"],
   "Framework": <String>["Flutter"],
@@ -182,8 +181,7 @@ const String ksView = "View";
 const String ksFeaturedProjects = "Featured Projects";
 const String ksSelectedWork = "SELECTED WORK";
 const String ksAllProjects = "All";
-// Names only projects that exist in assets/data/projects.json: the previous
-// copy listed Groovy and TorrentSearch, which the grid never showed.
+// Only names projects that exist in projects.json.
 const String ksProjectsIntro =
     "Shipped apps, open-source plugins and Android utilities, including WakePoint, AnimeTint and Almanac. Open a card for the full case study.";
 const String ksNoProjects = "No projects to show yet.";
@@ -196,9 +194,7 @@ const String ksProjectsErrorTitle = "Couldn't load projects";
 const String ksProjectsErrorBody =
     "The case studies couldn't be loaded right now. Try again in a moment.";
 
-/// Used when the failure was not a content problem (for example an unexpected
-/// programming error). Kept distinct so the copy never implies the JSON file is
-/// at fault when it may not be.
+/// Non-content failure copy, so the JSON file is never blamed wrongly.
 const String ksProjectsErrorFallbackBody =
     "Something went wrong while loading the case studies. Try again.";
 const String ksLoadingProjects = "Loading case studies…";

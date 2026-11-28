@@ -1,8 +1,7 @@
 import 'package:personal_portfolio/data/asset_json_repository.dart';
 import 'package:personal_portfolio/model/project_item_data.dart';
 
-/// Loads the project case studies that drive the home page, the projects grid
-/// and the case-study dialog.
+/// Loads the project case studies.
 class ProjectRepository extends AssetJsonRepository<ProjectItemData> {
   ProjectRepository({
     super.bundle,
@@ -20,10 +19,6 @@ class ProjectRepository extends AssetJsonRepository<ProjectItemData> {
   ProjectItemData mapEntry(Map<String, dynamic> json) =>
       ProjectItemData.fromJson(json);
 
-  /// Every configured project, in file order.
-  ///
-  /// Throws [ContentLoadException] when the source is missing, malformed or
-  /// wrongly shaped, so the page can show its error state instead of claiming
-  /// there is no work to show.
+  /// Every configured project, in file order. Throws on load failures.
   Future<List<ProjectItemData>> fetchProjects() => fetchAll();
 }

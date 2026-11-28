@@ -6,10 +6,7 @@ const semiBold = FontWeight.w600;
 const medium = FontWeight.w500;
 const light = FontWeight.w300;
 
-// ---------------------------------------------------------------------------
-// Editorial type scale. Heights and tracking are part of the design, not
-// per-widget afterthoughts: displays stay tight, body copy stays readable.
-// ---------------------------------------------------------------------------
+// Editorial type scale: tight displays, readable body copy.
 
 const TextStyle kDisplayLarge = TextStyle(
   fontSize: s80,
@@ -101,8 +98,7 @@ const TextStyle kBodySmall = TextStyle(
   letterSpacing: 0.4,
 );
 
-/// Single application theme. Built once and shared by every route, which
-/// avoids rebuilding the full style graph on each `context.theme()` call.
+/// Built once and shared by every route.
 final ThemeData portfolioTheme = _buildPortfolioTheme();
 
 ThemeData _buildPortfolioTheme() {

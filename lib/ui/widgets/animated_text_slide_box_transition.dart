@@ -4,11 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'animated_slide_box.dart';
 
-/// Reveals [text] with a sliding cover box, then slides the text into place.
-///
-/// Measurement is deferred to [didChangeDependencies] so the rendered text
-/// matches the active [TextScaler]. Only inputs that affect the glyph layout
-/// trigger a new [TextPainter] pass; animation ticks never do.
+/// Reveals [text] behind a sliding cover.
 class AnimatedTextSlideBoxTransition extends StatefulWidget {
   const AnimatedTextSlideBoxTransition({
     super.key,
@@ -86,8 +82,7 @@ class _AnimatedTextSlideBoxTransitionState
     _settleForReducedMotion();
   }
 
-  /// Reduced motion jumps the shared controller to its final state so the
-  /// reveal never starts and dependent widgets can show their end frame.
+  // Reduced motion jumps straight to the finished state.
   void _settleForReducedMotion() {
     if (!context.reduceMotion || controller.value >= 1) return;
     if (controller.isAnimating) controller.stop();
@@ -112,8 +107,7 @@ class _AnimatedTextSlideBoxTransitionState
     if (!measurementChanged && !animationChanged) return;
 
     controller = widget.controller;
-    // Only re-run the expensive TextPainter measurement when inputs that
-    // affect text layout actually changed.
+    // Only re-measure when something that affects glyph layout changed.
     if (measurementChanged) _measureText();
     _buildAnimations();
     _settleForReducedMotion();
@@ -140,12 +134,10 @@ class _AnimatedTextSlideBoxTransitionState
   }
 
   void _buildAnimations() {
-    // Any previously-built curves are replaced below; dispose them so a
-    // re-measure or controller swap never leaks listeners.
+    // Dispose replaced curves so re-measuring cannot leak listeners.
     _disposeOwnedCurves();
 
-    // Clamp so very short labels (or heavy text scaling with a narrow box)
-    // never produce a negative cover extent.
+    // Clamp so short labels never produce a negative cover extent.
     final double visibleEnd =
         math.max(0, textWidth - (hiddenFactor * 2)).toDouble();
     final double invisibleEnd =
@@ -163,11 +155,7 @@ class _AnimatedTextSlideBoxTransitionState
           ),
         );
 
-    // The cover must end past the full text width. The visible bar is inset by
-    // [hiddenFactor] on both sides, so ending the cover at `textWidth - 4`
-    // left a permanent 2px strip of [boxColor] exposed at the trailing edge —
-    // the stray vertical line seen next to labels like "GitHub" or
-    // "Made with Flutter".
+    // End past the text width, or a strip of the cover stays visible.
     invisibleAnimation = widget.invisibleBoxAnimation ??
         Tween<double>(begin: 0, end: invisibleEnd).animate(
           _curve(
@@ -212,8 +200,7 @@ class _AnimatedTextSlideBoxTransitionState
   Widget build(BuildContext context) {
     final bool reduceMotion = context.reduceMotion;
 
-    // Skip the cover entirely under reduced motion: the text is already at its
-    // final position and a half-painted box would only add noise.
+    // No cover under reduced motion; the text is already in place.
     if (reduceMotion) {
       return SizedBox(
         height: textHeight,

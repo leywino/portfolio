@@ -1,13 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
-/// Shared page measure.
+/// Shared page measure: gutter, max-width column, gutter.
 ///
-/// Uses real layout constraints (not viewport fractions) so content keeps one
-/// alignment across desktop widths: gutter → max-width column → gutter.
-///
-/// [padding] is applied inside the responsive gutter, so callers add vertical
-/// rhythm without accidentally removing the page margin.
+/// [padding] sits inside the gutter, so it never removes the page margin.
 class ContentContainer extends StatelessWidget {
   const ContentContainer({
     super.key,

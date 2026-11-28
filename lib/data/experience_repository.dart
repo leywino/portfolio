@@ -1,7 +1,7 @@
 import 'package:personal_portfolio/data/asset_json_repository.dart';
 import 'package:personal_portfolio/model/experience_model.dart';
 
-/// Loads the experience timeline entries.
+/// Loads the experience timeline.
 class ExperienceRepository extends AssetJsonRepository<ExperienceEntry> {
   ExperienceRepository({
     super.bundle,
@@ -19,9 +19,6 @@ class ExperienceRepository extends AssetJsonRepository<ExperienceEntry> {
   ExperienceEntry mapEntry(Map<String, dynamic> json) =>
       ExperienceEntry.fromJson(json);
 
-  /// Every timeline entry, in file order.
-  ///
-  /// Throws [ContentLoadException] when the source is missing, malformed or
-  /// wrongly shaped, so the page can show its error state with a retry.
+  /// Every timeline entry, in file order. Throws on load failures.
   Future<List<ExperienceEntry>> fetchExperiences() => fetchAll();
 }

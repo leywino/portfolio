@@ -6,9 +6,6 @@ import 'package:personal_portfolio/ui/views/home/sections/footer_section.dart';
 import 'package:personal_portfolio/ui/views/home/sections/intro_section.dart';
 
 /// Shared home composition for every breakpoint.
-///
-/// Section internals adapt to width themselves; duplicating the page order per
-/// device previously let the variants drift apart.
 class HomePageContent extends StatelessWidget {
   const HomePageContent({super.key, required this.viewModel});
 

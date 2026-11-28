@@ -2,11 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 
 /// One vertical sector of the route-change wipe.
-///
-/// The curve intervals are folded once in the constructor and evaluated in
-/// [build]; the previous implementation built a `Tween` + two
-/// `CurvedAnimation`s for all ten sectors on every [Wrapper] rebuild and never
-/// disposed them.
 class CustomPageTransition extends AnimatedWidget {
   CustomPageTransition({
     super.key,
@@ -49,9 +44,7 @@ class CustomPageTransition extends AnimatedWidget {
     final double visibleHeight = height * _visibleInterval.transform(value);
     final double invisibleHeight = height * _invisibleInterval.transform(value);
 
-    // Plain [ColoredBox] + [SizedBox] instead of a decorated [Container]: this
-    // build runs for every sector on every animation tick, so it avoids
-    // allocating a BoxDecoration per frame.
+    // Plain boxes instead of decorated containers: this builds every tick.
     return SizedBox(
       width: width,
       height: height,

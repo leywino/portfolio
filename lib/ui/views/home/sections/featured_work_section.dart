@@ -10,10 +10,7 @@ import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
 import 'package:personal_portfolio/ui/widgets/project_image.dart';
 import 'package:personal_portfolio/model/project_item_data.dart';
 
-/// Curated bridge between the introduction and the full project archive.
-///
-/// The data comes from the same repository as the Projects page. Only the
-/// layout is home-specific.
+/// Curated bridge to the full project archive; same data source.
 class FeaturedWorkSection extends StatelessWidget {
   const FeaturedWorkSection({super.key, required this.viewModel});
 
