@@ -20,17 +20,12 @@ void main() {
       expect(project.platform, 'Flutter Web');
       expect(project.category, 'Web');
       expect(project.primaryColor, const Color(0xFF56595B));
-      expect(project.navTitleColor, const Color(0xFF9E9E9E));
-      expect(project.navSelectedTitleColor, const Color(0xFF000000));
-      expect(project.appLogoColor, const Color(0xFF000000));
       expect(project.designer, isNull);
       expect(project.technologyUsed, 'Flutter, Dart');
       expect(project.projectAssets, <String>[
         'assets/images/led_zeppelin/led_zeppelin_1.webp',
       ]);
-      expect(project.imageSize, 200.0);
       expect(project.isPublic, isTrue);
-      expect(project.hasBeenReleased, isTrue);
       expect(project.gitHubUrl, 'https://github.com/leywino');
       expect(project.isOnPlayStore, isFalse);
       expect(project.playStoreUrl, '');
@@ -50,15 +45,11 @@ void main() {
       expect(project.platform, '');
       expect(project.category, '');
       expect(project.primaryColor, kBlack);
-      expect(project.navTitleColor, kGrey);
-      expect(project.navSelectedTitleColor, kBlack);
-      expect(project.appLogoColor, kBlack);
+
       expect(project.designer, isNull);
       expect(project.technologyUsed, isNull);
       expect(project.projectAssets, isEmpty);
-      expect(project.imageSize, isNull);
       expect(project.isPublic, isFalse);
-      expect(project.hasBeenReleased, isTrue);
       expect(project.gitHubUrl, '');
       expect(project.isOnPlayStore, isFalse);
       expect(project.playStoreUrl, '');
@@ -70,15 +61,31 @@ void main() {
       final Map<String, dynamic> json = validProjectJson()
         ..['designer'] = null
         ..['technologyUsed'] = null
-        ..['imageSize'] = null
         ..['projectAssets'] = null;
 
       final ProjectItemData project = ProjectItemData.fromJson(json);
 
       expect(project.designer, isNull);
       expect(project.technologyUsed, isNull);
-      expect(project.imageSize, isNull);
       expect(project.projectAssets, isEmpty);
+    });
+
+    test('ignores unknown keys from older content files', () {
+      final Map<String, dynamic> json = validProjectJson()
+        ..['imageSize'] = 200.0
+        ..['navTitleColor'] = '#9E9E9E'
+        ..['appLogoColor'] = '#000000'
+        ..['hasBeenReleased'] = false;
+
+      final ProjectItemData project = ProjectItemData.fromJson(json);
+      final Map<String, dynamic> serialized = project.toJson();
+
+      expect(project.title, 'Leywino Portfolio');
+      expect(project.primaryColor, const Color(0xFF56595B));
+      expect(serialized.keys, isNot(contains('imageSize')));
+      expect(serialized.keys, isNot(contains('navTitleColor')));
+      expect(serialized.keys, isNot(contains('appLogoColor')));
+      expect(serialized.keys, isNot(contains('hasBeenReleased')));
     });
 
     test('falls back safely on invalid field types', () {
@@ -91,15 +98,10 @@ void main() {
         'platform': const <String, dynamic>{},
         'category': true,
         'primaryColor': 0xFF56595B,
-        'navTitleColor': '',
-        'navSelectedTitleColor': 'not-a-color',
-        'appLogoColor': null,
         'designer': 12,
         'technologyUsed': const <String, dynamic>{},
         'projectAssets': 'not-a-list',
-        'imageSize': '200',
         'isPublic': 'true',
-        'hasBeenReleased': 0,
         'gitHubUrl': 7,
         'isOnPlayStore': 'yes',
         'playStoreUrl': null,
@@ -117,15 +119,11 @@ void main() {
       expect(project.platform, '');
       expect(project.category, '');
       expect(project.primaryColor, kBlack);
-      expect(project.navTitleColor, kGrey);
-      expect(project.navSelectedTitleColor, kBlack);
-      expect(project.appLogoColor, kBlack);
+
       expect(project.designer, isNull);
       expect(project.technologyUsed, isNull);
       expect(project.projectAssets, isEmpty);
-      expect(project.imageSize, isNull);
       expect(project.isPublic, isFalse);
-      expect(project.hasBeenReleased, isTrue);
       expect(project.gitHubUrl, '');
       expect(project.isOnPlayStore, isFalse);
       expect(project.playStoreUrl, '');
@@ -146,15 +144,6 @@ void main() {
       final ProjectItemData project = ProjectItemData.fromJson(json);
 
       expect(project.projectAssets, <String>['a.png', 'b.png']);
-    });
-
-    test('converts integer imageSize to double', () {
-      final Map<String, dynamic> json = validProjectJson()..['imageSize'] = 150;
-
-      final ProjectItemData project = ProjectItemData.fromJson(json);
-
-      expect(project.imageSize, 150.0);
-      expect(project.imageSize, isA<double>());
     });
   });
 
@@ -198,20 +187,6 @@ void main() {
       expect(parsePrimaryColor(42), kBlack);
       expect(parsePrimaryColor(<String>['#EFEFE9']), kBlack);
     });
-
-    test('applies the per-field color fallbacks', () {
-      final ProjectItemData project = ProjectItemData.fromJson(
-        <String, dynamic>{
-          'navTitleColor': 'invalid',
-          'navSelectedTitleColor': 'invalid',
-          'appLogoColor': 'invalid',
-        },
-      );
-
-      expect(project.navTitleColor, kGrey);
-      expect(project.navSelectedTitleColor, kBlack);
-      expect(project.appLogoColor, kBlack);
-    });
   });
 
   group('ProjectItemData.toJson', () {
@@ -222,11 +197,7 @@ void main() {
       final ProjectItemData copy = ProjectItemData.fromJson(json);
 
       expect(json['primaryColor'], '#FF56595B');
-      expect(json['navTitleColor'], '#FF9E9E9E');
-      expect(json['navSelectedTitleColor'], '#FF000000');
-      expect(json['appLogoColor'], '#FF000000');
       expect(json['designer'], isNull);
-      expect(json['imageSize'], 200.0);
       expect(json['projectAssets'], original.projectAssets);
 
       expect(copy.title, original.title);
@@ -237,15 +208,10 @@ void main() {
       expect(copy.platform, original.platform);
       expect(copy.category, original.category);
       expect(copy.primaryColor, original.primaryColor);
-      expect(copy.navTitleColor, original.navTitleColor);
-      expect(copy.navSelectedTitleColor, original.navSelectedTitleColor);
-      expect(copy.appLogoColor, original.appLogoColor);
       expect(copy.designer, original.designer);
       expect(copy.projectAssets, original.projectAssets);
-      expect(copy.imageSize, original.imageSize);
       expect(copy.technologyUsed, original.technologyUsed);
       expect(copy.isPublic, original.isPublic);
-      expect(copy.hasBeenReleased, original.hasBeenReleased);
       expect(copy.gitHubUrl, original.gitHubUrl);
       expect(copy.isOnPlayStore, original.isOnPlayStore);
       expect(copy.playStoreUrl, original.playStoreUrl);
