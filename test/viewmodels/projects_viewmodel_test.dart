@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_portfolio/data/asset_json_repository.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
+import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/views/projects/projects_viewmodel.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
 
 import '../helpers/project_fixtures.dart';
 
@@ -62,7 +64,29 @@ void main() {
       viewModel.dispose();
     });
 
-    test('sets errorMessage when the repository throws', () async {
+    test('sets a friendly error when the repository throws', () async {
+      final ProjectsViewModel viewModel = ProjectsViewModel(
+        repository: StubProjectRepository(
+          () async => throw const ContentLoadException(
+            ContentFailure.malformedJson,
+            source: 'assets/data/projects.json',
+          ),
+        ),
+      );
+
+      await viewModel.loadProjects();
+
+      expect(viewModel.isBusy, isFalse);
+      expect(viewModel.projects, isEmpty);
+      expect(viewModel.errorMessage, ksProjectsErrorBody);
+      // Internal exception text must never reach the visitor.
+      expect(viewModel.errorMessage, isNot(contains('ContentLoadException')));
+      expect(viewModel.errorMessage, isNot(contains('projects.json')));
+
+      viewModel.dispose();
+    });
+
+    test('keeps unexpected failures distinct from content failures', () async {
       final ProjectsViewModel viewModel = ProjectsViewModel(
         repository: StubProjectRepository(
           () async => throw StateError('boom'),
@@ -71,9 +95,82 @@ void main() {
 
       await viewModel.loadProjects();
 
+      expect(viewModel.errorMessage, ksProjectsErrorFallbackBody);
+      expect(viewModel.errorMessage, isNot(contains('boom')));
+
+      viewModel.dispose();
+    });
+
+    test('treats a valid empty collection as empty, not as an error', () async {
+      final ProjectsViewModel viewModel = ProjectsViewModel(
+        repository: StubProjectRepository(
+          () async => const <ProjectItemData>[],
+        ),
+      );
+
+      await viewModel.loadProjects();
+
       expect(viewModel.isBusy, isFalse);
+      expect(viewModel.errorMessage, isNull);
       expect(viewModel.projects, isEmpty);
-      expect(viewModel.errorMessage, contains('boom'));
+      expect(viewModel.categories, isEmpty);
+
+      viewModel.dispose();
+    });
+
+    test('retry asks the repository again and reaches success', () async {
+      int attempts = 0;
+      final StubProjectRepository repository = StubProjectRepository(() async {
+        attempts++;
+        if (attempts == 1) {
+          throw const ContentLoadException(
+            ContentFailure.assetUnavailable,
+            source: 'assets/data/projects.json',
+          );
+        }
+        return <ProjectItemData>[buildProjectItem(title: 'Recovered')];
+      });
+      final ProjectsViewModel viewModel =
+          ProjectsViewModel(repository: repository);
+
+      await viewModel.loadProjects();
+      expect(viewModel.errorMessage, isNotNull);
+      expect(viewModel.isBusy, isFalse);
+
+      // The error panel's retry calls loadProjects again.
+      await viewModel.loadProjects();
+
+      expect(repository.fetchCount, 2);
+      expect(viewModel.errorMessage, isNull);
+      expect(viewModel.projects.single.title, 'Recovered');
+      expect(viewModel.isBusy, isFalse);
+
+      viewModel.dispose();
+    });
+
+    test('clears projects that were loaded before a failed retry', () async {
+      bool shouldFail = false;
+      final ProjectsViewModel viewModel = ProjectsViewModel(
+        repository: StubProjectRepository(() async {
+          if (shouldFail) {
+            throw const ContentLoadException(
+              ContentFailure.malformedJson,
+              source: 'assets/data/projects.json',
+            );
+          }
+          return <ProjectItemData>[buildProjectItem()];
+        }),
+      );
+
+      await viewModel.loadProjects();
+      expect(viewModel.projects, hasLength(1));
+
+      shouldFail = true;
+      await viewModel.loadProjects();
+
+      expect(viewModel.projects, isEmpty);
+      expect(viewModel.visibleProjects, isEmpty);
+      expect(viewModel.errorMessage, ksProjectsErrorBody);
 
       viewModel.dispose();
     });
@@ -88,7 +185,7 @@ void main() {
       );
 
       await viewModel.loadProjects();
-      expect(viewModel.errorMessage, contains('temporary failure'));
+      expect(viewModel.errorMessage, ksProjectsErrorFallbackBody);
 
       shouldFail = false;
       await viewModel.loadProjects();

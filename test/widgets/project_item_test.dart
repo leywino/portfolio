@@ -7,6 +7,7 @@ import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/widgets/project_image.dart';
 import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dialog.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 
 import '../helpers/project_fixtures.dart';
 

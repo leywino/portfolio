@@ -5,7 +5,7 @@ import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/project_image.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 
 /// Responsive modal that shows the full details of a tapped project.
 class ProjectDetailDialog extends StatefulWidget {

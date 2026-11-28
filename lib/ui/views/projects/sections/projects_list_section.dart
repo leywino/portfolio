@@ -6,6 +6,7 @@ import 'package:personal_portfolio/ui/views/projects/widgets/project_detail_dial
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
 import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 import 'package:personal_portfolio/ui/widgets/status_panel.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:visibility_detector/visibility_detector.dart';

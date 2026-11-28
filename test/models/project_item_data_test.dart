@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/ui/common/constant_colors.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 
 import '../helpers/project_fixtures.dart';
 

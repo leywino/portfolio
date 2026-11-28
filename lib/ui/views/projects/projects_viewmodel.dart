@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/data/asset_json_repository.dart';
 import 'package:personal_portfolio/data/project_repository.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
+import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:stacked/stacked.dart';
 
 class ProjectsViewModel extends BaseViewModel {
@@ -40,6 +42,10 @@ class ProjectsViewModel extends BaseViewModel {
   bool get isBusy => _isBusy;
 
   String? _errorMessage;
+
+  /// Visitor-facing copy for a failed load. Internal failure details are logged
+  /// instead of shown; a valid empty file is a separate state handled by the
+  /// view through [projects].
   String? get errorMessage => _errorMessage;
 
   /// Creates the scroll controller and loads the projects once. Safe to call
@@ -70,7 +76,11 @@ class ProjectsViewModel extends BaseViewModel {
         error: e,
         stackTrace: st,
       );
-      _errorMessage = e.toString();
+      _projects = const <ProjectItemData>[];
+      _visibleProjects = const <ProjectItemData>[];
+      _errorMessage = e is ContentLoadException
+          ? ksProjectsErrorBody
+          : ksProjectsErrorFallbackBody;
     } finally {
       if (!_isDisposed) {
         _isBusy = false;

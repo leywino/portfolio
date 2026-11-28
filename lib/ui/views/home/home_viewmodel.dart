@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/data/project_repository.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 import 'package:stacked/stacked.dart';
 
 class HomeViewModel extends BaseViewModel {
@@ -73,7 +73,6 @@ class HomeViewModel extends BaseViewModel {
     _isDisposed = true;
     _scrollController?.dispose();
     _scrollController = null;
-    log("homeviewmodel disposed");
     super.dispose();
   }
 }

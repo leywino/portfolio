@@ -1,0 +1,145 @@
+# Portfolio improvement audit
+
+Engineering pass on `improvement/portfolio-quality-overhaul`. Findings below
+were verified against the source tree and the local toolchain (Flutter 3.50.0,
+Dart 3.14) before any change was made.
+
+Baseline at the start of this pass:
+
+| Check | Result |
+| --- | --- |
+| `git status --short --branch` | clean, `main` ahead of `origin/main` by 34 |
+| `git log --oneline -15` | last 15 commits are the 2026 design/perf overhaul |
+| `dart format --output=none --set-exit-if-changed lib test` | 126 files, 0 changed |
+| `dart analyze` | no issues |
+| `flutter test` | 121 tests passed |
+| `flutter test --coverage` | 3398/3873 lines, 87.7% |
+| `flutter build web --release` | success, 60s; `main.dart.js` 2.98 MB / 888 KB gzip |
+
+## Verified findings
+
+### F1 — Projects content failures are swallowed (critical)
+
+`lib/data/project_repository.dart` wrapped asset loading, decoding and mapping in
+one `try` and returned `[]` for every failure. Consequences:
+
+- `ProjectsViewModel.errorMessage` could never be non-null, so the error
+  `StatusPanel` with `onAction: loadProjects` at
+  `lib/ui/views/projects/sections/projects_list_section.dart:290` was dead code.
+- A malformed or missing `projects.json` rendered the *empty* state
+  ("No projects to show yet"), which reads as "this developer has no work".
+- `test/repositories/project_repository_test.dart` asserted the swallowing
+  behaviour for malformed JSON, a non-list root and a missing asset.
+- Experience already behaves correctly: `ExperienceRepository` rethrows, and
+  `ExperienceContent` shows an error panel with retry.
+
+### F2 — No continuous integration
+
+No `.github/` directory exists while `README.md` documents a five-command
+verification pipeline. Nothing prevents a broken golden, an unformatted file or
+a failing build from landing on `main`.
+
+### F3 — Web metadata is incomplete
+
+`web/index.html` has title/description/OG basics, but:
+
+- `og:image` is the relative `icons/Icon-512.png`; social scrapers require an
+  absolute URL, and 512×512 is not a 1.91:1 preview image.
+- No `og:url`, `og:site_name`, canonical link, `twitter:card`, `twitter:*`.
+- No `web/robots.txt` and no `web/sitemap.xml` for the five real routes.
+- No deployment configuration in the repository (no `vercel.json`,
+  `netlify.toml`, `firebase.json`, `CNAME`); the only external portfolio URL in
+  the source (`https://ye-lwin-oo.vercel.app/`) is a credit link, not this
+  app's origin. A canonical origin therefore cannot be derived.
+
+### F4 — Duplicated repositories and a UI-owned model
+
+- `ProjectRepository` and `ExperienceRepository` duplicate remote loading,
+  fallback, decoding, mapping and caching (~80 lines each).
+- Only `ExperienceRepository` caches, so the home page and the projects page
+  each parse `projects.json` on first visit (`home_viewmodel.dart:11` and
+  `projects_viewmodel.dart:11` construct separate repository instances), and
+  every revisit re-parses.
+- `ProjectItemData` was declared inside `lib/ui/widgets/project_item.dart`, so
+  `lib/data/project_repository.dart` imported a UI widget file, and the model
+  pulled its fallback colours (`kBlack`, `kGrey`) from UI constants.
+
+### F5 — Coverage gaps where logic lives
+
+| File | Baseline |
+| --- | --- |
+| `lib/data/project_repository.dart` | 60.6% |
+| `lib/extensions/string_ex.dart` | 22.7% (launch helpers untested) |
+| `lib/ui/views/contact/contact_viewmodel.dart` | 71.4%, no test file |
+| `lib/extensions/path_ex.dart` | 0% |
+| `lib/extensions/datetime_ex.dart` | 0% |
+
+`path_ex.dart` is exported by `extensions.dart` but `createAnimatedPath` has no
+call site in `lib` or `test`.
+
+### F6 — Golden coverage is one desktop screenshot
+
+`test/golden/home_view_golden_test.dart` is the only golden (1920×1080). The
+projects, experience, contact and mobile layouts have no visual baseline.
+
+### F7 — Small maintenance debt
+
+- `logger: ^2.8.0` is declared but imported nowhere.
+- `AboutViewModel` is an empty `BaseViewModel`; the three layout widgets exist
+  only to satisfy `ViewModelWidget<AboutViewModel>`.
+- `pubspec.yaml` still says `description: A new Flutter project.`
+- `docs/portfolio-audit.md` documents a pre-overhaul baseline (theme rebuilt per
+  `context.theme()` call, `kInkSubtle` at 3.3:1, 66 tests) that no longer
+  matches the code.
+
+## Additional findings discovered during the pass
+
+- `ProjectsViewModel` stored `e.toString()` as the visitor-facing message,
+  which would have leaked internal exception text into the UI once errors were
+  propagated.
+- `HomeViewModel.dispose()` logged `"homeviewmodel disposed"` on every
+  navigation, noise in a release build's console.
+- There is no canonical origin in the repository, so absolute metadata has to
+  be parameterised and flagged as a deployment step rather than invented.
+- `flutter test` runs goldens and unit tests together, so CI could not separate
+  visual results from logic results (no tags configured).
+
+## Proposed fixes and checkpoints
+
+1. **Content errors** — remove the swallowing, classify failures in one typed
+   exception, map it to friendly view-model copy, invert the tests, add
+   loading/empty/error/retry coverage.
+2. **Repository architecture** — move `ProjectItemData` to `lib/model/`,
+   introduce `AssetJsonRepository<T>` for the shared load/fallback/decode/cache
+   behaviour, keep `fetchProjects()` / `fetchExperiences()` public.
+3. **Coverage** — shared-repository tests (cache, invalidation, fallback,
+   malformed input), `string_ex`, `contact_viewmodel`, `datetime_ex`.
+4. **CI** — `.github/workflows/ci.yml` matching the README commands, golden
+   failure artifacts, tagged golden tests.
+5. **SEO** — absolute OG/Twitter metadata, canonical, `robots.txt`,
+   `sitemap.xml`, a 1200×630 preview image, all origin-dependent values marked
+   as a deployment placeholder.
+6. **Goldens** — desktop and mobile baselines for home, projects, experience
+   and contact, with seeded repository caches and fixed viewports.
+7. **Cleanup** — remove `logger`, remove `path_ex.dart`, drop
+   `AboutViewModel`, fix the package description, refresh
+   `docs/portfolio-audit.md`.
+
+## Regression risks
+
+- Propagating errors changes the Projects page's behaviour for a broken asset
+  from "empty" to "retry"; the empty state must still appear for a valid `[]`.
+- A shared cache must not leak results between an injected test bundle and the
+  application bundle, and failures must not be cached.
+- Moving `ProjectItemData` touches 14 imports; the public model shape and JSON
+  round-trip must stay identical.
+- Removing `AboutViewModel` changes `AboutView` from `StackedView` to a plain
+  widget; router registration (`AboutView()` in `app.router.dart`) must still
+  compile.
+- Goldens are only meaningful if fonts, viewport, DPR and data are fixed;
+  otherwise they will flake in CI.
+
+## Status
+
+Initial audit captured before implementation. Final measurements and the
+per-checkpoint outcome are recorded at the end of this document.

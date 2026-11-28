@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/data/asset_json_repository.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/views/projects/projects_viewmodel.dart';
 import 'package:personal_portfolio/ui/views/projects/sections/projects_list_section.dart';
 import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../helpers/project_fixtures.dart';
@@ -161,7 +163,10 @@ void main() {
       (WidgetTester tester) async {
     final ProjectsViewModel viewModel = ProjectsViewModel(
       repository: StubProjectRepository(
-        () async => throw StateError('projects unavailable'),
+        () async => throw const ContentLoadException(
+          ContentFailure.assetUnavailable,
+          source: 'assets/data/projects.json',
+        ),
       ),
     );
     await viewModel.loadProjects();
@@ -171,7 +176,11 @@ void main() {
       viewModel,
       const Size(390, 844),
       verify: () async {
-        expect(find.textContaining('projects unavailable'), findsOneWidget);
+        // The error panel shows friendly copy and a retry, never the raw
+        // exception text from the repository.
+        expect(find.text(ksProjectsErrorBody), findsOneWidget);
+        expect(find.textContaining('projects unavailable'), findsNothing);
+        expect(find.text(ksRetry), findsOneWidget);
         expect(find.byType(ProjectItemSm), findsNothing);
       },
     );

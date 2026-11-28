@@ -1,6 +1,6 @@
 import 'package:personal_portfolio/data/project_repository.dart';
 import 'package:personal_portfolio/ui/common/constant_colors.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 
 /// A complete, valid payload matching the shape of `projects.json`.
 Map<String, dynamic> validProjectJson() => <String, dynamic>{

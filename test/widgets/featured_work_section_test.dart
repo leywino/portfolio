@@ -4,7 +4,7 @@ import 'package:personal_portfolio/extensions/theme_ex.dart';
 import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/views/home/home_viewmodel.dart';
 import 'package:personal_portfolio/ui/views/home/sections/featured_work_section.dart';
-import 'package:personal_portfolio/ui/widgets/project_item.dart';
+import 'package:personal_portfolio/model/project_item_data.dart';
 
 import '../helpers/project_fixtures.dart';
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_portfolio/data/asset_json_repository.dart';
 import 'package:personal_portfolio/data/experience_repository.dart';
 import 'package:personal_portfolio/model/experience_model.dart';
 
@@ -28,6 +29,9 @@ class _FakeAssetBundle extends AssetBundle {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(ExperienceRepository.clearCache);
+  tearDown(ExperienceRepository.clearCache);
 
   group('ExperienceRepository.fetchExperiences', () {
     test('loads the bundled experience.json asset', () async {
@@ -89,7 +93,7 @@ void main() {
       expect(entries, isEmpty);
     });
 
-    test('throws for malformed JSON so the view can show an error', () {
+    test('throws a malformed-JSON failure so the view can show an error', () {
       final ExperienceRepository repository = ExperienceRepository(
         bundle: _FakeAssetBundle(<String, String>{
           'fake/experience.json': '{not valid json',
@@ -97,10 +101,20 @@ void main() {
         assetPath: 'fake/experience.json',
       );
 
-      expect(repository.fetchExperiences(), throwsFormatException);
+      expect(
+        repository.fetchExperiences(),
+        throwsA(
+          isA<ContentLoadException>().having(
+            (ContentLoadException e) => e.failure,
+            'failure',
+            ContentFailure.malformedJson,
+          ),
+        ),
+      );
     });
 
-    test('throws when the JSON root is not a list', () {
+    test('throws an invalid-shape failure when the JSON root is not a list',
+        () {
       final ExperienceRepository repository = ExperienceRepository(
         bundle: _FakeAssetBundle(<String, String>{
           'fake/experience.json': '{"experience": []}',
@@ -108,16 +122,34 @@ void main() {
         assetPath: 'fake/experience.json',
       );
 
-      expect(repository.fetchExperiences(), throwsFormatException);
+      expect(
+        repository.fetchExperiences(),
+        throwsA(
+          isA<ContentLoadException>().having(
+            (ContentLoadException e) => e.failure,
+            'failure',
+            ContentFailure.invalidShape,
+          ),
+        ),
+      );
     });
 
-    test('throws when the asset is missing', () {
+    test('throws an asset failure when the asset is missing', () {
       final ExperienceRepository repository = ExperienceRepository(
         bundle: _FakeAssetBundle(const <String, String>{}),
         assetPath: 'fake/missing.json',
       );
 
-      expect(repository.fetchExperiences(), throwsA(isA<StateError>()));
+      expect(
+        repository.fetchExperiences(),
+        throwsA(
+          isA<ContentLoadException>().having(
+            (ContentLoadException e) => e.failure,
+            'failure',
+            ContentFailure.assetUnavailable,
+          ),
+        ),
+      );
     });
 
     test('skips non-map entries in the experience list', () async {
@@ -172,8 +204,14 @@ void main() {
         assetPath: 'fake/experience.json',
       );
 
-      await expectLater(repository.fetchExperiences(), throwsFormatException);
-      await expectLater(repository.fetchExperiences(), throwsFormatException);
+      await expectLater(
+        repository.fetchExperiences(),
+        throwsA(isA<ContentLoadException>()),
+      );
+      await expectLater(
+        repository.fetchExperiences(),
+        throwsA(isA<ContentLoadException>()),
+      );
 
       expect(bundle.loadCount, 2);
     });

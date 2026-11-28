@@ -191,6 +191,14 @@ const String ksNoFilteredProjects = "No projects in this category";
 const String ksNoFilteredProjectsBody =
     "Try another category, or show the full list.";
 const String ksProjectsErrorTitle = "Couldn't load projects";
+const String ksProjectsErrorBody =
+    "The case studies couldn't be loaded right now. Try again in a moment.";
+
+/// Used when the failure was not a content problem (for example an unexpected
+/// programming error). Kept distinct so the copy never implies the JSON file is
+/// at fault when it may not be.
+const String ksProjectsErrorFallbackBody =
+    "Something went wrong while loading the case studies. Try again.";
 const String ksLoadingProjects = "Loading case studies…";
 const String ksRetry = "Try again";
 const String ksLiveDemo = "Live Demo";
