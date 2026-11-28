@@ -121,6 +121,27 @@
       animation: splash-spin 1.1s linear infinite;
     }
 
+    .no-script {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+        Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .no-script a {
+      color: var(--gold);
+    }
+
     .splash-title {
       margin: 0;
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
@@ -184,6 +205,21 @@
     <div class="splash-mark" aria-hidden="true"></div>
     <p class="splash-title">Muhammad Arshad</p>
   </div>
+
+  <!-- Flutter renders into canvas, so without JavaScript the splash would sit
+       there forever. Give crawlers and no-JS visitors the essential contact. -->
+  <noscript>
+    <div class="no-script">
+      <p>
+        Muhammad Arshad — Flutter and Android developer.<br>
+        This portfolio needs JavaScript to render.<br>
+        Reach me at
+        <a href="mailto:mhdarshaddeveloper@gmail.com">mhdarshaddeveloper@gmail.com</a>
+        or
+        <a href="https://github.com/leywino">github.com/leywino</a>.
+      </p>
+    </div>
+  </noscript>
 </body>
 
 </html>

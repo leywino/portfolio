@@ -7,11 +7,9 @@ import 'package:personal_portfolio/app/app.dart';
 
 String _read(String path) => File(path).readAsStringSync();
 
-/// The canonical origin used by every absolute URL in `web/`.
+/// Placeholder origin used by every absolute URL in `web/`.
 ///
-/// It is a placeholder, not a production domain: example.com is reserved for
-/// documentation. Change it in `web/index.html`, `web/robots.txt` and
-/// `web/sitemap.xml` together, then update this constant.
+/// Change it with `dart run tool/set_site_origin.dart <origin>`.
 const String kSiteOrigin = 'https://portfolio.example.com';
 
 void main() {
