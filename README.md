@@ -8,27 +8,35 @@ system and the same codebase shipping to Android.
 
 - Flutter 3.50 / Dart 3.14
 - Stacked (`stacked`, `stacked_services`) with a generated router and locator
+- Material widgets from the standalone `material_ui` package
 - Flutter Web as the primary target; Android is supported
-- Project content is data-driven from `assets/data/projects.json`
+- Project and experience content is data-driven from `assets/data/*.json`
 
 ## Structure
 
 ```text
 lib/
   app/            generated Stacked router and locator
-  data/           project repository
-  extensions/     context, theme, layout and formatting helpers
+  data/           AssetJsonRepository plus the project and experience repositories
+  model/          ProjectItemData, ExperienceEntry, route and social models
+  extensions/     context, theme, layout, launch and formatting helpers
   ui/
     common/       palette, spacing, type scale, strings, responsive helpers
     views/        home, projects, about, experience, contact, wrapper
     widgets/      shared UI, motion and image primitives
 assets/
-  data/           projects.json
+  data/           projects.json, experience.json (and its schema README)
   images/         project artwork and brand assets
-web/              index.html, manifest, icons
-test/             unit, widget, navigation and golden tests
-docs/             engineering audit
+web/              index.html, robots.txt, sitemap.xml, social preview
+test/             unit, widget, navigation, metadata and golden tests
+docs/             engineering audits
+.github/          CI workflow
 ```
+
+Both repositories extend `AssetJsonRepository<T>`, which owns remote fallback,
+JSON decoding, shape validation, error classification and a shared parse cache.
+A malformed or missing content file surfaces an error state with a retry; only a
+genuinely empty JSON array renders the empty state.
 
 ## Local development
 
@@ -39,30 +47,54 @@ flutter run -d chrome
 
 ## Verification
 
+These are the same commands `.github/workflows/ci.yml` runs on every pull
+request and push to `main`:
+
 ```bash
 dart format --output=none --set-exit-if-changed lib test
 dart analyze
-flutter test
+flutter test                        # everything, including goldens
+flutter test --exclude-tags golden  # logic and widget tests
+flutter test --tags golden          # visual baselines
 flutter build web
 flutter build web --wasm
 ```
 
-Golden baselines live in `test/golden/goldens/`. Regenerate them only for an
-intentional visual change:
+Golden failures are uploaded as a CI artifact. Baselines live in
+`test/golden/goldens/`: desktop (1440×900) and phone (390×844) for home,
+projects, experience and contact, plus the original 1920×1080 home. Regenerate
+them only for an intentional visual change:
 
 ```bash
-flutter test --update-goldens test/golden/home_view_golden_test.dart
+flutter test --update-goldens --tags golden
 ```
+
+Inspect the resulting images before committing new baselines.
 
 ## Content updates
 
-Add or edit projects in `assets/data/projects.json`. The same model drives the
-home featured selection, the projects grid, the filter facets and the case-study
-dialog; do not duplicate project copy in widgets.
+- Projects: `assets/data/projects.json` drives the home featured selection, the
+  projects grid, the filter facets and the case-study dialog.
+- Experience: `assets/data/experience.json` drives the timeline; the schema is
+  documented in `assets/data/experience.README.md`.
+
+Do not duplicate project copy in widgets. Keep the JSON valid: a broken file is
+reported in the UI now instead of silently rendering an empty page.
 
 ## Web deployment
 
-The app uses path-based URLs (`setPathUrlStrategy`). Configure the host to serve
-`index.html` for unknown paths so direct links and browser refreshes work, for
-example a rewrite from `/*` to `/index.html` with status 200. Build output is in
-`build/web`.
+The app uses path-based URLs (`setPathUrlStrategy`), so the host must serve
+`index.html` for unknown paths (for example a `/*` → `/index.html` rewrite with
+status 200) or direct links and refreshes will 404 before Flutter starts.
+
+Before deploying, replace the placeholder origin
+`https://portfolio.example.com` everywhere it appears:
+
+- `web/index.html` (canonical, `og:url`, `og:image`, `twitter:image`)
+- `web/robots.txt` (`Sitemap:`)
+- `web/sitemap.xml` (all five `<loc>` entries)
+- `test/web/web_metadata_test.dart` (`kSiteOrigin`)
+
+The repository defines no production domain, so the origin is a documented
+placeholder rather than an invented one. Build output goes to `build/web`
+(~45 MB, including the CanvasKit runtime).

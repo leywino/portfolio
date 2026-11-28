@@ -139,7 +139,109 @@ projects, experience, contact and mobile layouts have no visual baseline.
 - Goldens are only meaningful if fonts, viewport, DPR and data are fixed;
   otherwise they will flake in CI.
 
-## Status
+## Implementation checkpoints
 
-Initial audit captured before implementation. Final measurements and the
-per-checkpoint outcome are recorded at the end of this document.
+All work is on `improvement/portfolio-quality-overhaul`, one local commit per
+checkpoint. Nothing was pushed.
+
+| # | Checkpoint | Commit | Outcome |
+| --- | --- | --- | --- |
+| 1 | Content error handling + shared repository + model move | `d7bae9d` | `ContentLoadException` with three failure kinds; projects page error panel is reachable; model in `lib/model/`; shared cache |
+| 2 | CI workflow | `e6d3006` | 12-step workflow, golden failure and coverage artifacts, golden test tag |
+| 3 | Web metadata | `c6d2892` | canonical/OG/Twitter metadata, 1200×630 preview, robots, sitemap, metadata tests, sitemap validation step |
+| 4 | Logic coverage | `eed1b89` | `string_ex`, `contact_viewmodel`, `datetime_ex` tests; scheme-less URLs rejected |
+| 5 | Cleanup | `1de28f7` | removed `logger`, `path_ex.dart`, `AboutViewModel`; real package description |
+| 6 | Goldens | `2b1c85e` | 7 new baselines (desktop + phone for four pages) |
+| 7 | Copy consistency | `55038aa` | projects intro no longer names Groovy/TorrentSearch, which the grid does not show |
+| 8 | Documentation | this commit | README, `docs/portfolio-audit.md` and this record updated with verified numbers |
+
+## Problems fixed
+
+1. **Silent project content failures** — a broken `projects.json` now shows
+   "Couldn't load projects" plus a working retry instead of the empty state.
+   Empty `[]` still renders the empty state.
+2. **Dead error path** — `ProjectsViewModel.errorMessage` is reachable and
+   carries friendly copy; `e.toString()` no longer leaks internals.
+3. **Duplicate repositories** — one `AssetJsonRepository<T>` now owns loading,
+   fallback, validation, caching and failure classification.
+4. **Duplicate parsing** — home and projects share one cached parse; a second
+   instance of either repository reuses it.
+5. **Layering** — `ProjectItemData` moved to `lib/model/`, removing the
+   `data → ui/widgets` import and the model's dependency on UI colours.
+6. **Lead-card overflow** — the wide project card clipped content by 9 px at
+   200% text on short landscape; it now sizes to its content.
+7. **Relative URL launches** — `launchWebsite` rejects strings without a
+   scheme instead of handing a relative path to the platform.
+8. **Copy/content mismatch** — the projects intro named two projects the grid
+   never shows.
+9. **Maintenance** — unused `logger` dependency, unused `path_ex.dart`, empty
+   `AboutViewModel`, boilerplate package description and a stale audit removed
+   or corrected.
+
+## Additional issues discovered
+
+- The projects header runs a continuous, visibility-gated animation. It is
+  intentional (scroll affordance) and reduced-motion aware, but it makes
+  `pumpAndSettle` unusable on that page; the golden helper pumps a fixed frame.
+- Five `ProjectItemData` fields (`imageSize`, `navTitleColor`,
+  `navSelectedTitleColor`, `appLogoColor`, `hasBeenReleased`) are parsed and
+  round-tripped but read by no widget. Left in place for data compatibility and
+  recorded in `docs/portfolio-audit.md`.
+
+## Measurements
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Tests | 121 | 175 |
+| Golden tests | 1 | 9 |
+| Coverage (lines) | 87.7% | 89.74% |
+| `project_repository.dart` | 60.6% | 100% |
+| `string_ex.dart` | 22.7% | 100% |
+| `contact_viewmodel.dart` | 71.4% | 100% |
+| `datetime_ex.dart` | 0% | 100% |
+| `path_ex.dart` | 0% | removed (unused) |
+| `main.dart.js` | 2.98 MB / 888 KB gzip | 2.98 MB / 889 KB gzip |
+
+Formatting, analysis, both web builds and XML validation all pass. The JS
+payload did not change meaningfully; the new CSS-free SEO files and the
+preview image are static assets.
+
+## CI details
+
+`.github/workflows/ci.yml`: push to `main`, pull requests to `main`, manual
+`workflow_dispatch`; `permissions: contents: read`; concurrency cancel-in
+progress; pinned Flutter `3.50.0` with action caching; steps for `pub get`,
+format check, `flutter analyze`, sitemap XML validation, logic tests with
+coverage, tagged golden tests, artifact upload on golden failure, coverage
+artifact, `flutter build web` and `flutter build web --wasm`. No secrets or
+private services are referenced.
+
+## Remaining limitations
+
+- The canonical origin is a placeholder: the repository contains no deployment
+domain, so `https://portfolio.example.com` must be replaced in `web/index.html`,
+`web/robots.txt`, `web/sitemap.xml` and `test/web/web_metadata_test.dart`
+before release. Absolute social-preview URLs therefore cannot be verified
+against a live host from here.
+- Golden baselines were generated on Linux; a different Skia version on another
+  OS may shift antialiasing.
+- The CI workflow was validated locally (commands, YAML structure, tag
+  filtering) but has not run on GitHub Actions until the branch is pushed.
+- `flutter build web --wasm` succeeds, but wasm runtime behaviour was not
+  exercised in a browser.
+- No runtime error reporting exists for deployed visitors.
+- The 45 MB `build/web` output (mostly CanvasKit) is unchanged; hosting/CDN
+  strategy is outside this pass.
+
+## Verify locally
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+dart analyze
+flutter test --exclude-tags golden
+flutter test --tags golden
+flutter test --coverage
+flutter build web
+flutter build web --wasm
+python3 -c "import xml.etree.ElementTree as ET; ET.parse('web/sitemap.xml')"
+```

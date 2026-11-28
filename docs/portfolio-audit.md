@@ -1,95 +1,133 @@
 # Portfolio engineering audit
 
-Baseline captured before the 2026 design and performance overhaul.
+Living record for the project. The numbers below were measured on
+`improvement/portfolio-quality-overhaul` (Flutter 3.50.0, Dart 3.14) and replace
+the pre-overhaul baseline this document used to hold. Historical notes are
+marked as such; everything else is current.
 
-## Repository state
+## Current verified status
 
-- Branch history (latest first): `c3241b0` responsive layout helpers / about page,
-  `9c25eb6` MediaQuery and accessibility refactor, `23a9dcd` project data,
-  `0839088` router replacement, `29a54fa` palette refresh.
-- Working tree was clean (`git status --short` and `git diff --stat` empty).
-- `flutter pub get`: success. Two dependencies are discontinued upstream and ten
-  have newer incompatible majors; none block the current SDK.
-- `dart format --set-exit-if-changed lib test`: 114 files, unchanged.
-- `dart analyze`: no issues.
-- `flutter test`: 66 tests passed.
-- `flutter build web`: success. Wasm dry run passed.
-- `flutter build web --wasm`: success.
+| Check | Result |
+| --- | --- |
+| `dart format --output=none --set-exit-if-changed lib test` | 131 files, 0 changed |
+| `dart analyze` | no issues |
+| `flutter test` | 175 tests passed |
+| `flutter test --tags golden` | 9 golden tests passed |
+| `flutter test --coverage` | 3464/3860 lines, 89.74% |
+| `flutter build web` | success (~60s) |
+| `flutter build web --wasm` | success (~60s) |
+| Web payload | `main.dart.js` 2.98 MB, 889 KB gzip; `build/web` ~45 MB with CanvasKit |
 
-## Architecture
+Coverage on the files that hold logic:
 
-Stacked MVVM with generated router and locator.
+| File | Coverage |
+| --- | --- |
+| `lib/data/asset_json_repository.dart` | 91.0% |
+| `lib/data/project_repository.dart` | 100% |
+| `lib/data/experience_repository.dart` | 100% |
+| `lib/extensions/string_ex.dart` | 100% |
+| `lib/extensions/datetime_ex.dart` | 100% |
+| `lib/ui/views/contact/contact_viewmodel.dart` | 100% |
+| `lib/ui/views/experience/experience_viewmodel.dart` | 100% |
+| `lib/ui/views/projects/projects_viewmodel.dart` | 98.3% |
 
-- `lib/main.dart` installs path URL strategy and runs `MaterialApp.router`.
-- `lib/app/app.dart` declares the routes: home, projects, about, experience,
-  contact, unknown with a redirect for unmatched paths.
-- `lib/ui/views/wrapper.dart` owns the app bar, menu, loading wipe, navigation
-  lock and route swap. `PortfolioNavigation` exposes the same navigation to
-  descendants.
-- Each page is a Stacked view model plus `ScreenTypeLayout` mobile/tablet/desktop
-  builder. Home, About, Experience, Contact and Projects share the same shell.
-- Project content lives in `assets/data/projects.json` and is loaded by
-  `ProjectRepository`; one model (`ProjectItemData`) drives cards and dialogs.
+The remaining low-coverage files are declarative (`constant_sizes.dart`),
+generated (`app.router.dart`), or thin wrapper code exercised indirectly
+(`portfolio_navigation.dart`).
 
-## Design system
+## Architecture (current)
 
+- Stacked MVVM with a generated router and locator; `Wrapper` owns the app bar,
+  menu, wipe transition and navigation lock.
+- `AssetJsonRepository<T>` is the single content-loading implementation:
+  optional remote source, bundled-asset fallback, decoding, list-shape
+  validation, non-map entry skipping, failure classification
+  (`ContentFailure.assetUnavailable` / `malformedJson` / `invalidShape`) and a
+  static cache keyed by bundle identity plus asset path.
+- `ProjectRepository` and `ExperienceRepository` are thin subclasses that supply
+  `mapEntry` only. `fetchProjects()` / `fetchExperiences()` remain the public
+  entry points, and `clearCache()` is preserved for tests.
+- Content failures propagate as `ContentLoadException`. View models translate
+  them into visitor-facing copy with a retry; exception text is only logged.
+  A valid `[]` is a separate, non-error empty state.
+- Models live in `lib/model/`; the data layer no longer imports UI widgets.
+  `ProjectItemData` uses `Colors.black` / `Colors.grey` for its fallbacks so it
+  has no dependency on the UI palette.
+- `AboutView` is a plain `StatelessWidget`; the empty `AboutViewModel` and the
+  `ViewModelWidget` wrappers were removed.
+
+## Design system (current)
+
+- One `portfolioTheme` instance is built once (`theme_ex.dart`); `context.theme()`
+  returns the cached object rather than rebuilding a `ThemeData` per call.
 - Palette: warm obsidian ground, three surface levels, warm off-white ink, gold
-  primary accent, sage secondary, coral editorial accent.
-- Typography is JetBrains Mono only, with viewport-derived sizes in several
-  places and no consistent line-height or letter-spacing scale.
-- Spacing is a numeric scale (`s4`…`s400`) plus named vertical spacers; page
-  padding values differ per view.
-- Surface hierarchy exists (`kGround`, `kSurface`, `kSurfaceElevated`,
-  `kSurfaceHover`) but cards reuse one rounded-panel shape.
-- The theme is rebuilt on every `context.theme()` call, including a recursive
-  `Theme.of(this)` read.
+  primary, sage secondary, coral accent. Measured contrast against
+  `kGround` / `kSurface` / `kSurfaceElevated`:
+  - `kInkSubtle` `#9A9184`: 5.96 / 5.33 / 4.88 — AA for small text.
+  - `kInkMuted` `#A79E92`: 7.01 / 6.27 / 5.74.
+  - `kGold` `#E8B04B`: 9.47 / 8.47 / 7.76.
+  - `kSage` `#A8C6A0`: 9.92 / 8.87 / 8.13.
+  (Historical: the old `kInkSubtle` was about 3.3:1, below AA.)
+- Typography is JetBrains Mono with a shared scale that carries line height and
+  letter spacing; spacing uses the numeric `s4`…`s400` scale.
 
-## Findings
+## Accessibility and interaction
 
-### Correctness and lifecycle
+- Keyboard: menu opens/closes with focus restoration, Escape closes the menu and
+  the project dialog, arrow keys move through case-study screenshots, and the
+  logo/card actions are focusable `InkWell`s with visible focus colours.
+- Touch targets are at least 44 px for card actions, gallery arrows and social
+  links (historical: ~28 px icon actions).
+- Reduced motion is respected by the wrapper wipe, hover transforms, gallery
+  transitions and the web splash screen.
+- Text scaling is covered by tests at 130% and 200% from 320 px through 1920 px,
+  including short landscape. One real defect this pass found: the wide lead
+  project card had a fixed height and clipped content by 9 px at 200% text. The
+  lead card now sizes to its content; two-column cards keep the fixed height so
+  rows align.
 
-1. Home hero uses a full-viewport `minHeight` and a large fixed gap, pushing
-   identity, actions and proof apart on short or landscape viewports.
-2. About section mixes centred and start-aligned content on non-desktop widths.
-3. The menu stores absolute global Y positions and compares them with pointer
-   coordinates, so hover is wrong after insets, safe areas or resizes.
-4. The footer delays its text animation with an untracked `Future.delayed` and
-   rebuilds five slider widgets on every animation tick.
-5. Project dialog screenshots are static; there is no selectable gallery.
-6. Project card icon actions are roughly 28 px, below the 44 px touch target.
-7. The logo is a `GestureDetector`, not reachable by keyboard.
-8. `kInkSubtle` (#7C7468) is about 3.3:1 on `kGround`, below AA for small text.
+## Web
 
-### Performance
+- Path URL strategy; hosts must rewrite unknown paths to `index.html`.
+- `web/index.html` declares canonical, Open Graph (`og:url`, `og:site_name`,
+  `og:image` with width/height/alt) and Twitter (`summary_large_image`)
+  metadata. `web/social-preview.png` is a 1200×630 card built from the palette.
+- `web/robots.txt` allows crawling, excludes `/404`, and points at
+  `web/sitemap.xml`, which lists the five real routes.
+- `test/web/web_metadata_test.dart` keeps metadata, robots, sitemap and the
+  router route constants in sync.
+- Deployment origin is unresolved: the repository contains no domain
+  configuration, so `https://portfolio.example.com` is used as a documented
+  placeholder. It is a release blocker, not a finished value.
 
-1. `ThemeData` is reconstructed for each `context.theme()` call.
-2. Footer slider list and project card decorations are rebuilt per tick.
-3. Several large images are decoded without cache dimensions.
-4. Entrance controllers are created per section; most are one-shot but lack a
-   single shared reduced-motion policy.
-5. No repaint boundaries around independently animated footer/menu subtrees.
+## Test suite
 
-### Web
+- Unit and widget: repositories (cache hits, invalidation, failure categories,
+  remote fallback), models, view models, launch helpers, clipboard timers, date
+  formatting, navigation/menu, accessibility, responsive layouts, web metadata.
+- Goldens: home, projects, experience and contact at 1440×900 and 390×844, plus
+  the original 1920×1080 home. Content is cached and artwork decoded before the
+  screenshot; the projects header's continuous animation is pumped one fixed
+  frame instead of `pumpAndSettle`.
+- CI: `.github/workflows/ci.yml` runs format, analyze, sitemap validation,
+  logic tests, goldens, and both web builds, uploading golden failures and the
+  coverage report.
 
-- Path URL strategy is active; the host must rewrite unknown paths to
-  `index.html` (documented in `web/README.md` if absent).
-- Loading splash is already themed and removes itself on first frame.
-- No `dart:html`, `dart:js` or `dart:io` imports in `lib`.
-- No canonical domain is configured, so none will be invented.
-- No social share image asset exists yet.
+## Known open items
 
-### Dead code
-
-- `lib/ui/views/coming_soon.dart` is not referenced anywhere in `lib` or
-  `test`; removal will be considered in the final cleanup phase.
-- Legacy color aliases and unused strings will be audited in the final phase,
-  not removed speculatively.
-
-## Guardrails for this overhaul
-
-- Preserve Stacked, the generated router and the single-flight navigation lock.
-- Preserve all profile, experience and project facts.
-- Reuse the existing project JSON rather than duplicating content.
-- Keep the palette identity; raise contrast instead of replacing the visual
-  language.
-- One local commit per phase, explicit file staging, no remote operations.
+1. **Deployment origin** — replace the placeholder in the four files listed in
+   the README before release.
+2. **Unused schema fields** — `imageSize`, `navTitleColor`,
+   `navSelectedTitleColor`, `appLogoColor` and `hasBeenReleased` are parsed and
+   round-tripped but no longer read by any widget. They are kept for data
+   compatibility; removing them is a deliberate follow-up, not an oversight.
+3. **Golden portability** — baselines were generated on Linux. Different Skia
+   versions or font hinting can shift antialiasing on other platforms; CI runs
+   the same Linux target so the gate is meaningful there.
+4. **Bundle size** — the web build ships the CanvasKit runtime (~37 MB in
+   `build/web/canvaskit`). Serving CanvasKit from a CDN or enabling the wasm
+   build in production would change first-load behaviour; neither is configured
+   here.
+5. **No runtime error monitoring** — load failures are logged with
+   `dart:developer` only. Nothing reports unexpected exceptions from a deployed
+   visitor session.
