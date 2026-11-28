@@ -23,8 +23,7 @@ class ProjectsViewModel extends BaseViewModel {
   List<ProjectItemData> _projects = const [];
   List<ProjectItemData> get projects => _projects;
 
-  /// Project categories actually present in the loaded data, sorted. Recomputed
-  /// only when the source list changes, never during [build].
+  /// Categories present in the loaded data, sorted.
   List<String> _categories = const <String>[];
   List<String> get categories => _categories;
 
@@ -43,13 +42,10 @@ class ProjectsViewModel extends BaseViewModel {
 
   String? _errorMessage;
 
-  /// Visitor-facing copy for a failed load. Internal failure details are logged
-  /// instead of shown; a valid empty file is a separate state handled by the
-  /// view through [projects].
+  /// Visitor-facing failure copy; details are logged, not shown.
   String? get errorMessage => _errorMessage;
 
-  /// Creates the scroll controller and loads the projects once. Safe to call
-  /// multiple times.
+  /// Loads once; safe to call repeatedly.
   void init() {
     if (_isInitialized || _isDisposed) return;
     _isInitialized = true;
@@ -76,8 +72,11 @@ class ProjectsViewModel extends BaseViewModel {
         error: e,
         stackTrace: st,
       );
+      // Clear facets too, or stale chips would sit above the error panel.
       _projects = const <ProjectItemData>[];
       _visibleProjects = const <ProjectItemData>[];
+      _categories = const <String>[];
+      _selectedCategory = null;
       _errorMessage = e is ContentLoadException
           ? ksProjectsErrorBody
           : ksProjectsErrorFallbackBody;
@@ -89,8 +88,7 @@ class ProjectsViewModel extends BaseViewModel {
     }
   }
 
-  /// Selects a category, or `null` for "All". A no-op when unchanged so taps do
-  /// not rebuild the project grid.
+  /// Selects a category (`null` = All). No-op when unchanged.
   void selectCategory(String? category) {
     if (_selectedCategory == category) return;
     if (category != null && !_categories.contains(category)) return;
