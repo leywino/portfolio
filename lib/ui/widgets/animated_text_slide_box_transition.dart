@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/extensions/extensions.dart';
 import 'animated_slide_box.dart';
 
-/// Reveals [text] behind a sliding cover.
+/// Reveals [text] behind a sliding mask.
+///
+/// The text itself never moves: it is laid out in its final position and a
+/// box sweeps over it, uncovering the heading as it leaves the slot.
 class AnimatedTextSlideBoxTransition extends StatefulWidget {
   const AnimatedTextSlideBoxTransition({
     super.key,
@@ -15,14 +18,10 @@ class AnimatedTextSlideBoxTransition extends StatefulWidget {
     this.maxLines = 1,
     this.widthFactor = 1,
     this.heightFactor = 1,
-    this.visibleBoxAnimation,
-    this.invisibleBoxAnimation,
     this.position,
     this.textAlign,
     this.boxColor = Colors.black,
     this.coverColor = Colors.transparent,
-    this.visibleAnimationCurve = Curves.fastOutSlowIn,
-    this.invisibleAnimationCurve = Curves.fastOutSlowIn,
     this.slideAnimationCurve = Curves.fastOutSlowIn,
   });
 
@@ -31,11 +30,7 @@ class AnimatedTextSlideBoxTransition extends StatefulWidget {
   final double widthFactor;
   final Color boxColor;
   final Color coverColor;
-  final Animation<double>? visibleBoxAnimation;
-  final Animation<double>? invisibleBoxAnimation;
   final Animation<Offset>? position;
-  final Curve visibleAnimationCurve;
-  final Curve invisibleAnimationCurve;
   final Curve slideAnimationCurve;
   final String text;
   final TextStyle? textStyle;
@@ -50,10 +45,11 @@ class AnimatedTextSlideBoxTransition extends StatefulWidget {
 
 class _AnimatedTextSlideBoxTransitionState
     extends State<AnimatedTextSlideBoxTransition> {
+  /// Width of the accent edge that leads the mask across the text.
+  static const double _accentWidth = hiddenFactor * 3;
+
   late AnimationController controller;
-  late Animation<double> visibleAnimation;
-  late Animation<double> invisibleAnimation;
-  late Animation<RelativeRect> textPositionAnimation;
+  late Animation<Offset> maskSlideAnimation;
   TextScaler _textScaler = TextScaler.noScaling;
   bool _hasMeasured = false;
   final List<CurvedAnimation> _curves = <CurvedAnimation>[];
@@ -99,10 +95,7 @@ class _AnimatedTextSlideBoxTransitionState
         oldWidget.heightFactor != widget.heightFactor ||
         oldWidget.maxLines != widget.maxLines;
     final bool animationChanged = oldWidget.controller != widget.controller ||
-        oldWidget.visibleBoxAnimation != widget.visibleBoxAnimation ||
-        oldWidget.invisibleBoxAnimation != widget.invisibleBoxAnimation ||
-        oldWidget.visibleAnimationCurve != widget.visibleAnimationCurve ||
-        oldWidget.invisibleAnimationCurve != widget.invisibleAnimationCurve;
+        oldWidget.slideAnimationCurve != widget.slideAnimationCurve;
 
     if (!measurementChanged && !animationChanged) return;
 
@@ -137,50 +130,15 @@ class _AnimatedTextSlideBoxTransitionState
     // Dispose replaced curves so re-measuring cannot leak listeners.
     _disposeOwnedCurves();
 
-    // Clamp so short labels never produce a negative cover extent.
-    final double visibleEnd =
-        math.max(0, textWidth - (hiddenFactor * 2)).toDouble();
-    final double invisibleEnd =
-        math.max(0, textWidth + hiddenFactor).toDouble();
-
-    visibleAnimation = widget.visibleBoxAnimation ??
-        Tween<double>(begin: 0, end: visibleEnd).animate(
-          _curve(
-            controller,
-            Interval(
-              0,
-              0.35,
-              curve: widget.visibleAnimationCurve,
-            ),
-          ),
-        );
-
-    // End past the text width, or a strip of the cover stays visible.
-    invisibleAnimation = widget.invisibleBoxAnimation ??
-        Tween<double>(begin: 0, end: invisibleEnd).animate(
-          _curve(
-            controller,
-            Interval(
-              0.35,
-              0.7,
-              curve: widget.invisibleAnimationCurve,
-            ),
-          ),
-        );
-
-    textPositionAnimation = RelativeRectTween(
-      begin: RelativeRect.fromSize(
-        Rect.fromLTWH(0, textHeight, textWidth, textHeight),
-        Size(textWidth, textHeight),
-      ),
-      end: RelativeRect.fromSize(
-        Rect.fromLTWH(0, 0, textWidth, textHeight),
-        Size(textWidth, textHeight),
-      ),
+    // The mask starts covering the whole slot and slides one text-width to the
+    // right, so it uncovers the heading left to right and ends off the slot.
+    maskSlideAnimation = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(1, 0),
     ).animate(
       _curve(
         controller,
-        Interval(0.7, 1.0, curve: widget.invisibleAnimationCurve),
+        Interval(0.15, 0.9, curve: widget.slideAnimationCurve),
       ),
     );
   }
@@ -200,7 +158,7 @@ class _AnimatedTextSlideBoxTransitionState
   Widget build(BuildContext context) {
     final bool reduceMotion = context.reduceMotion;
 
-    // No cover under reduced motion; the text is already in place.
+    // No mask under reduced motion; the text is already in place.
     if (reduceMotion) {
       return SizedBox(
         height: textHeight,
@@ -220,24 +178,41 @@ class _AnimatedTextSlideBoxTransitionState
     return SizedBox(
       height: textHeight,
       child: Stack(
-        clipBehavior: Clip.none,
         children: <Widget>[
-          AnimatedSlideBox(
-            controller: widget.controller,
-            height: textHeight,
+          // Static heading: it is laid out in its final position and stays
+          // there, only the mask above it moves.
+          SizedBox(
             width: textWidth,
-            coverColor: widget.coverColor,
-            boxColor: widget.boxColor,
-            visibleBoxAnimation: visibleAnimation,
-            invisibleBoxAnimation: invisibleAnimation,
-          ),
-          PositionedTransition(
-            rect: textPositionAnimation,
+            height: textHeight,
             child: Text(
               widget.text,
               style: widget.textStyle,
               textAlign: widget.textAlign,
               maxLines: widget.maxLines,
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            width: textWidth,
+            height: textHeight,
+            // The mask slides out at paint time, which the stack cannot see,
+            // so clip it here or its accent edge lingers beside the heading.
+            child: ClipRect(
+              child: SlideTransition(
+                position: maskSlideAnimation,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: widget.coverColor,
+                    border: Border(
+                      left: BorderSide(
+                        color: widget.boxColor,
+                        width: math.min(_accentWidth, textWidth),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
