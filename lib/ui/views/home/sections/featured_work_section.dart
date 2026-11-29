@@ -8,6 +8,7 @@ import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
 import 'package:personal_portfolio/ui/widgets/project_image.dart';
+import 'package:personal_portfolio/ui/widgets/reveal_on_scroll.dart';
 import 'package:personal_portfolio/model/project_item_data.dart';
 
 /// Curated bridge to the full project archive; same data source.
@@ -30,107 +31,110 @@ class FeaturedWorkSection extends StatelessWidget {
 
     return ContentContainer(
       padding: const EdgeInsets.only(top: s16, bottom: s64),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: s24,
-            runSpacing: s8,
-            children: <Widget>[
-              const SectionLabel(text: ksSelectedWork),
-              Text(
-                '${projects.length.toString().padLeft(2, '0')} '
-                '${projects.length == 1 ? 'PROJECT' : 'PROJECTS'}',
-                style: textTheme.bodySmall!.copyWith(
-                  color: kInkSubtle,
-                  letterSpacing: 1.6,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: s16),
-          Text(
-            ksHomeWorkTitle,
-            style: textTheme.displaySmall!.copyWith(color: kInk),
-          ),
-          const SizedBox(height: s12),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Text(
-              ksHomeWorkIntro,
-              style: textTheme.bodyMedium!.copyWith(color: kInkMuted),
-            ),
-          ),
-          const SizedBox(height: s32),
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final double width = constraints.maxWidth;
-              final bool wideLead = width >= 800;
-              final bool twoUp = width >= 600;
-              final bool compact = width < 600;
-
-              Widget card(ProjectItemData project, int index) {
-                return _FeaturedProject(
-                  project: project,
-                  index: index,
-                  wide: false,
-                  compact: compact,
-                  onTap: () => ProjectDetailDialog.show(context, project),
-                );
-              }
-
-              final List<Widget> rest = <Widget>[
-                for (int i = 1; i < projects.length; i++)
-                  card(projects[i], i + 1),
-              ];
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _FeaturedProject(
-                    project: projects.first,
-                    index: 1,
-                    wide: wideLead,
-                    compact: compact,
-                    onTap: () => ProjectDetailDialog.show(
-                      context,
-                      projects.first,
-                    ),
+      child: RevealOnScroll(
+        rise: s32,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: s24,
+              runSpacing: s8,
+              children: <Widget>[
+                const SectionLabel(text: ksSelectedWork),
+                Text(
+                  '${projects.length.toString().padLeft(2, '0')} '
+                  '${projects.length == 1 ? 'PROJECT' : 'PROJECTS'}',
+                  style: textTheme.bodySmall!.copyWith(
+                    color: kInkSubtle,
+                    letterSpacing: 1.6,
                   ),
-                  if (rest.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: s20),
-                    if (twoUp)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          for (int i = 0; i < rest.length; i++) ...<Widget>[
-                            if (i > 0) const SizedBox(width: s20),
-                            Expanded(child: rest[i]),
-                          ],
-                        ],
-                      )
-                    else
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          for (int i = 0; i < rest.length; i++) ...<Widget>[
-                            if (i > 0) const SizedBox(height: s20),
-                            rest[i],
-                          ],
-                        ],
+                ),
+              ],
+            ),
+            const SizedBox(height: s16),
+            Text(
+              ksHomeWorkTitle,
+              style: textTheme.displaySmall!.copyWith(color: kInk),
+            ),
+            const SizedBox(height: s12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: Text(
+                ksHomeWorkIntro,
+                style: textTheme.bodyMedium!.copyWith(color: kInkMuted),
+              ),
+            ),
+            const SizedBox(height: s32),
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                final double width = constraints.maxWidth;
+                final bool wideLead = width >= 800;
+                final bool twoUp = width >= 600;
+                final bool compact = width < 600;
+
+                Widget card(ProjectItemData project, int index) {
+                  return _FeaturedProject(
+                    project: project,
+                    index: index,
+                    wide: false,
+                    compact: compact,
+                    onTap: () => ProjectDetailDialog.show(context, project),
+                  );
+                }
+
+                final List<Widget> rest = <Widget>[
+                  for (int i = 1; i < projects.length; i++)
+                    card(projects[i], i + 1),
+                ];
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _FeaturedProject(
+                      project: projects.first,
+                      index: 1,
+                      wide: wideLead,
+                      compact: compact,
+                      onTap: () => ProjectDetailDialog.show(
+                        context,
+                        projects.first,
                       ),
+                    ),
+                    if (rest.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: s20),
+                      if (twoUp)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            for (int i = 0; i < rest.length; i++) ...<Widget>[
+                              if (i > 0) const SizedBox(width: s20),
+                              Expanded(child: rest[i]),
+                            ],
+                          ],
+                        )
+                      else
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            for (int i = 0; i < rest.length; i++) ...<Widget>[
+                              if (i > 0) const SizedBox(height: s20),
+                              rest[i],
+                            ],
+                          ],
+                        ),
+                    ],
                   ],
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: s28),
-          _ViewAllAction(
-            onTap: () => PortfolioNavigation.to(context, Routes.projectsView),
-          ),
-        ],
+                );
+              },
+            ),
+            const SizedBox(height: s28),
+            _ViewAllAction(
+              onTap: () => PortfolioNavigation.to(context, Routes.projectsView),
+            ),
+          ],
+        ),
       ),
     );
   }

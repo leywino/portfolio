@@ -15,13 +15,36 @@ class ProjectDetailDialog extends StatefulWidget {
 
   /// Opens [project] in a dismissible modal dialog.
   static Future<void> show(BuildContext context, ProjectItemData project) {
-    return showDialog<void>(
+    final bool reduceMotion = context.reduceMotion;
+
+    return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierColor: kDeepBlack.withValues(alpha: 0.82),
       barrierLabel: ksClose,
-      useSafeArea: true,
-      builder: (_) => ProjectDetailDialog(project: project),
+      // The barrier fades with the sheet instead of snapping on.
+      transitionDuration: reduceMotion ? Duration.zero : durationTransition,
+      pageBuilder: (_, __, ___) => SafeArea(
+        child: ProjectDetailDialog(project: project),
+      ),
+      transitionBuilder: (
+        BuildContext context,
+        Animation<double> animation,
+        Animation<double> _,
+        Widget child,
+      ) {
+        // Drive a curve without allocating a listener-owning animation.
+        final Animation<double> eased = animation.drive(
+          CurveTween(curve: Curves.easeOutCubic),
+        );
+        return FadeTransition(
+          opacity: eased,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.965, end: 1).animate(eased),
+            child: child,
+          ),
+        );
+      },
     );
   }
 

@@ -66,93 +66,178 @@ class _IntroSectionState extends State<IntroSection>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Container(width: s24, height: s1, color: kGold),
-              const SizedBox(width: s10),
-              Flexible(
-                child: Text(
-                  ksHiMyNameIs,
-                  style: textTheme.bodySmall!.copyWith(
-                    color: kInkMuted,
-                    letterSpacing: 2.4,
-                    height: 1.4,
+          _reveal(
+            begin: 0,
+            end: 0.22,
+            rise: s10,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(width: s24, height: s1, color: kGold),
+                const SizedBox(width: s10),
+                Flexible(
+                  child: Text(
+                    ksHiMyNameIs,
+                    style: textTheme.bodySmall!.copyWith(
+                      color: kInkMuted,
+                      letterSpacing: 2.4,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: s14),
           IntroName(animationController: _animationController),
           const SizedBox(height: s18),
-          const IntroJob(),
+          _reveal(
+            begin: 0.3,
+            end: 0.5,
+            child: const IntroJob(),
+          ),
           const SizedBox(height: s20),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Text(
-              ksHeroIntro,
-              style: textTheme.bodyLarge!.copyWith(
-                color: kInkMuted,
-                height: 1.75,
+          _reveal(
+            begin: 0.36,
+            end: 0.6,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: Text(
+                ksHeroIntro,
+                style: textTheme.bodyLarge!.copyWith(
+                  color: kInkMuted,
+                  height: 1.75,
+                ),
               ),
             ),
           ),
           const SizedBox(height: s32),
-          Wrap(
-            spacing: s20,
-            runSpacing: s16,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              CustomButton(
-                onTap: () =>
-                    PortfolioNavigation.to(context, Routes.projectsView),
-                text: ksViewProjects,
-              ),
-              _HeroLink(
-                label: ksExperienceTitle,
-                onTap: () =>
-                    PortfolioNavigation.to(context, Routes.experienceView),
-              ),
-              _HeroLink(
-                label: ksGetInTouch,
-                onTap: () =>
-                    PortfolioNavigation.to(context, Routes.contactView),
-              ),
-            ],
-          ),
-          const SizedBox(height: s44),
-          if (isMobile)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          _reveal(
+            begin: 0.46,
+            end: 0.7,
+            child: Wrap(
+              spacing: s20,
+              runSpacing: s16,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                IntroSocials(animationController: _animationController),
-                const SizedBox(height: s18),
-                const IntroTools(),
-              ],
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Flexible(
-                  child: IntroSocials(
-                    animationController: _animationController,
-                  ),
+                CustomButton(
+                  onTap: () =>
+                      PortfolioNavigation.to(context, Routes.projectsView),
+                  text: ksViewProjects,
                 ),
-                Container(
-                  width: s1,
-                  height: s20,
-                  margin: const EdgeInsets.symmetric(horizontal: s24),
-                  color: kBorder,
+                _HeroLink(
+                  label: ksExperienceTitle,
+                  onTap: () =>
+                      PortfolioNavigation.to(context, Routes.experienceView),
                 ),
-                const Flexible(child: IntroTools()),
+                _HeroLink(
+                  label: ksGetInTouch,
+                  onTap: () =>
+                      PortfolioNavigation.to(context, Routes.contactView),
+                ),
               ],
             ),
+          ),
+          const SizedBox(height: s44),
+          _reveal(
+            begin: 0.56,
+            end: 0.82,
+            child: _buildSocialsAndTools(isMobile),
+          ),
           const SizedBox(height: s40),
-          _CapabilityStrip(compact: isMobile),
+          _reveal(
+            begin: 0.68,
+            end: 0.95,
+            child: _CapabilityStrip(compact: isMobile),
+          ),
         ],
       ),
+    );
+  }
+
+  /// Staggers a hero block onto the shared hero timeline.
+  Widget _reveal({
+    required double begin,
+    required double end,
+    required Widget child,
+    double rise = s18,
+  }) {
+    return _HeroReveal(
+      controller: _animationController,
+      begin: begin,
+      end: end,
+      rise: rise,
+      child: child,
+    );
+  }
+
+  Widget _buildSocialsAndTools(bool isMobile) {
+    return isMobile
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              IntroSocials(animationController: _animationController),
+              const SizedBox(height: s18),
+              const IntroTools(),
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Flexible(
+                child: IntroSocials(
+                  animationController: _animationController,
+                ),
+              ),
+              Container(
+                width: s1,
+                height: s20,
+                margin: const EdgeInsets.symmetric(horizontal: s24),
+                color: kBorder,
+              ),
+              const Flexible(child: IntroTools()),
+            ],
+          );
+  }
+}
+
+/// Fades and lifts [child] along the hero controller's timeline.
+class _HeroReveal extends StatelessWidget {
+  const _HeroReveal({
+    required this.controller,
+    required this.begin,
+    required this.end,
+    required this.child,
+    this.rise = s18,
+  });
+
+  final AnimationController controller;
+  final double begin;
+  final double end;
+  final double rise;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.reduceMotion) return child;
+    return AnimatedBuilder(
+      animation: controller,
+      child: child,
+      builder: (BuildContext context, Widget? child) {
+        final double t = Interval(
+          begin,
+          end,
+          curve: Curves.easeOutCubic,
+        ).transform(controller.value);
+        if (t >= 1) return child!;
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, rise * (1 - t)),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

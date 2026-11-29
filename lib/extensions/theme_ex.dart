@@ -159,6 +159,21 @@ ThemeData _buildPortfolioTheme() {
       selectionHandleColor: kGold,
     ),
     colorScheme: colorScheme,
+    // Slim, warm scrollbar instead of the default platform slab.
+    scrollbarTheme: ScrollbarThemeData(
+      thickness: WidgetStateProperty.all(s6),
+      radius: const Radius.circular(s3),
+      crossAxisMargin: s2,
+      mainAxisMargin: s12,
+      trackColor: WidgetStateProperty.all(kTransparent),
+      thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.dragged)) return kGold;
+        if (states.contains(WidgetState.hovered)) {
+          return kGold.withValues(alpha: 0.7);
+        }
+        return kInkSubtle.withValues(alpha: 0.35);
+      }),
+    ),
     iconTheme: IconThemeData(color: kInk),
     highlightColor: kTransparent,
     focusColor: kGold.withValues(alpha: 0.24),

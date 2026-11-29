@@ -8,6 +8,7 @@ import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/widgets/reveal_on_scroll.dart';
 import 'package:personal_portfolio/ui/widgets/status_panel.dart';
 
 /// Responsive Experience timeline body, rendered inside [Wrapper].
@@ -122,12 +123,18 @@ class _ExperienceContentState extends State<ExperienceContent>
                   for (int index = 0;
                       index < widget.experiences.length;
                       index++)
-                    _buildEntry(
-                      widget.experiences[index],
-                      isLast: index == widget.experiences.length - 1,
-                      isMobile: isMobile,
-                      isDesktop: isDesktop,
-                      textTheme: textTheme,
+                    RevealOnScroll(
+                      // Each card joins the timeline a beat after the one above.
+                      delay: Duration(
+                        milliseconds: 70 * (index < 3 ? index : 3),
+                      ),
+                      child: _buildEntry(
+                        widget.experiences[index],
+                        isLast: index == widget.experiences.length - 1,
+                        isMobile: isMobile,
+                        isDesktop: isDesktop,
+                        textTheme: textTheme,
+                      ),
                     ),
                 // Keep the CTA visible in every state.
                 const SizedBox(height: s16),

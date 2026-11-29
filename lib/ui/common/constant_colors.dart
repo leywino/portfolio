@@ -91,15 +91,6 @@ final Color kMossGray = '#88856D'.toColor();
 final Color kBrickBronze = '#5C4634'.toColor();
 final Color kSepiaTone = '#B78D72'.toColor();
 
-final List<Color> kMenuColors = [
-  kSmokyGray,
-  kVintageTan,
-  kParchmentCream,
-  kMossGray,
-  kBrickBronze,
-  kSepiaTone,
-];
-
 List<Color> kToolColors = [
   kTeal200,
   kRed100,

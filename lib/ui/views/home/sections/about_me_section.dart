@@ -6,6 +6,7 @@ import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/widgets/reveal_on_scroll.dart';
 
 class AboutMeSection extends StatelessWidget {
   const AboutMeSection({super.key});
@@ -55,52 +56,55 @@ class AboutMeSection extends StatelessWidget {
           top: isDesktop ? s72 : s48,
           bottom: isDesktop ? s80 : s56,
         ),
-        child: isDesktop
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    flex: 5,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const SectionLabel(text: 'About'),
-                        const SizedBox(height: s16),
-                        heading,
-                        const SizedBox(height: s28),
-                        Container(
-                          constraints: const BoxConstraints(maxWidth: 300),
-                          padding: const EdgeInsets.only(left: s16),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              left: BorderSide(color: kGold, width: s2),
+        child: RevealOnScroll(
+          rise: s32,
+          child: isDesktop
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const SectionLabel(text: 'About'),
+                          const SizedBox(height: s16),
+                          heading,
+                          const SizedBox(height: s28),
+                          Container(
+                            constraints: const BoxConstraints(maxWidth: 300),
+                            padding: const EdgeInsets.only(left: s16),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                left: BorderSide(color: kGold, width: s2),
+                              ),
+                            ),
+                            child: Text(
+                              ksAboutPullQuote,
+                              style: textTheme.bodyMedium!.copyWith(
+                                color: kInkMuted,
+                                height: 1.7,
+                              ),
                             ),
                           ),
-                          child: Text(
-                            ksAboutPullQuote,
-                            style: textTheme.bodyMedium!.copyWith(
-                              color: kInkMuted,
-                              height: 1.7,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: s64),
-                  Expanded(flex: 6, child: body),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const SectionLabel(text: 'About'),
-                  const SizedBox(height: s16),
-                  heading,
-                  const SizedBox(height: s20),
-                  body,
-                ],
-              ),
+                    const SizedBox(width: s64),
+                    Expanded(flex: 6, child: body),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const SectionLabel(text: 'About'),
+                    const SizedBox(height: s16),
+                    heading,
+                    const SizedBox(height: s20),
+                    body,
+                  ],
+                ),
+        ),
       ),
     );
   }
