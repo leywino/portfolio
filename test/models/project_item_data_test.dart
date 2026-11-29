@@ -12,7 +12,7 @@ void main() {
           ProjectItemData.fromJson(validProjectJson());
 
       expect(project.title, 'Leywino Portfolio');
-      expect(project.image, 'assets/images/led_zeppelin/led_zeppelin_1.webp');
+      expect(project.image, 'assets/images/projects/almanac.webp');
       expect(project.coverUrl, 'https://example.com/covers/portfolio.png');
       expect(project.subtitle, 'Personal portfolio website');
       expect(
@@ -23,7 +23,7 @@ void main() {
       expect(project.designer, isNull);
       expect(project.technologyUsed, 'Flutter, Dart');
       expect(project.projectAssets, <String>[
-        'assets/images/led_zeppelin/led_zeppelin_1.webp',
+        'assets/images/projects/almanac.webp',
       ]);
       expect(project.isPublic, isTrue);
       expect(project.gitHubUrl, 'https://github.com/leywino');

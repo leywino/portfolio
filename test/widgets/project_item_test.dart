@@ -11,7 +11,7 @@ import 'package:personal_portfolio/model/project_item_data.dart';
 
 import '../helpers/project_fixtures.dart';
 
-const String _image = 'assets/images/led_zeppelin/led_zeppelin_1.webp';
+const String _image = 'assets/images/projects/almanac.webp';
 
 Future<TestGesture> _hover(
   WidgetTester tester,

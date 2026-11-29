@@ -5,7 +5,7 @@ import 'package:personal_portfolio/model/project_item_data.dart';
 /// A complete, valid payload matching the shape of `projects.json`.
 Map<String, dynamic> validProjectJson() => <String, dynamic>{
       'title': 'Leywino Portfolio',
-      'image': 'assets/images/led_zeppelin/led_zeppelin_1.webp',
+      'image': 'assets/images/projects/almanac.webp',
       'coverUrl': 'https://example.com/covers/portfolio.png',
       'subtitle': 'Personal portfolio website',
       'portfolioDescription': 'A responsive Flutter web portfolio.',
@@ -14,7 +14,7 @@ Map<String, dynamic> validProjectJson() => <String, dynamic>{
       'primaryColor': '#56595B',
       'designer': null,
       'projectAssets': <String>[
-        'assets/images/led_zeppelin/led_zeppelin_1.webp',
+        'assets/images/projects/almanac.webp',
       ],
       'technologyUsed': 'Flutter, Dart',
       'isPublic': true,
@@ -46,7 +46,7 @@ ProjectItemData buildProjectItem({
 }) {
   return ProjectItemData(
     title: title,
-    image: 'assets/images/led_zeppelin/led_zeppelin_1.webp',
+    image: 'assets/images/projects/almanac.webp',
     coverUrl: '',
     subtitle: 'Subtitle',
     portfolioDescription: 'Description',
