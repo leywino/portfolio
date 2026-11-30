@@ -1,6 +1,6 @@
 # personal_portfolio
 
-Portfolio of Muhammad Arshad — a Flutter developer building Android and web
+My portfolio — I am a Flutter developer building Android, iOS and web
 products. The site is a Flutter web application with a warm, editorial visual
 system and the same codebase shipping to Android.
 

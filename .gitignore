@@ -165,3 +165,5 @@ app.*.symbols
 .gclient_previous_sync_commits
 
 stackedConfig.json
+# Widget Preview related
+.widget_preview/
