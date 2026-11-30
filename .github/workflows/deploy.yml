@@ -37,7 +37,7 @@ jobs:
         run: flutter pub get
 
       - name: Build web (Wasm)
-        run: flutter build web --wasm --release --base-href "/personal_portfolio/"
+        run: flutter build web --wasm --release --base-href "/portfolio/"
 
       - name: Disable Jekyll
         run: touch build/web/.nojekyll
