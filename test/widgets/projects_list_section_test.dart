@@ -186,7 +186,7 @@ void main() {
     viewModel.dispose();
   });
 
-  testWidgets('gives the first of three projects a full-width lead card',
+  testWidgets('renders every project as a full-width feature card',
       (WidgetTester tester) async {
     final ProjectsViewModel viewModel = ProjectsViewModel(
       repository: StubProjectRepository(
@@ -206,10 +206,16 @@ void main() {
       verify: () async {
         final Finder cards = find.byType(ProjectItemLg);
         expect(cards, findsNWidgets(3));
-        expect(
-          tester.getSize(cards.first).width,
-          greaterThan(tester.getSize(cards.at(1)).width),
-        );
+        expect(find.byType(ProjectItemSm), findsNothing);
+
+        final double fullWidth = tester.getSize(cards.first).width;
+        for (final ProjectItemLg card
+            in tester.widgetList<ProjectItemLg>(cards)) {
+          expect(card.wide, isTrue);
+        }
+        for (int index = 1; index < 3; index++) {
+          expect(tester.getSize(cards.at(index)).width, fullWidth);
+        }
       },
     );
 

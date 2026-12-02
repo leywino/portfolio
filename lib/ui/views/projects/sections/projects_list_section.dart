@@ -328,35 +328,24 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
         final double itemWidth = compact ? width : (width - gap) / 2;
 
         if (wideLead) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
+          return <Widget>[
+            for (int index = 0; index < projects.length; index++) ...<Widget>[
               SizedBox(
                 width: width,
                 child: _buildProjectItem(
                   context,
-                  projects.first,
-                  0,
+                  projects[index],
+                  index,
                   isLarge: true,
                   reduceMotion: reduceMotion,
                   wide: true,
                 ),
               ),
-              SizedBox(height: gap),
-              <Widget>[
-                for (int index = 1; index < projects.length; index++)
-                  SizedBox(
-                    width: itemWidth,
-                    child: _buildProjectItem(
-                      context,
-                      projects[index],
-                      index,
-                      isLarge: true,
-                      reduceMotion: reduceMotion,
-                    ),
-                  ),
-              ].addWrap(spacing: gap, vSpacing: gap),
+              if (index != projects.length - 1) SizedBox(height: gap),
             ],
+          ].addColumn(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
           );
         }
 
