@@ -167,3 +167,6 @@ app.*.symbols
 stackedConfig.json
 # Widget Preview related
 .widget_preview/
+
+# Golden test failure artifacts (PNG diffs, not source)
+test/golden/failures/
