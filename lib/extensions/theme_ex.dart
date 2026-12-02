@@ -182,6 +182,8 @@ ThemeData _buildPortfolioTheme() {
     appBarTheme: AppBarTheme(
       backgroundColor: kTransparent,
       elevation: s0,
+      scrolledUnderElevation: s0,
+      surfaceTintColor: kTransparent,
       foregroundColor: kInk,
       toolbarHeight: s100,
       titleTextStyle: textTheme.labelLarge?.copyWith(

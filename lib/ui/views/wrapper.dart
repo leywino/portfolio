@@ -228,6 +228,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
             appBar: AppBar(
               iconTheme: const IconThemeData(size: 25),
               leadingWidth: context.adaptive(s40, s70),
+              forceMaterialTransparency: true,
               automaticallyImplyLeading: false,
               title: Logo(onTap: navigateToHomePage),
               actions: [
@@ -252,27 +253,6 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
             ExcludeFocus(
               excluding: _isDrawerOpen,
               child: _PageEntrance(child: widget.page),
-            ),
-            // Keeps the app bar legible over long pages without a hard bar.
-            Align(
-              alignment: Alignment.topCenter,
-              child: IgnorePointer(
-                child: Container(
-                  height: s120,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: <Color>[
-                        kGround,
-                        kGround.withValues(alpha: 0.94),
-                        kGround.withValues(alpha: 0),
-                      ],
-                      stops: const <double>[0, 0.45, 1],
-                    ),
-                  ),
-                ),
-              ),
             ),
             Visibility(
               visible: _isDrawerOpen || _menuController.value > 0,
