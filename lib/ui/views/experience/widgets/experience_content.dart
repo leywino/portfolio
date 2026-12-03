@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 import 'package:personal_portfolio/model/experience_model.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
@@ -47,6 +48,14 @@ class _ExperienceContentState extends State<ExperienceContent>
   void dispose() {
     _headingController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion && !_headingController.isCompleted) {
+      _headingController.value = 1;
+    }
   }
 
   @override

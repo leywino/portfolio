@@ -8,6 +8,7 @@ import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition
 import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/widgets/reveal_on_scroll.dart';
 
 /// Responsive Contact page body. Rendered inside the shared [Wrapper] chrome,
 /// so it offsets its content for the transparent app bar and scrolls.
@@ -37,6 +38,14 @@ class _ContactContentState extends State<ContactContent>
   void dispose() {
     _headingController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion && !_headingController.isCompleted) {
+      _headingController.value = 1;
+    }
   }
 
   @override
@@ -96,18 +105,32 @@ class _ContactContentState extends State<ContactContent>
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Expanded(flex: 5, child: _buildDetailsCard(isMobile)),
+                      Expanded(
+                        flex: 5,
+                        child: RevealOnScroll(
+                          child: _buildDetailsCard(isMobile),
+                        ),
+                      ),
                       const SizedBox(width: s24),
-                      Expanded(flex: 4, child: _buildSocialsCard(textTheme)),
+                      Expanded(
+                        flex: 4,
+                        child: RevealOnScroll(
+                          delay: const Duration(milliseconds: 70),
+                          child: _buildSocialsCard(textTheme),
+                        ),
+                      ),
                     ],
                   )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      _buildDetailsCard(isMobile),
+                      RevealOnScroll(child: _buildDetailsCard(isMobile)),
                       const SizedBox(height: s20),
-                      _buildSocialsCard(textTheme),
+                      RevealOnScroll(
+                        delay: const Duration(milliseconds: 70),
+                        child: _buildSocialsCard(textTheme),
+                      ),
                     ],
                   ),
               ],

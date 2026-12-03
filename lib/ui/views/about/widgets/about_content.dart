@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_portfolio/app/app.dart';
+import 'package:personal_portfolio/extensions/context_ex.dart';
 import 'package:personal_portfolio/ui/common/constants.dart';
 import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:personal_portfolio/ui/widgets/animated_text_slide_box_transition.dart';
@@ -7,6 +8,7 @@ import 'package:personal_portfolio/ui/widgets/content_container.dart';
 import 'package:personal_portfolio/ui/widgets/custom_button.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_navigation.dart';
 import 'package:personal_portfolio/ui/widgets/portfolio_panel.dart';
+import 'package:personal_portfolio/ui/widgets/reveal_on_scroll.dart';
 
 /// Responsive About page body. Rendered inside the shared [Wrapper] chrome,
 /// so it offsets its content for the transparent app bar and scrolls.
@@ -34,6 +36,14 @@ class _AboutContentState extends State<AboutContent>
   void dispose() {
     _headingController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.reduceMotion && !_headingController.isCompleted) {
+      _headingController.value = 1;
+    }
   }
 
   @override
@@ -88,29 +98,35 @@ class _AboutContentState extends State<AboutContent>
                 const SizedBox(height: s48),
                 Divider(color: kBorder, height: s2),
                 const SizedBox(height: s48),
-                if (isDesktop)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(
-                          flex: 5, child: _buildApproach(textTheme, isMobile)),
-                      const SizedBox(width: s64),
-                      Expanded(
-                          flex: 4,
-                          child: _buildSkillsCard(textTheme, isMobile)),
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      _buildApproach(textTheme, isMobile),
-                      const SizedBox(height: s32),
-                      _buildSkillsCard(textTheme, isMobile),
-                    ],
-                  ),
+                RevealOnScroll(
+                  delay: const Duration(milliseconds: 60),
+                  child: isDesktop
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                                flex: 5,
+                                child: _buildApproach(textTheme, isMobile)),
+                            const SizedBox(width: s64),
+                            Expanded(
+                                flex: 4,
+                                child: _buildSkillsCard(textTheme, isMobile)),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            _buildApproach(textTheme, isMobile),
+                            const SizedBox(height: s32),
+                            _buildSkillsCard(textTheme, isMobile),
+                          ],
+                        ),
+                ),
                 const SizedBox(height: s40),
-                _buildCtaCard(textTheme, isMobile, isDesktop),
+                RevealOnScroll(
+                  delay: const Duration(milliseconds: 100),
+                  child: _buildCtaCard(textTheme, isMobile, isDesktop),
+                ),
               ],
             ),
           ),

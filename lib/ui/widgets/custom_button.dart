@@ -27,8 +27,8 @@ class CustomButton extends StatefulWidget {
     this.defaultBoxShadowColor = const Color(0xFFE8B04B),
     this.hoverBackgroundColor = const Color(0xFFE8B04B),
     this.hoverTextColor = const Color(0xFF16130F),
-    this.scaleOnHover = 1.03,
-    this.translateYOnHover = -5.0,
+    this.scaleOnHover = 1.02,
+    this.translateYOnHover = -2.0,
   });
 
   @override
