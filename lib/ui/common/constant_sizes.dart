@@ -134,14 +134,6 @@ SizedBox customSpace({double? w, double? h}) => SizedBox(
       height: h ?? 0,
     );
 
-Widget spacedDivider = const Column(
-  children: <Widget>[
-    verticalSpaceMedium,
-    Divider(color: Colors.blueGrey, height: 5.0),
-    verticalSpaceMedium,
-  ],
-);
-
 Widget verticalSpace(double height) => SizedBox(height: height);
 
 double screenWidth(BuildContext context) => MediaQuery.sizeOf(context).width;
