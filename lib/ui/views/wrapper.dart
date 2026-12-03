@@ -252,7 +252,12 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
           body: <Widget>[
             ExcludeFocus(
               excluding: _isDrawerOpen,
-              child: _PageEntrance(child: widget.page),
+              // A full-screen menu is not a route, so the page underneath would
+              // stay in the semantics tree and be readable behind the overlay.
+              child: ExcludeSemantics(
+                excluding: _isDrawerOpen,
+                child: _PageEntrance(child: widget.page),
+              ),
             ),
             Visibility(
               visible: _isDrawerOpen || _menuController.value > 0,
