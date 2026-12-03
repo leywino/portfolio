@@ -146,19 +146,23 @@ checkpoint. Nothing was pushed.
 
 | # | Checkpoint | Commit | Outcome |
 | --- | --- | --- | --- |
-| 1 | Content error handling + shared repository + model move | `d7bae9d` | `ContentLoadException` with three failure kinds; projects page error panel is reachable; model in `lib/model/`; shared cache |
-| 2 | CI workflow | `e6d3006` | 12-step workflow, golden failure and coverage artifacts, golden test tag |
-| 3 | Web metadata | `c6d2892` | canonical/OG/Twitter metadata, 1200×630 preview, robots, sitemap, metadata tests, sitemap validation step |
-| 4 | Logic coverage | `eed1b89` | `string_ex`, `contact_viewmodel`, `datetime_ex` tests; scheme-less URLs rejected |
-| 5 | Cleanup | `1de28f7` | removed `logger`, `path_ex.dart`, `AboutViewModel`; real package description |
-| 6 | Goldens | `2b1c85e` | 7 new baselines (desktop + phone for four pages) |
-| 7 | Copy consistency | `55038aa` | projects intro no longer names Groovy/TorrentSearch, which the grid does not show |
-| 8 | Documentation | `68c8993` | README, `docs/portfolio-audit.md` and this record updated with verified numbers |
-| 9 | Unused model fields | `cc4b39c` | five never-rendered fields removed; unknown JSON keys stay ignored |
-| 10 | Failed-reload facets | `318797a` | categories and selection cleared with the list on error |
-| 11 | Origin helper + no-JS fallback | `286d235` | one command sets the origin in all four files; `<noscript>` contact details |
-| 12 | Comment trim | `2209d26` | 339 comment lines removed across 37 files, plus a dead sample block |
-| 13 | Docs refresh | this commit | final measurements and remaining items |
+| 1 | Content error handling + shared repository + model move | `0435aeb` | `ContentLoadException` with three failure kinds; projects page error panel is reachable; model in `lib/model/`; shared cache |
+| 2 | CI workflow | `aba1f02` | 12-step workflow, golden failure and coverage artifacts, golden test tag |
+| 3 | Web metadata | `4ca6e9a` | canonical/OG/Twitter metadata, 1200×630 preview, robots, sitemap, metadata tests, sitemap validation step |
+| 4 | Logic coverage | `ac1847a` | `string_ex`, `contact_viewmodel`, `datetime_ex` tests; scheme-less URLs rejected |
+| 5 | Cleanup | `8cc7271` | removed `logger`, `path_ex.dart`, `AboutViewModel`; real package description |
+| 6 | Goldens | `88fe38d` | 7 new baselines (desktop + phone for four pages) |
+| 7 | Copy consistency | `ec8b192` | projects intro no longer names Groovy/TorrentSearch, which the grid does not show |
+| 8 | Documentation | `1e8a175` | README, `docs/portfolio-audit.md` and this record updated with verified numbers |
+| 9 | Unused model fields | `e76f2f9` | five never-rendered fields removed; unknown JSON keys stay ignored |
+| 10 | Failed-reload facets | `3467fba` | categories and selection cleared with the list on error |
+| 11 | Origin helper + no-JS fallback | `8a9c9fc` | one command sets the origin in all four files; `<noscript>` contact details |
+| 12 | Comment trim | `f039138` | 339 comment lines removed across 37 files, plus a dead sample block |
+| 13 | Docs refresh | `74b57a3` | final measurements and remaining items |
+
+Post-pass follow-ups on `main`: `2107045` restores the format gate, `ada2867`
+renders every project as a full-width feature card (removing the mixed
+lead-card/grid layout), and `a17cfe4` refreshes the affected mobile golden.
 
 ## Problems fixed
 
@@ -203,9 +207,9 @@ checkpoint. Nothing was pushed.
 
 | Metric | Before | After |
 | --- | --- | --- |
-| Tests | 121 | 183 |
+| Tests | 121 | 184 |
 | Golden tests | 1 | 9 |
-| Coverage (lines) | 87.7% | 89.72% |
+| Coverage (lines) | 87.7% | 88.61% |
 | `project_repository.dart` | 60.6% | 100% |
 | `string_ex.dart` | 22.7% | 100% |
 | `contact_viewmodel.dart` | 71.4% | 100% |
@@ -255,4 +259,107 @@ flutter test --coverage
 flutter build web
 flutter build web --wasm
 python3 -c "import xml.etree.ElementTree as ET; ET.parse('web/sitemap.xml')"
+```
+
+## Final state
+
+- Branch: `main`
+- HEAD: `a17cfe43bca1a4db1f1304f59946c90c2102ddd7` (`test: update golden files for full-width project cards`, 2026-12-03 09:54:37 +0530)
+- Commits: 88
+- Working tree: clean at HEAD before this log update
+- Verification: `dart analyze` no issues; 175 non-golden tests pass; 9 golden tests pass; coverage 88.61% (3339/3768 lines).
+
+## Final commit history
+
+`git log --oneline` at HEAD:
+
+```text
+a17cfe4 test: update golden files for full-width project cards
+ada2867 fix(projects): render all projects as consistent full-width cards
+2107045 refactor: fix dart format in 4 files (CI gate)
+c6a297a chore: remove unused spacedDivider constant
+572ffb1 fix(a11y): respect text scaling in page_header.dart
+0a69343 refactor: consolidate 18 duplicate view variant files
+b6345c3 feat: add MaterialApp title for browser tab metadata
+4ef00eb test: regenerate golden files after projects refactor
+ddfe1ea fix(tests): resolve 3 failing widget tests
+48ab12a refactor(projects): render all projects as full-width feature cards
+1070ac2 chore: ignore golden test failure artifacts and update dependencies
+af0dcd2 fix(ui): make app bar fully transparent on scroll
+7fd25ac fix(deploy): set base-href to /portfolio/ after repo rename
+fbaa76d ci: add github pages deployment workflow
+c8ee09f chore: remove led_zeppelin asset and update test fixtures
+db508be feat(ui): enhance scroll reveals, menu, and navigation
+a5c1ddc chore: remove unused Led Zeppelin image assets
+743bf14 fix(ui): reveal headings in place instead of sliding them up
+74b57a3 docs: update the audit for the follow-up pass
+f039138 style: trim over-written code comments
+8a9c9fc feat(web): add an origin helper and a no-JS fallback
+3467fba fix(projects): clear filter facets when a reload fails
+e76f2f9 refactor(model): drop project fields the UI never read
+1e8a175 docs: record the quality pass and current verified state
+ec8b192 fix(copy): name only the projects the grid actually shows
+88fe38d test(golden): add responsive baselines for every page
+8cc7271 chore: drop unused dependency, dead path extension and empty view model
+ac1847a test: cover launch, clipboard and date logic
+4ca6e9a feat(web): complete search and social metadata
+aba1f02 ci: add flutter verification workflow
+0435aeb fix(projects): surface content load failures and share typed repositories
+1040703 test(golden): refresh home golden after copy update
+df24a66 test(experience): cover loading, empty and error states
+786b4fe refactor: share status panel and cache experience entries
+837eda0 fix(experience): surface load failures and keep the CTA visible
+fe895f5 feat(experience): add experience timeline data, repository, model, and UI views
+d8ffdf7 chore(release): remove unreferenced coming soon screen
+5ce7abb test(release): finalize portfolio quality assurance
+d3364c5 chore(web): harden Flutter web production readiness
+3e0f517 a11y(ui): improve responsive and accessible interactions
+bc0041e perf(flutter): optimize rendering and image performance
+fdaacf2 fix(animation): harden motion and widget lifecycles
+9b89114 refactor(navigation): harden routing and interaction behavior
+0e663e4 feat(contact): polish contact experience and footer
+fa47b92 fix(projects): expand card height for large text
+3cb8cdb feat(projects): improve project discovery and case studies
+72a3b85 feat(content): refine about and experience pages
+8cb1100 feat(home): build complete editorial landing experience
+dc05a01 refactor(theme): establish coherent portfolio design system
+0c863b3 chore(audit): establish portfolio engineering baseline
+c3241b0 feat(ui): add responsive layout helpers and refactor about page UI
+9c25eb6 refactor: update MediaQuery usage, improve text measurement, and add accessibility features
+23a9dcd feat: update project portfolio data with new entries and metadata
+0839088 refactor: replace stackedRouter with PortfolioNavigation and optimize navigation logic
+29a54fa feat(ui): refresh theme palette to warm obsidian/gold, update project colors, add new strings and tests
+df5401d feat: refactor project repository with asset bundle support and add comprehensive tests
+a8cd918 feat(ui): add constrained box extension, improve layout responsiveness, and optimize image preloading
+c8e5921 feat(contact): implement responsive contact page with social media integration and clipboard copy functionality
+a72e39f feat(experience): add experience timeline model, constants, and UI components
+1dae91d refactor: replace Key? key with super.key across UI components and restructure project item layout
+8b7da29 feat(ui): add About page content with responsive layout and new strings
+9ae38e6 feat(ui): add project detail dialog with gallery and actions
+0044f9b refactor: replace print statements with log calls and remove unused deviceType variable
+6923c3a refactor: migrate views to stateless widgets and inject viewmodels
+edf0101 feat: add projects portfolio view with data source and UI components
+ded4c96 chore: update dependencies to latest versions
+f049b9b build: migrate imports from flutter to material_ui package
+d168b13 feat: add `PageHeader` and starting with project brief view
+3067007 fix: `ComingSoon` and add the pages to menu
+3abafd7 feat: add `ComingSoon` to the new pages
+7185bc1 feat: add initial about, experience and contact sections
+74c961a feat: add coming soon page
+4a6f1c0 fix: correct adaptive() tablet detection logic
+83a9b3f style: custom button & menu icon tweak
+6692a90 style: responsive tweak in footer
+c323dc5 feat: footer optimized for tablet, mobile
+5a0d00c feat: footer desktop initial version done
+894258c feat: add led zeppelin album art & add new footer section
+0686a93 feat: add intro_tools & improve responsive
+40f2db9 style: add favicon
+e1d5f63 feat: add about me & logo
+4348d17 chore: formatting
+980d98c fix dispose for introduction page
+f3ccba1 add functionality to know more button
+f8e67a2 add responsiveness for introduction page
+3e4e7c0 add animated menu
+b9d009d basic home page done for desktop
+79920e8 first commit
 ```

@@ -60,7 +60,7 @@ class _IntroSectionState extends State<IntroSection>
 
     return ContentContainer(
       padding: EdgeInsets.only(
-        top: isMobile ? s96 : s120,
+        top: s120,
         bottom: s48,
       ),
       child: Column(

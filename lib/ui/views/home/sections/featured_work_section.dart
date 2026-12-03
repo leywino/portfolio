@@ -179,10 +179,22 @@ class _FeaturedProjectState extends State<_FeaturedProject> {
     final Duration duration =
         context.reduceMotion ? Duration.zero : durationHover;
 
+    final ProjectItemData project = widget.project;
+    final List<String> details = <String>[
+      if (project.subtitle.isNotEmpty) project.subtitle,
+      if (project.category.isNotEmpty) project.category,
+      if (project.platform.isNotEmpty) project.platform,
+      if (project.technologyTags.isNotEmpty) project.technologyTags.join(', '),
+    ];
+    final String label = <String>[
+      '$ksCaseStudy: ${project.title}',
+      ...details,
+    ].join('. ');
+
     return Semantics(
       button: true,
       excludeSemantics: true,
-      label: '$ksCaseStudy: ${widget.project.title}',
+      label: label,
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: duration,

@@ -73,57 +73,61 @@ class _CustomButtonState extends State<CustomButton> {
     );
     final bool reduceMotion = context.reduceMotion;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: widget.onTap,
-        onHover: _setHovering,
-        onFocusChange: _setFocused,
-        focusColor: Colors.transparent,
-        splashColor: widget.hoverBackgroundColor.withValues(alpha: 0.16),
-        highlightColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        child: TranslateOnHover(
-          y: widget.translateYOnHover,
-          child: ScaleOnHover(
-            scale: widget.scaleOnHover,
-            child: AnimatedContainer(
-              duration: reduceMotion ? Duration.zero : _hoverDuration,
-              curve: Curves.easeInOut,
-              // Guarantees a comfortable touch target on phones while
-              // preserving the larger desktop proportions.
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              padding: padding,
-              decoration: BoxDecoration(
-                color: _isHovering
-                    ? widget.hoverBackgroundColor
-                    : widget.defaultBackgroundColor,
-                border: Border.all(
-                  color: _isFocused
-                      ? (widget.defaultBorderColor == kInk ? kGold : kInk)
-                      : _isHovering
-                          ? widget.hoverBackgroundColor
-                          : widget.defaultBorderColor,
-                  width: 2,
-                ),
-                boxShadow: _isHovering
-                    ? null
-                    : <BoxShadow>[
-                        BoxShadow(
-                          color: widget.defaultBoxShadowColor,
-                          offset: const Offset(-4, 4),
-                          blurRadius: 0,
-                          spreadRadius: 0,
-                        ),
-                      ],
-              ),
-              child: Text(
-                widget.text,
-                textAlign: TextAlign.center,
-                style: textStyle.copyWith(
-                  color: _isHovering
-                      ? widget.hoverTextColor
-                      : widget.defaultTextColor,
+    return TranslateOnHover(
+      y: widget.translateYOnHover,
+      child: ScaleOnHover(
+        scale: widget.scaleOnHover,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : _hoverDuration,
+          curve: Curves.easeInOut,
+          // Guarantees a comfortable touch target on phones while
+          // preserving the larger desktop proportions.
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          decoration: BoxDecoration(
+            color: _isHovering
+                ? widget.hoverBackgroundColor
+                : widget.defaultBackgroundColor,
+            border: Border.all(
+              color: _isFocused
+                  ? (widget.defaultBorderColor == kInk ? kGold : kInk)
+                  : _isHovering
+                      ? widget.hoverBackgroundColor
+                      : widget.defaultBorderColor,
+              width: 2,
+            ),
+            boxShadow: _isHovering
+                ? null
+                : <BoxShadow>[
+                    BoxShadow(
+                      color: widget.defaultBoxShadowColor,
+                      offset: const Offset(-4, 4),
+                      blurRadius: 0,
+                      spreadRadius: 0,
+                    ),
+                  ],
+          ),
+          // Material sits inside the decorated, animated container so the
+          // ink splash is painted above the background and clipped to it.
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: widget.onTap,
+              onHover: _setHovering,
+              onFocusChange: _setFocused,
+              focusColor: Colors.transparent,
+              splashColor: widget.hoverBackgroundColor.withValues(alpha: 0.16),
+              highlightColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              child: Padding(
+                padding: padding,
+                child: Text(
+                  widget.text,
+                  textAlign: TextAlign.center,
+                  style: textStyle.copyWith(
+                    color: _isHovering
+                        ? widget.hoverTextColor
+                        : widget.defaultTextColor,
+                  ),
                 ),
               ),
             ),

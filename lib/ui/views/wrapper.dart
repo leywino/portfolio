@@ -186,7 +186,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     if (_reduceMotion) {
       _pendingRouteName = null;
       _menuController.value = 0;
-      stackedRouter.replaceNamed(routeName);
+      stackedRouter.pushNamed(routeName);
       return;
     }
 
@@ -204,7 +204,7 @@ class _WrapperState extends State<Wrapper> with TickerProviderStateMixin {
     if (routeName == null) return;
     _pendingRouteName = null;
 
-    stackedRouter.replaceNamed(routeName);
+    stackedRouter.pushNamed(routeName);
   }
 
   void navigateToHomePage() {
