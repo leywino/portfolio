@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/extensions/extensions.dart';
+import 'package:personal_portfolio/ui/common/constant_strings.dart';
+import 'package:personal_portfolio/ui/views/projects/sections/page_header.dart';
+import 'package:personal_portfolio/ui/views/projects/sections/projects_list_section.dart';
 import 'package:personal_portfolio/ui/views/wrapper.dart';
-import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:stacked/stacked.dart';
 
-import 'projects_view.desktop.dart';
-import 'projects_view.tablet.dart';
-import 'projects_view.mobile.dart';
 import 'projects_viewmodel.dart';
 
 class ProjectsView extends StackedView<ProjectsViewModel> {
@@ -24,10 +24,16 @@ class ProjectsView extends StackedView<ProjectsViewModel> {
     Widget? child,
   ) {
     return Wrapper(
-      page: ScreenTypeLayout.builder(
-        mobile: (_) => ProjectsViewMobile(viewModel: viewModel),
-        tablet: (_) => ProjectsViewTablet(viewModel: viewModel),
-        desktop: (_) => ProjectsViewDesktop(viewModel: viewModel),
+      page: Scaffold(
+        body: <Widget>[
+          const PageHeader(headingText: ksProjects),
+          ProjectsListSection(viewModel: viewModel),
+        ]
+            .addColumn(mainAxisAlignment: MainAxisAlignment.center)
+            .addSizedBox(width: context.screenWidth)
+            .addScrollView(
+                physics: const ClampingScrollPhysics(),
+                controller: viewModel.scrollController),
       ),
     );
   }

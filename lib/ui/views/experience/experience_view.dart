@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personal_portfolio/ui/views/experience/widgets/experience_content.dart';
 import 'package:personal_portfolio/ui/views/wrapper.dart';
-import 'package:personal_portfolio/ui/common/responsive.dart';
 import 'package:stacked/stacked.dart';
 
-import 'experience_view.desktop.dart';
-import 'experience_view.tablet.dart';
-import 'experience_view.mobile.dart';
 import 'experience_viewmodel.dart';
 
 class ExperienceView extends StackedView<ExperienceViewModel> {
@@ -24,10 +21,11 @@ class ExperienceView extends StackedView<ExperienceViewModel> {
     Widget? child,
   ) {
     return Wrapper(
-      page: ScreenTypeLayout.builder(
-        mobile: (_) => const ExperienceViewMobile(),
-        tablet: (_) => const ExperienceViewTablet(),
-        desktop: (_) => const ExperienceViewDesktop(),
+      page: ExperienceContent(
+        experiences: viewModel.experiences,
+        isBusy: viewModel.isBusy,
+        errorMessage: viewModel.errorMessage,
+        onRetry: viewModel.loadExperiences,
       ),
     );
   }
