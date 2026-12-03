@@ -18,6 +18,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget app = MaterialApp.router(
+      title: 'Muhammad Arshad — Flutter Developer',
       debugShowCheckedModeBanner: false,
       routerDelegate: stackedRouter.delegate(),
       routeInformationParser: stackedRouter.defaultRouteParser(),
