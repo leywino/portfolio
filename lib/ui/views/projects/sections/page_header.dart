@@ -75,6 +75,14 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
     // Keep the hero moment, but leave the first project cards discoverable.
     final double headerHeight =
         (screenHeight(context) * 0.4).clamp(260.0, 420.0).toDouble();
+    // Theme typography already honors the user's text scale setting. Clamp the
+    // maximum scale so the fixed-height header cannot overflow, instead of
+    // deriving the font size from the viewport width.
+    final TextStyle tabletHeadingStyle =
+        Theme.of(context).textTheme.displaySmall!.copyWith(
+              fontWeight: FontWeight.bold,
+              color: kCoralPink,
+            );
 
     return VisibilityDetector(
       key: const ValueKey('page_header'),
@@ -88,27 +96,25 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
               alignment: Alignment.center,
               child: Semantics(
                 header: true,
-                child: AnimatedTextSlideBoxTransition(
-                  boxColor: kWhite,
-                  coverColor: Theme.of(context).scaffoldBackgroundColor,
-                  textStyle: getValueForScreenType<TextStyle>(
-                      context: context,
-                      desktop: Theme.of(context)
-                          .textTheme
-                          .displayMedium!
-                          .copyWith(fontWeight: FontWeight.bold, color: kWhite),
-                      mobile: Theme.of(context)
-                          .textTheme
-                          .displaySmall!
-                          .copyWith(fontWeight: FontWeight.bold, color: kWhite),
-                      tablet:
-                          Theme.of(context).textTheme.displaySmall!.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: kCoralPink,
-                                fontSize: screenWidth(context) * 0.044,
-                              )),
-                  controller: _titleController,
-                  text: widget.headingText,
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 2.0,
+                  child: AnimatedTextSlideBoxTransition(
+                    boxColor: kWhite,
+                    coverColor: Theme.of(context).scaffoldBackgroundColor,
+                    textStyle: getValueForScreenType<TextStyle>(
+                        context: context,
+                        desktop: Theme.of(context)
+                            .textTheme
+                            .displayMedium!
+                            .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                        mobile: Theme.of(context)
+                            .textTheme
+                            .displaySmall!
+                            .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                        tablet: tabletHeadingStyle),
+                    controller: _titleController,
+                    text: widget.headingText,
+                  ),
                 ),
               ),
             ),
