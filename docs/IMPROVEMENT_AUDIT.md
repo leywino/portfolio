@@ -229,9 +229,9 @@ triggers and gates deployment on a successful CI run.
   returns GitHub's 404 page (checked 2026-12-03). The deploy workflow publishes
   no `404.html`, so every sitemap URL except `/` fails on direct visit, refresh
   or share.
-- `lib/ui/views/wrapper.dart` has an uncommitted `ExcludeSemantics` fix that
-  hides the page from screen readers while the full-screen menu is open. It has
-  no regression test yet and is not part of `b1f88fa`.
+- `lib/ui/views/wrapper.dart` gained an `ExcludeSemantics` fix (`245358a`) so
+  screen readers cannot read the page under the full-screen menu. It has no
+  dedicated regression test yet.
 
 ## Measurements
 
@@ -280,13 +280,14 @@ analyze, test or build failures cannot publish. It builds
 - **Runtime error hooks** — `c6a4c75` wires `runZonedGuarded`,
   `FlutterError.onError` and `PlatformDispatcher.onError`; `e463abd` covers
   them with tests.
-- **Menu semantics** — the working tree applies `ExcludeSemantics` to the page
-  behind the full-screen menu in `lib/ui/views/wrapper.dart`. The change is
-  analysed and tested but is not yet committed.
+- **Menu semantics** — `245358a` applies `ExcludeSemantics` to the page behind
+  the full-screen menu in `lib/ui/views/wrapper.dart`, so screen readers no
+  longer reach the covered content. Verified with `flutter analyze` and the
+  full 186-test suite; there is no dedicated regression test yet.
 
 ## Remaining limitations
 
-- `main` is 19 commits ahead of `origin/main` (still at `7fd25ac`), so the CI
+- `main` is 21 commits ahead of `origin/main` (still at `7fd25ac`), so the CI
   trigger and deployment fixes have not run on GitHub Actions yet.
 - The live deployment still serves the earlier `https://portfolio.example.com`
   metadata and has no `404.html`; it needs a push and redeploy.
@@ -327,18 +328,21 @@ python3 -c "import xml.etree.ElementTree as ET; ET.parse('web/sitemap.xml')"
 
 ## Final state
 
-- Branch: `main`, 19 commits ahead of `origin/main` (`7fd25ac`)
+- Branch: `main`, 21 commits ahead of `origin/main` (`7fd25ac`)
 - HEAD: this commit (`docs: update progress log with final state`, 2026-12-03)
-- Commits: 95
-- Working tree after this commit: only `lib/ui/views/wrapper.dart` remains modified (`ExcludeSemantics` behind the open menu).
+- Commits: 97
+- Working tree after this commit: clean.
 - Verification (2026-12-03): `flutter analyze` no issues; `flutter test` 186 tests pass (177 logic/widget + 9 golden).
 - Live check 2026-12-03 (earlier state): root 200; `/portfolio/projects` 404; live metadata still uses `https://portfolio.example.com`. Both are fixed in the repository and need the next push to deploy.
 
 ## Final commit history
 
-`git log --oneline` at HEAD:
+`git log --oneline` at the previous HEAD (`245358a`):
 
 ```text
+245358a fix(a11y): hide background page from semantics behind the menu
+95dc434 docs: update progress log with final state
+c7495b4 fix: add 404.html for GitHub Pages deep link routing
 6c33c01 ci: enable triggers and gate deploy on CI success
 e463abd test: add coverage for main.dart error reporting
 c6a4c75 feat: add runtime error reporting hooks for deployed visitors
