@@ -162,7 +162,14 @@ checkpoint. Nothing was pushed.
 
 Post-pass follow-ups on `main`: `2107045` restores the format gate, `ada2867`
 renders every project as a full-width feature card (removing the mixed
-lead-card/grid layout), and `a17cfe4` refreshes the affected mobile golden.
+lead-card/grid layout), `a17cfe4` refreshes the affected mobile golden,
+`644af53` fixes history-based navigation, ink clipping, mobile intro spacing
+and the featured-work semantics label, and `b1f88fa` makes the deployment URL
+subpath-aware for the GitHub Pages project site. The origin helper now accepts a
+path (dropping a trailing slash), and `https://leywino.github.io/portfolio`
+replaced the placeholder in all four files. Follow-ups `c6a4c75` and `e463abd`
+add runtime error reporting hooks plus tests, and `6c33c01` re-enables the CI
+triggers and gates deployment on a successful CI run.
 
 ## Problems fixed
 
@@ -193,6 +200,21 @@ lead-card/grid layout), and `a17cfe4` refreshes the affected mobile golden.
 12. **Maintenance** — unused `logger` dependency, unused `path_ex.dart`, empty
     `AboutViewModel`, boilerplate package description and a stale audit removed
     or corrected, and 339 lines of over-written comments trimmed.
+13. **Broken browser history** — route changes used `replaceNamed`, so the back
+    button skipped visited pages; `pushNamed` is used instead.
+14. **Ink splash outside the button** — the `Material`/`InkWell` wrapped the
+    decorated container, so the ripple painted over the border and shadow; the
+    material now sits inside the clipped decoration.
+15. **Inconsistent mobile intro spacing** — the intro used `96` px top padding
+    on phones while every other section uses `120`; both now match.
+16. **Incomplete project semantics** — the featured work card exposed only its
+    title; the label now includes the subtitle, category, platform and
+    technology tags.
+17. **Subpath deployment** — GitHub Pages serves this project from `/portfolio/`,
+    but the origin helper rejected any path, so metadata could not match the
+    host. `normalizeOrigin` now preserves a subpath, drops a trailing slash, and
+    still rejects queries and fragments; all metadata uses
+    `https://leywino.github.io/portfolio`.
 
 ## Additional issues discovered
 
@@ -202,20 +224,28 @@ lead-card/grid layout), and `a17cfe4` refreshes the affected mobile golden.
 - Five `ProjectItemData` fields were parsed and round-tripped but read by no
   widget. They are gone from the model now, and the content JSON keeps them
   harmlessly because unknown keys are ignored.
+- GitHub Pages serves this app from a project subpath and has no SPA rewrite.
+  The live root returns 200 but `https://leywino.github.io/portfolio/projects`
+  returns GitHub's 404 page (checked 2026-12-03). The deploy workflow publishes
+  no `404.html`, so every sitemap URL except `/` fails on direct visit, refresh
+  or share.
+- `lib/ui/views/wrapper.dart` has an uncommitted `ExcludeSemantics` fix that
+  hides the page from screen readers while the full-screen menu is open. It has
+  no regression test yet and is not part of `b1f88fa`.
 
 ## Measurements
 
-| Metric | Before | After |
+| Metric | Before | After (at `b1f88fa`) |
 | --- | --- | --- |
-| Tests | 121 | 184 |
+| Tests | 121 | 185 (176 logic/widget + 9 golden) |
 | Golden tests | 1 | 9 |
-| Coverage (lines) | 87.7% | 88.61% |
+| Coverage (lines) | 87.7% | 88.49% (3345/3780) |
 | `project_repository.dart` | 60.6% | 100% |
 | `string_ex.dart` | 22.7% | 100% |
 | `contact_viewmodel.dart` | 71.4% | 100% |
 | `datetime_ex.dart` | 0% | 100% |
 | `path_ex.dart` | 0% | removed (unused) |
-| `main.dart.js` | 2.98 MB / 888 KB gzip | 2.98 MB / 889 KB gzip |
+| `main.dart.js` | 2.98 MB / 888 KB gzip | 2.97 MB / 884 KB gzip |
 
 Formatting, analysis, both web builds and XML validation all pass. The JS
 payload did not change meaningfully; the new CSS-free SEO files and the
@@ -223,30 +253,64 @@ preview image are static assets.
 
 ## CI details
 
-`.github/workflows/ci.yml`: push to `main`, pull requests to `main`, manual
-`workflow_dispatch`; `permissions: contents: read`; concurrency cancel-in
-progress; pinned Flutter `3.50.0` with action caching; steps for `pub get`,
-format check, `flutter analyze`, sitemap XML validation, logic tests with
-coverage, tagged golden tests, artifact upload on golden failure, coverage
+`.github/workflows/ci.yml`: `permissions: contents: read`; concurrency
+cancel-in progress; pinned Flutter `3.50.0` with action caching; steps for
+`pub get`, format check, `flutter analyze`, sitemap XML validation, logic tests
+with coverage, tagged golden tests, artifact upload on golden failure, coverage
 artifact, `flutter build web` and `flutter build web --wasm`. No secrets or
 private services are referenced.
 
+`ci.yml` now runs on every push to `main` and every pull request targeting it
+(restored in `6c33c01`). `.github/workflows/deploy.yml` triggers on completion
+of the CI workflow and its job is skipped unless the run succeeded, so format,
+analyze, test or build failures cannot publish. It builds
+`flutter build web --wasm --release --base-href "/portfolio/"`, adds
+`.nojekyll` and publishes. It still does not copy an SPA fallback.
+
+## Completed since the audit
+
+- **CI gates and deploy gating** — `6c33c01` restored push/pull-request
+  triggers on `ci.yml` and made `deploy.yml` run only after a successful CI
+  result.
+- **Deep-link routing on GitHub Pages** — `c7495b4` made `deploy.yml` copy
+  `build/web/index.html` to `build/web/404.html` before upload, so direct
+  requests to the five sitemap routes boot the app shell instead of GitHub's
+  404 page. Verified locally that the workflow step exists; the live site needs
+  the next push to pick it up.
+- **Runtime error hooks** — `c6a4c75` wires `runZonedGuarded`,
+  `FlutterError.onError` and `PlatformDispatcher.onError`; `e463abd` covers
+  them with tests.
+- **Menu semantics** — the working tree applies `ExcludeSemantics` to the page
+  behind the full-screen menu in `lib/ui/views/wrapper.dart`. The change is
+  analysed and tested but is not yet committed.
+
 ## Remaining limitations
 
-- The canonical origin is a placeholder: the repository contains no deployment
-domain, so `https://portfolio.example.com` must be replaced before release
-(`dart run tool/set_site_origin.dart <origin>` rewrites all four files).
-Absolute social-preview URLs therefore cannot be verified against a live host
-from here.
+- `main` is 19 commits ahead of `origin/main` (still at `7fd25ac`), so the CI
+  trigger and deployment fixes have not run on GitHub Actions yet.
+- The live deployment still serves the earlier `https://portfolio.example.com`
+  metadata and has no `404.html`; it needs a push and redeploy.
 - Golden baselines were generated on Linux; a different Skia version on another
   OS may shift antialiasing.
-- The CI workflow was validated locally (commands, YAML structure, tag
-  filtering) but has not run on GitHub Actions until the branch is pushed.
 - `flutter build web --wasm` succeeds, but wasm runtime behaviour was not
   exercised in a browser.
-- No runtime error reporting exists for deployed visitors.
+- `_reportError` still only calls `debugPrint`; no remote service is wired, so
+  deployed visitors do not report runtime failures anywhere.
 - The 45 MB `build/web` output (mostly CanvasKit) is unchanged; hosting/CDN
   strategy is outside this pass.
+
+## Next highest-priority improvement
+
+**P0 — push and redeploy.** The repository now contains the CI gates, the
+subpath origin, the runtime error hooks and the `404.html` fallback, but
+`origin/main` is still at `7fd25ac`. Pushing `main` triggers CI; a successful
+run then deploys. Verify with
+`curl -I https://leywino.github.io/portfolio/projects` and confirm the served
+metadata uses `https://leywino.github.io/portfolio`.
+
+After that, the highest-value item is wiring a real error sink into
+`_reportError` (for example Sentry or a lightweight endpoint), since the hooks
+currently report to nothing.
 
 ## Verify locally
 
@@ -257,23 +321,29 @@ flutter test --exclude-tags golden
 flutter test --tags golden
 flutter test --coverage
 flutter build web
-flutter build web --wasm
+flutter build web --wasm --release --base-href "/portfolio/"
 python3 -c "import xml.etree.ElementTree as ET; ET.parse('web/sitemap.xml')"
 ```
 
 ## Final state
 
-- Branch: `main`
-- HEAD: `a17cfe43bca1a4db1f1304f59946c90c2102ddd7` (`test: update golden files for full-width project cards`, 2026-12-03 09:54:37 +0530)
-- Commits: 88
-- Working tree: clean at HEAD before this log update
-- Verification: `dart analyze` no issues; 175 non-golden tests pass; 9 golden tests pass; coverage 88.61% (3339/3768 lines).
+- Branch: `main`, 19 commits ahead of `origin/main` (`7fd25ac`)
+- HEAD: this commit (`docs: update progress log with final state`, 2026-12-03)
+- Commits: 95
+- Working tree after this commit: only `lib/ui/views/wrapper.dart` remains modified (`ExcludeSemantics` behind the open menu).
+- Verification (2026-12-03): `flutter analyze` no issues; `flutter test` 186 tests pass (177 logic/widget + 9 golden).
+- Live check 2026-12-03 (earlier state): root 200; `/portfolio/projects` 404; live metadata still uses `https://portfolio.example.com`. Both are fixed in the repository and need the next push to deploy.
 
 ## Final commit history
 
 `git log --oneline` at HEAD:
 
 ```text
+6c33c01 ci: enable triggers and gate deploy on CI success
+e463abd test: add coverage for main.dart error reporting
+c6a4c75 feat: add runtime error reporting hooks for deployed visitors
+b1f88fa fix: support subpath deployment for GitHub Pages
+644af53 fix(ui): polish navigation, button ink and accessibility
 a17cfe4 test: update golden files for full-width project cards
 ada2867 fix(projects): render all projects as consistent full-width cards
 2107045 refactor: fix dart format in 4 files (CI gate)
