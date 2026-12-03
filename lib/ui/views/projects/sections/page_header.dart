@@ -106,11 +106,13 @@ class _PageHeaderState extends State<PageHeader> with TickerProviderStateMixin {
                         desktop: Theme.of(context)
                             .textTheme
                             .displayMedium!
-                            .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                            .copyWith(
+                                fontWeight: FontWeight.bold, color: kWhite),
                         mobile: Theme.of(context)
                             .textTheme
                             .displaySmall!
-                            .copyWith(fontWeight: FontWeight.bold, color: kWhite),
+                            .copyWith(
+                                fontWeight: FontWeight.bold, color: kWhite),
                         tablet: tabletHeadingStyle),
                     controller: _titleController,
                     text: widget.headingText,

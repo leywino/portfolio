@@ -86,8 +86,8 @@ void main() {
 
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(
-            size: Size(390, 800), disableAnimations: true),
+        data:
+            const MediaQueryData(size: Size(390, 800), disableAnimations: true),
         child: MaterialApp(
           home: Scaffold(body: Wrapper(page: const SizedBox.expand())),
         ),

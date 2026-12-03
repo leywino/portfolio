@@ -21,7 +21,8 @@ Widget _host(Widget child, Size size) {
 }
 
 void main() {
-  setUp(() => VisibilityDetectorController.instance.updateInterval = Duration.zero);
+  setUp(() =>
+      VisibilityDetectorController.instance.updateInterval = Duration.zero);
 
   testWidgets('about page groups the core stack without inventing skills',
       (WidgetTester tester) async {

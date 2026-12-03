@@ -10,7 +10,8 @@ import 'package:visibility_detector/visibility_detector.dart';
 import '../helpers/project_fixtures.dart';
 
 void main() {
-  setUp(() => VisibilityDetectorController.instance.updateInterval = Duration.zero);
+  setUp(() =>
+      VisibilityDetectorController.instance.updateInterval = Duration.zero);
 
   group('FeaturedWorkSection', () {
     testWidgets('renders the curated projects from the repository',
