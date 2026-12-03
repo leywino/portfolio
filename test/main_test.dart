@@ -14,7 +14,8 @@ void main() {
   testWidgets('MainApp renders the routed application', (
     WidgetTester tester,
   ) async {
-    final FlutterExceptionHandler? originalFlutterOnError = FlutterError.onError;
+    final FlutterExceptionHandler? originalFlutterOnError =
+        FlutterError.onError;
     final ErrorCallback? originalPlatformOnError =
         PlatformDispatcher.instance.onError;
     final DebugPrintCallback originalDebugPrint = debugPrint;
