@@ -319,64 +319,19 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     List<ProjectItemData> projects, {
     required bool reduceMotion,
   }) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double width = constraints.maxWidth;
-        final bool compact = width < 600;
-        final bool wideLead = !compact && projects.length > 2 && width >= 760;
-        final double gap = s24;
-        final double itemWidth = compact ? width : (width - gap) / 2;
-
-        if (wideLead) {
-          return <Widget>[
-            for (int index = 0; index < projects.length; index++) ...<Widget>[
-              SizedBox(
-                width: width,
-                child: _buildProjectItem(
-                  context,
-                  projects[index],
-                  index,
-                  isLarge: true,
-                  reduceMotion: reduceMotion,
-                  wide: true,
-                ),
-              ),
-              if (index != projects.length - 1) SizedBox(height: gap),
-            ],
-          ].addColumn(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-          );
-        }
-
-        final List<Widget> items = <Widget>[
-          for (int index = 0; index < projects.length; index++)
-            SizedBox(
-              width: itemWidth,
-              child: _buildProjectItem(
-                context,
-                projects[index],
-                index,
-                isLarge: !compact,
-                reduceMotion: reduceMotion,
-              ),
-            ),
-        ];
-
-        if (compact) {
-          return <Widget>[
-            for (int index = 0; index < items.length; index++) ...<Widget>[
-              items[index],
-              if (index != items.length - 1) SizedBox(height: gap),
-            ],
-          ].addColumn(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-          );
-        }
-
-        return items.addWrap(spacing: gap, vSpacing: gap);
-      },
+    return <Widget>[
+      for (int index = 0; index < projects.length; index++) ...<Widget>[
+        _buildProjectItem(
+          context,
+          projects[index],
+          index,
+          reduceMotion: reduceMotion,
+        ),
+        if (index != projects.length - 1) const SizedBox(height: s24),
+      ],
+    ].addColumn(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
     );
   }
 
@@ -384,9 +339,7 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
     BuildContext context,
     ProjectItemData project,
     int index, {
-    required bool isLarge,
     required bool reduceMotion,
-    bool wide = false,
   }) {
     final String projectNumber = (index + 1).toString().padLeft(2, '0');
     final VoidCallback? onLiveDemo = project.isLive && project.webUrl.isNotEmpty
@@ -397,34 +350,20 @@ class _ProjectsListSectionState extends State<ProjectsListSection>
             ? () => project.gitHubUrl.launchWebsite()
             : null;
 
-    final Widget card = isLarge
-        ? ProjectItemLg(
-            projectNumber: projectNumber,
-            title: project.title,
-            subtitle: project.subtitle,
-            description: project.portfolioDescription,
-            imageUrl: project.image,
-            containerColor: project.primaryColor,
-            category: project.category,
-            technologies: project.technologyTags,
-            onLiveDemo: onLiveDemo,
-            onSource: onSource,
-            onTap: () => _handleProjectTap(project),
-            wide: wide,
-          )
-        : ProjectItemSm(
-            projectNumber: projectNumber,
-            title: project.title,
-            subtitle: project.subtitle,
-            description: project.portfolioDescription,
-            imageUrl: project.image,
-            containerColor: project.primaryColor,
-            category: project.category,
-            technologies: project.technologyTags,
-            onLiveDemo: onLiveDemo,
-            onSource: onSource,
-            onTap: () => _handleProjectTap(project),
-          );
+    final Widget card = ProjectItemLg(
+      projectNumber: projectNumber,
+      title: project.title,
+      subtitle: project.subtitle,
+      description: project.portfolioDescription,
+      imageUrl: project.image,
+      containerColor: project.primaryColor,
+      category: project.category,
+      technologies: project.technologyTags,
+      onLiveDemo: onLiveDemo,
+      onSource: onSource,
+      onTap: () => _handleProjectTap(project),
+      wide: true,
+    );
 
     return _buildAnimatedItem(
       index: index,

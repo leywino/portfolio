@@ -81,13 +81,8 @@ void main() {
           expect(find.text(ksFeaturedProjects), findsOneWidget);
           expect(find.text('Alpha'), findsOneWidget);
           expect(find.text('Beta'), findsOneWidget);
-          if (size.width < 600) {
-            expect(find.byType(ProjectItemSm), findsNWidgets(2));
-            expect(find.byType(ProjectItemLg), findsNothing);
-          } else {
-            expect(find.byType(ProjectItemLg), findsNWidgets(2));
-            expect(find.byType(ProjectItemSm), findsNothing);
-          }
+          expect(find.byType(ProjectItemLg), findsNWidgets(2));
+          expect(find.byType(ProjectItemSm), findsNothing);
         },
       );
 
