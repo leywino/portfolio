@@ -5,6 +5,7 @@ import 'package:personal_portfolio/model/experience_model.dart';
 import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/views/about/widgets/about_content.dart';
 import 'package:personal_portfolio/ui/views/experience/widgets/experience_content.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 Widget _host(Widget child, Size size) {
   return MediaQuery(
@@ -20,6 +21,8 @@ Widget _host(Widget child, Size size) {
 }
 
 void main() {
+  setUp(() => VisibilityDetectorController.instance.updateInterval = Duration.zero);
+
   testWidgets('about page groups the core stack without inventing skills',
       (WidgetTester tester) async {
     const Size size = Size(1280, 1600);

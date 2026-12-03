@@ -5,10 +5,13 @@ import 'package:personal_portfolio/ui/common/constant_strings.dart';
 import 'package:personal_portfolio/ui/views/home/home_viewmodel.dart';
 import 'package:personal_portfolio/ui/views/home/sections/featured_work_section.dart';
 import 'package:personal_portfolio/model/project_item_data.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../helpers/project_fixtures.dart';
 
 void main() {
+  setUp(() => VisibilityDetectorController.instance.updateInterval = Duration.zero);
+
   group('FeaturedWorkSection', () {
     testWidgets('renders the curated projects from the repository',
         (WidgetTester tester) async {

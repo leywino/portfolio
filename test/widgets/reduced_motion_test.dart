@@ -81,13 +81,13 @@ void main() {
 
   testWidgets('menu opens without a slide under reduced motion',
       (WidgetTester tester) async {
-    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    await tester.binding.setSurfaceSize(const Size(390, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(
-            size: Size(1200, 900), disableAnimations: true),
+            size: Size(390, 800), disableAnimations: true),
         child: MaterialApp(
           home: Scaffold(body: Wrapper(page: const SizedBox.expand())),
         ),
