@@ -7,10 +7,10 @@ import 'package:personal_portfolio/app/app.dart';
 
 String _read(String path) => File(path).readAsStringSync();
 
-/// Placeholder origin used by every absolute URL in `web/`.
+/// Site URL used by every absolute URL in `web/`; may include a subpath.
 ///
-/// Change it with `dart run tool/set_site_origin.dart <origin>`.
-const String kSiteOrigin = 'https://portfolio.example.com';
+/// Change it with `dart run tool/set_site_origin.dart <site-url>`.
+const String kSiteOrigin = 'https://leywino.github.io/portfolio';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

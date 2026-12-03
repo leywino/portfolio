@@ -1,8 +1,8 @@
-# Replace the host below with the production origin before deploying; every
-# absolute URL in this file and in sitemap.xml must match it.
+# Absolute URLs must use the deployed site URL, including any subpath.
+# Update them with tool/set_site_origin.dart.
 # See docs/IMPROVEMENT_AUDIT.md ("Deployment origin").
 User-agent: *
 Allow: /
 Disallow: /404
 
-Sitemap: https://portfolio.example.com/sitemap.xml
+Sitemap: https://leywino.github.io/portfolio/sitemap.xml

@@ -14,24 +14,26 @@
   <meta name="mobile-web-app-capable" content="yes">
 
   <!--
-    Deployment origin. Every absolute URL below (canonical, og:url, og:image,
-    twitter:image) and the Sitemap entry in robots.txt must use the real
-    production host. example.com is reserved for documentation, so this
-    placeholder is safe to commit but MUST be replaced before deploying;
-    see docs/IMPROVEMENT_AUDIT.md ("Deployment origin").
+    Deployment site URL. Every absolute URL below (canonical, og:url,
+    og:image, twitter:image) and the sitemap entries in robots.txt and
+    sitemap.xml must use the real production URL, including any subpath
+    (e.g. https://leywino.github.io/portfolio). Update all of them with
+    `dart run tool/set_site_origin.dart <site-url>`; see
+    docs/IMPROVEMENT_AUDIT.md ("Deployment origin").
+    The <base href> above is filled in by `flutter build web --base-href`.
   -->
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://portfolio.example.com/">
+  <link rel="canonical" href="https://leywino.github.io/portfolio/">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Muhammad Arshad — Portfolio">
   <meta property="og:locale" content="en_US">
-  <meta property="og:url" content="https://portfolio.example.com/">
+  <meta property="og:url" content="https://leywino.github.io/portfolio/">
   <meta property="og:title" content="Muhammad Arshad — Flutter Developer">
   <meta property="og:description"
     content="Portfolio of Muhammad Arshad — Flutter developer building calm, high-craft mobile and web experiences.">
   <meta property="og:image"
-    content="https://portfolio.example.com/social-preview.png">
+    content="https://leywino.github.io/portfolio/social-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -43,7 +45,7 @@
   <meta name="twitter:description"
     content="Portfolio of Muhammad Arshad — Flutter developer building calm, high-craft mobile and web experiences.">
   <meta name="twitter:image"
-    content="https://portfolio.example.com/social-preview.png">
+    content="https://leywino.github.io/portfolio/social-preview.png">
   <meta name="twitter:image:alt"
     content="Muhammad Arshad — Flutter and Android developer">
 

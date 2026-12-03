@@ -31,9 +31,14 @@ void main() {
           throwsFormatException);
     });
 
-    test('rejects a path, query or fragment', () {
-      expect(() => normalizeOrigin('https://example.com/projects'),
-          throwsFormatException);
+    test('accepts a subpath and drops a trailing slash', () {
+      expect(
+        normalizeOrigin('https://leywino.github.io/portfolio/'),
+        'https://leywino.github.io/portfolio',
+      );
+    });
+
+    test('rejects a query or fragment', () {
       expect(() => normalizeOrigin('https://example.com/?a=1'),
           throwsFormatException);
       expect(() => normalizeOrigin('https://example.com/#top'),

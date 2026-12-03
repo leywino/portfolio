@@ -1,9 +1,11 @@
-// Sets the deployment origin used by `web/` metadata.
+// Sets the deployment URL used by `web/` metadata. It may include a subpath,
+// for example a GitHub Pages project site.
 //
 //   dart run tool/set_site_origin.dart https://muhammadarshad.dev
+//   dart run tool/set_site_origin.dart https://leywino.github.io/portfolio
 import 'dart:io';
 
-/// Files that contain the canonical origin.
+/// Files that contain the canonical site URL.
 const List<String> originFiles = <String>[
   'web/index.html',
   'web/robots.txt',
@@ -11,7 +13,8 @@ const List<String> originFiles = <String>[
   'test/web/web_metadata_test.dart',
 ];
 
-/// Accepts an http(s) origin only; no path, query or fragment.
+/// Accepts an http(s) URL with an optional subpath; no query or fragment.
+/// A trailing slash is dropped so callers can append routes directly.
 String normalizeOrigin(String raw) {
   final String value = raw.trim();
   final Uri? uri = Uri.tryParse(value);
@@ -20,20 +23,24 @@ String normalizeOrigin(String raw) {
       !uri.hasAuthority ||
       (uri.scheme != 'http' && uri.scheme != 'https')) {
     throw FormatException(
-      'Expected an absolute http(s) origin, got "$raw".',
+      'Expected an absolute http(s) URL, got "$raw".',
     );
   }
-  if ((uri.path.isNotEmpty && uri.path != '/') ||
-      uri.hasQuery ||
-      uri.hasFragment) {
+  if (uri.hasQuery || uri.hasFragment) {
     throw FormatException(
-      'Origin must not contain a path, query or fragment: "$raw".',
+      'Site URL must not contain a query or fragment: "$raw".',
     );
   }
-  return uri.origin;
+  final String path = uri.path;
+  if (path.isEmpty || path == '/') {
+    return uri.origin;
+  }
+  final String basePath =
+      path.endsWith('/') ? path.substring(0, path.length - 1) : path;
+  return '${uri.origin}$basePath';
 }
 
-/// Reads the origin currently declared by the metadata test.
+/// Reads the site URL currently declared by the metadata test.
 String readCurrentOrigin(String metadataTestSource) {
   final RegExpMatch? match = RegExp(
     r"kSiteOrigin = '([^']+)'",
@@ -53,8 +60,9 @@ String rewriteOrigin(String content, String from, String to) =>
 void main(List<String> arguments) {
   if (arguments.length != 1) {
     stderr.writeln(
-      'Usage: dart run tool/set_site_origin.dart <origin>\n'
-      '  e.g. dart run tool/set_site_origin.dart https://muhammadarshad.dev',
+      'Usage: dart run tool/set_site_origin.dart <site-url>\n'
+      '  e.g. dart run tool/set_site_origin.dart https://muhammadarshad.dev\n'
+      '       dart run tool/set_site_origin.dart https://leywino.github.io/portfolio',
     );
     exitCode = 64;
     return;
@@ -74,7 +82,7 @@ void main(List<String> arguments) {
   final String previous = readCurrentOrigin(testSource);
 
   if (previous == origin) {
-    stdout.writeln('Origin is already $origin; nothing to do.');
+    stdout.writeln('Site URL is already $origin; nothing to do.');
     return;
   }
 
@@ -95,6 +103,6 @@ void main(List<String> arguments) {
     stdout.writeln('Updated $path');
   }
 
-  stdout.writeln('Canonical origin is now $origin.');
+  stdout.writeln('Canonical site URL is now $origin.');
   stdout.writeln('Run: flutter test test/web/web_metadata_test.dart');
 }
